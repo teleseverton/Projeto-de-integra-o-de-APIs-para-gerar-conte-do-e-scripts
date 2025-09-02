@@ -1,0 +1,10 @@
+Ignorar a pasta do ambiente virtual
+venv/
+.env
+
+Ignorar arquivos de cache e de compilação do Python
+pycache/
+*.pyc
+
+Ignorar o pacote Minecraft, pois ele é grande e local
+Projeto Minecraft TikTok/minecraft_pack/meu_pack.mcpack
