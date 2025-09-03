@@ -1,7 +1,7 @@
 import random
 import requests
 
-from services.swapi import get_star_wars_people
+from .services.swapi import get_star_wars_people
 from services.dnd_api import get_dnd_races
 from services.pokeapi import get_pokemon_list
 from services.thronesapi import get_game_of_thrones_characters
