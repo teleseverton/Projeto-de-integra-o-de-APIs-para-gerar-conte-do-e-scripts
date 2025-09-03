@@ -1,33 +1,50 @@
-import os
 import requests
+import random
+import os
 from dotenv import load_dotenv
 
-load_dotenv()
+# As funções deste arquivo podem ser importadas por outros módulos.
+# As variáveis de ambiente devem ser carregadas no ponto de entrada do seu aplicativo (app.py).
 
-# Pegue as variáveis de ambiente do seu .env
-ROBLOX_API_KEY = os.getenv("ROBLOX_API_KEY")
-UNIVERSE_ID = "Seu_Universe_ID" # Substitua pelo seu Universe ID
-# IMPORTANTE: Use o nome exato do seu Data Store Ordenado
-DATASTORE_NAME = "Seu_DataStore_Ordenado" 
+def get_random_roblox_character():
+    """
+    Obtém um personagem aleatório do Roblox.
+    Atualmente, esta é uma função de exemplo que não faz uma chamada real à API.
+    A API pública do Roblox é limitada, e este é um espaço reservado para
+    uma futura integração.
+    """
+    try:
+        # Retorna um personagem fixo para que o exemplo funcione.
+        return {
+            "name": "Robloxian Aleatório",
+            "image": "https://www.roblox.com/asset-thumbnail/image?assetid=5635032&width=420&height=420"
+        }
+    except Exception as e:
+        print(f"❌ Erro ao obter personagem do Roblox: {e}")
+        return None
 
 def get_roblox_leaderboard_data():
     """
-    Busca os 10 primeiros dados de um placar de líderes da Roblox.
+    Busca os 10 primeiros dados de um placar de líderes da Roblox usando
+    a Open Cloud API.
     """
     print("🔹 Acessando Roblox Open Cloud API (Placar de Líderes)...")
+    
+    # Pegue as variáveis de ambiente.
+    roblox_api_key = os.getenv("ROBLOX_API_KEY")
+    universe_id = os.getenv("ROBLOX_UNIVERSE_ID")
+    datastore_name = os.getenv("ROBLOX_DATASTORE_NAME") 
+    
+    if not all([roblox_api_key, universe_id, datastore_name]):
+        print("❌ Verifique se as variáveis de ambiente da Roblox estão configuradas.")
+        return {"error": "Variáveis de ambiente ausentes"}, 500
 
-    if not all([ROBLOX_API_KEY, UNIVERSE_ID, DATASTORE_NAME]):
-        print("❌ Verifique se as variáveis de ambiente estão configuradas.")
-        return
-
-    # Endpoint para A R M A Z E N A M E N T O S  D E  D A D O S  O R D E N A D O S
-    url = f"https://apis.roblox.com/ordered-data-stores/v1/universes/{UNIVERSE_ID}/orderedDataStores/{DATASTORE_NAME}/scopes/global/entries"
+    url = f"https://apis.roblox.com/ordered-data-stores/v1/universes/{universe_id}/orderedDataStores/{datastore_name}/scopes/global/entries"
     
     headers = {
-        "x-api-key": ROBLOX_API_KEY
+        "x-api-key": roblox_api_key
     }
     
-    # Parâmetros para buscar as 10 primeiras entradas em ordem decrescente
     params = {
         "limit": 10,
         "sortOrder": "Desc"
@@ -41,24 +58,17 @@ def get_roblox_leaderboard_data():
         entries = data.get('entries', [])
 
         if not entries:
-            print(f"⚠️ Nenhuma entrada encontrada no placar de líderes '{DATASTORE_NAME}'.")
-            return
-
-        print(f"✅ Entradas encontradas para o placar '{DATASTORE_NAME}':")
-        for i, entry in enumerate(entries, 1):
-            key = entry.get('key')
-            value = entry.get('value')
-            print(f"  {i}. Chave: {key}, Valor: {value}")
+            print(f"⚠️ Nenhuma entrada encontrada no placar de líderes '{datastore_name}'.")
+            return {"message": "Nenhuma entrada encontrada"}, 200
+        
+        return {"entries": entries}, 200
 
     except requests.exceptions.HTTPError as http_err:
         print(f"❌ Erro HTTP: {http_err.response.status_code} - {http_err.response.text}")
-        if http_err.response.status_code == 401:
-            print("Verifique sua chave de API e as permissões.")
+        return {"error": f"Erro HTTP: {http_err.response.text}"}, http_err.response.status_code
     except requests.exceptions.RequestException as req_err:
         print(f"❌ Ocorreu um erro na requisição: {req_err}")
+        return {"error": f"Erro na requisição: {req_err}"}, 500
     except Exception as e:
         print(f"❌ Ocorreu um erro inesperado: {e}")
-
-# ---
-if __name__ == "__main__":
-    get_roblox_leaderboard_data()
+        return {"error": f"Erro inesperado: {e}"}, 500
