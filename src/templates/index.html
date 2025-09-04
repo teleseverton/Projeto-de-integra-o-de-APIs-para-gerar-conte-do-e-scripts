@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Crossover V2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #111827;
+            color: #E5E7EB;
+            transition: background-color 0.5s ease;
+        }
+        .info-card {
+            background-color: #374151;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2), 0 4px 6px -2px rgba(0, 0, 0, 0.1);
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.8s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .shining-text {
+            background: linear-gradient(90deg, #60A5FA, #93C5FD, #60A5FA);
+            background-size: 200% auto;
+            color: transparent;
+            background-clip: text;
+            -webkit-background-clip: text;
+            animation: shine 3s linear infinite;
+        }
+        @keyframes shine {
+            to {
+                background-position: 200% center;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-gray-800 rounded-2xl shadow-2xl p-8 max-w-4xl w-full">
+        <div class="flex flex-col items-center mb-6">
+            <h1 class="text-5xl font-extrabold text-white mb-2 text-center shining-text">
+                Gerador de Crossover
+            </h1>
+            <p class="text-gray-400 text-lg text-center">
+                Misture dois universos em um só!
+            </p>
+        </div>
+
+        <div class="flex justify-center items-center space-x-4 mb-8">
+            <button id="generateCrossover" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full transition-all transform hover:scale-105 shadow-lg">
+                Gerar Crossover
+            </button>
+        </div>
+
+        <div id="loading" class="text-center text-gray-400 my-4 hidden">
+            <svg class="animate-spin h-6 w-6 text-blue-500 inline-block mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <span>Gerando seu crossover...</span>
+        </div>
+
+        <div id="error-message" class="bg-red-900 text-white p-4 rounded-lg hidden">
+            <p class="text-center font-semibold"></p>
+        </div>
+
+        <div id="crossoverResult" class="grid md:grid-cols-2 gap-8 hidden animate-fade-in">
+            <!-- Universo 1 -->
+            <div id="universe1" class="bg-gray-700 p-6 rounded-2xl shadow-lg">
+                <h2 id="universe1Title" class="text-3xl font-bold text-white mb-4 text-center"></h2>
+                <div id="universe1Content" class="flex flex-col items-center space-y-4">
+                    <!-- Conteúdo dinâmico da API 1 -->
+                </div>
+            </div>
+
+            <!-- Universo 2 -->
+            <div id="universe2" class="bg-gray-700 p-6 rounded-2xl shadow-lg">
+                <h2 id="universe2Title" class="text-3xl font-bold text-white mb-4 text-center"></h2>
+                <div id="universe2Content" class="flex flex-col items-center space-y-4">
+                    <!-- Conteúdo dinâmico da API 2 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('generateCrossover').addEventListener('click', async () => {
+            const loading = document.getElementById('loading');
+            const resultDiv = document.getElementById('crossoverResult');
+            const errorDiv = document.getElementById('error-message');
+            const universe1Div = document.getElementById('universe1Content');
+            const universe2Div = document.getElementById('universe2Content');
+            
+            // Esconde resultados anteriores e mostra o carregamento
+            resultDiv.classList.add('hidden');
+            errorDiv.classList.add('hidden');
+            loading.classList.remove('hidden');
+
+            try {
+                // AQUI ESTÁ A MUDANÇA MAIS IMPORTANTE:
+                // Agora estamos usando a URL da sua API no Heroku, com o endpoint /random
+                // que você mencionou.
+                const apiUrl = 'https://meu-servidor-de-apis-561966030574.herokuapp.com/api/crossover/random';
+                const response = await fetch(apiUrl);
+                const data = await response.json();
+
+                if (response.ok) {
+                    const crossover = data.crossover_data;
+
+                    if (crossover && crossover.item1 && crossover.item2) {
+                        document.getElementById('universe1Title').innerText = crossover.universe1;
+                        document.getElementById('universe2Title').innerText = crossover.universe2;
+
+                        universe1Div.innerHTML = renderItem(crossover.item1, crossover.universe1);
+                        universe2Div.innerHTML = renderItem(crossover.item2, crossover.universe2);
+                        resultDiv.classList.remove('hidden');
+                    } else {
+                        throw new Error('Não foi possível gerar um crossover válido.');
+                    }
+                } else {
+                    throw new Error(data.error || 'Ocorreu um erro no servidor.');
+                }
+            } catch (error) {
+                console.error('Erro na requisição:', error);
+                errorDiv.classList.remove('hidden');
+                errorDiv.querySelector('p').innerText = `Erro: ${error.message}. Por favor, verifique se a sua API no Heroku está funcionando.`;
+            } finally {
+                loading.classList.add('hidden');
+            }
+        });
+
+        function renderItem(item, universeName) {
+            let htmlContent = '';
+            
+            // Renderiza a imagem, se houver
+            const imageUrl = item.image?.url || item.image?.url_full || item.image || item.image_url;
+            if (imageUrl) {
+                htmlContent += `<img src="${imageUrl}" alt="${item.name || item.title || 'Imagem'}" class="w-full max-h-64 object-contain rounded-lg mb-4">`;
+            }
+
+            // Renderiza o nome
+            const itemName = item.name || item.title || 'Sem Nome';
+            htmlContent += `<h3 class="text-xl font-bold mb-2 text-center text-white">${itemName}</h3>`;
+
+            // Renderiza a descrição ou texto de sabor
+            const itemDescription = item.description || item.flavorText || item.summary || '';
+            if (itemDescription) {
+                htmlContent += `<p class="text-sm text-gray-300 text-center">${itemDescription}</p>`;
+            }
+            
+            htmlContent += `<div class="mt-4 space-y-2 text-sm text-center">`;
+
+            // Condições específicas para cada universo
+            switch (universeName) {
+                case 'Rick and Morty':
+                    if (item.species) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Espécie:</h4><p>${item.species}</p></div>`;
+                    if (item.gender) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Gênero:</h4><p>${item.gender}</p></div>`;
+                    if (item.status) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Status:</h4><p>${item.status}</p></div>`;
+                    break;
+                case 'Pokemon':
+                    if (item.abilities && item.abilities.length > 0) {
+                        htmlContent += `<div class="info-card rounded-lg p-2"><h4>Habilidades:</h4><p>${item.abilities.map(a => a.ability.name).join(', ')}</p></div>`;
+                    }
+                    if (item.types && item.types.length > 0) {
+                        htmlContent += `<div class="info-card rounded-lg p-2"><h4>Tipos:</h4><p>${item.types.map(t => t.type.name).join(', ')}</p></div>`;
+                    }
+                    break;
+                case 'Valorant Agent':
+                    if (item.role && item.role.displayName) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Função:</h4><p>${item.role.displayName}</p></div>`;
+                    if (item.abilities && item.abilities.length > 0) {
+                        htmlContent += `<div class="info-card rounded-lg p-2"><h4>Habilidades:</h4><ul class="list-disc list-inside text-gray-300">`;
+                        item.abilities.forEach(ability => {
+                            if (ability.displayName) htmlContent += `<li>${ability.displayName}</li>`;
+                        });
+                        htmlContent += `</ul></div>`;
+                    }
+                    break;
+                case 'Magic: The Gathering':
+                    if (item.type_line) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Tipo:</h4><p>${item.type_line}</p></div>`;
+                    if (item.artist) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Artista:</h4><p>${item.artist}</p></div>`;
+                    if (item.set_name) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Expansão:</h4><p>${item.set_name}</p></div>`;
+                    break;
+                case 'Studio Ghibli':
+                    if (item.director) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Diretor:</h4><p>${item.director}</p></div>`;
+                    if (item.release_date) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Lançamento:</h4><p>${item.release_date}</p></div>`;
+                    break;
+                case 'Amiibo':
+                    if (item.amiiboSeries) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Série Amiibo:</h4><p>${item.amiiboSeries}</p></div>`;
+                    if (item.gameSeries) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Série de Jogo:</h4><p>${item.gameSeries}</p></div>`;
+                    break;
+                case 'Minecraft Item':
+                case 'Minecraft Block':
+                case 'Minecraft Mob':
+                    if (item.block_id) htmlContent += `<div class="info-card rounded-lg p-2"><h4>ID do Bloco:</h4><p>${item.block_id}</p></div>`;
+                    if (item.is_item_stackable !== undefined) htmlContent += `<div class="info-card rounded-lg p-2"><h4>É Empilhável:</h4><p>${item.is_item_stackable ? 'Sim' : 'Não'}</p></div>`;
+                    break;
+                case 'Game of Thrones':
+                    if (item.house) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Casa:</h4><p>${item.house}</p></div>`;
+                    if (item.alive !== undefined) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Vivo:</h4><p>${item.alive ? 'Sim' : 'Não'}</p></div>`;
+                    break;
+                case 'D&D Race':
+                case 'D&D Class':
+                case 'D&D Spell':
+                    if (item.index) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Índice:</h4><p>${item.index}</p></div>`;
+                    if (item.description) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Descrição:</h4><p>${item.description}</p></div>`;
+                    break;
+            }
+            
+            htmlContent += `</div>`;
+            return htmlContent;
+        }
+    </script>
+</body>
+</html>

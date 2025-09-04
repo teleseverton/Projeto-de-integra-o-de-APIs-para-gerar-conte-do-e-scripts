@@ -72,3 +72,5 @@ def get_roblox_leaderboard_data():
     except Exception as e:
         print(f"❌ Ocorreu um erro inesperado: {e}")
         return {"error": f"Erro inesperado: {e}"}, 500
+
+
