@@ -4,7 +4,6 @@ import random
 from dotenv import load_dotenv
 from flask import Flask, jsonify, render_template, request
 from flask_cors import CORS
-# from .crossover import get_random_crossover # Removido conforme sua nota
 
 # Importa os serviços de API
 from .services.dnd_api import get_dnd_races, get_dnd_classes, get_dnd_spells

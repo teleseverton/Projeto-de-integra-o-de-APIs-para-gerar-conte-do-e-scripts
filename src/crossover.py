@@ -15,10 +15,11 @@ from .services.kitsu_api import get_random_kitsu_anime
 from .services.deckofcards_api import get_random_card
 from .services.magicthegathering_api import get_random_mtg_card
 from .services.valorant_api import get_random_valorant_agent
-
 from .services.ghibli_api import get_random_ghibli_film
 from .services.amiibo_api import get_random_amiibo
 from .services.robloxapi import get_random_roblox_character
+from .services.marvel_api import get_random_marvel_character # Importação adicionada
+from .services.naruto_api import get_random_naruto_character # Importação adicionada
 
 
 # Configura o logger
