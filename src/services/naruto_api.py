@@ -2,31 +2,41 @@ import requests
 import random
 import logging
 
-# Configura o logger
-logging.basicConfig(level=logging.INFO)
-
 def get_random_naruto_character():
     """
-    Obtém um personagem aleatório da API de Naruto.
+    Obtém um personagem aleatório da API de Naruto (narutoql.vercel.app).
     """
     try:
+        # URL da API
+        url = "https://narutoql.vercel.app/api/characters"
+        
         logging.info("⭐ Conectando à API de Naruto...")
-        response = requests.get("https://naruto-api.herokuapp.com/api/v1/characters")
+        response = requests.get(url, timeout=10)
         response.raise_for_status()
-        characters = response.json()["characters"]
         
-        random_character = random.choice(characters)
+        data = response.json()
         
-        name = random_character["name"]
+        characters = data.get('characters', [])
         
-        # A API retorna um array de imagens, vamos pegar a primeira
-        image_url = random_character["images"][0] if random_character["images"] else None
+        if not characters:
+            logging.warning("⚠️ A API de Naruto retornou uma lista vazia de personagens.")
+            return None
 
-        logging.info(f"✅ Personagem de Naruto obtido: {name}")
+        # Seleciona um personagem aleatório da lista
+        character = random.choice(characters)
+        
         return {
-            "name": name,
-            "image": image_url
+            "name": character.get('name', 'Nome Desconhecido'),
+            "image": character.get('images', [None])[0]
         }
+    
     except requests.exceptions.RequestException as e:
         logging.error(f"❌ Erro ao obter personagem da API de Naruto: {e}")
         return None
+    except Exception as e:
+        logging.error(f"❌ Erro inesperado ao processar os dados de Naruto: {e}")
+        return None
+
+
+
+
