@@ -15,18 +15,70 @@ from .services.kitsu_api import get_random_kitsu_anime
 from .services.deckofcards_api import get_random_card
 from .services.magicthegathering_api import get_random_mtg_card
 from .services.valorant_api import get_random_valorant_agent
-from .services.naruto_api import get_random_naruto_character
+
 from .services.ghibli_api import get_random_ghibli_film
 from .services.amiibo_api import get_random_amiibo
 from .services.robloxapi import get_random_roblox_character
-from .services.marvel_api import get_random_marvel_character
+
 
 # Configura o logger
 logging.basicConfig(level=logging.INFO)
 
-# --- DEFINIÇÕES QUE ESTAVAM FALTANDO OU DESORGANIZADAS ---
-# Estas definições são usadas por várias partes do seu código
-# e agora estão organizadas no início do arquivo para que tudo funcione.
+# --- MAPAS DE UNIVERSOS E HABILIDADES ---
+# Dicionário de APIs por faixa etária, agora de forma mais estruturada.
+API_MAP = {
+    "livre": {
+        "Pokemon": get_random_pokemon_details,
+        "Rick and Morty": get_random_rick_and_morty_character,
+        "Star Wars Character": get_random_star_wars_people,
+        "Star Wars Planet": get_random_star_wars_planets,
+        "Star Wars Starship": get_random_star_wars_starships,
+        "D&D Race": get_dnd_races,
+        "D&D Class": get_dnd_classes,
+        "D&D Spell": get_dnd_spells,
+        "Dragon Ball": get_dragonball_characters,
+        "Kitsu Anime": get_random_kitsu_anime,
+        "Deck of Cards": get_random_card,
+        "Magic: The Gathering": get_random_mtg_card,
+        "Roblox": get_random_roblox_character,
+        "Studio Ghibli": get_random_ghibli_film,
+        "Amiibo": get_random_amiibo,
+    },
+    "13_anos": {
+        "Rick and Morty": get_random_rick_and_morty_character,
+        "Game of Thrones": get_random_got_character,
+        "Star Wars Character": get_random_star_wars_people,
+        "Star Wars Planet": get_random_star_wars_planets,
+        "Star Wars Starship": get_random_star_wars_starships,
+        "D&D Race": get_dnd_races,
+        "D&D Class": get_dnd_classes,
+        "D&D Spell": get_dnd_spells,
+        "Dragon Ball": get_dragonball_characters,
+        "Kitsu Anime": get_random_kitsu_anime,
+        "Deck of Cards": get_random_card,
+        "Magic: The Gathering": get_random_mtg_card,
+        "Roblox": get_random_roblox_character,
+        "Valorant Agent": get_random_valorant_agent,
+        "Naruto Character": get_random_naruto_character,
+        "Studio Ghibli": get_random_ghibli_film,
+        "Amiibo": get_random_amiibo,
+    },
+    "18_anos": {
+        "Game of Thrones": get_random_got_character,
+        "Star Wars Character": get_random_star_wars_people,
+        "Star Wars Planet": get_random_star_wars_planets,
+        "Star Wars Starship": get_random_star_wars_starships,
+        "Dragon Ball": get_dragonball_characters,
+        "Kitsu Anime": get_random_kitsu_anime,
+        "Deck of Cards": get_random_card,
+        "Magic: The Gathering": get_random_mtg_card,
+        "Marvel": get_random_marvel_character,
+        "Valorant Agent": get_random_valorant_agent,
+        "Naruto Character": get_random_naruto_character,
+        "Studio Ghibli": get_random_ghibli_film,
+        "Amiibo": get_random_amiibo,
+    }
+}
 
 # Combinações pré-definidas de crossover
 COMBINACOES_ESPECIAIS = {
@@ -80,7 +132,7 @@ COMBINACOES_ESPECIAIS = {
     },
 }
 
-# Habilidades por universo (uma das variáveis que estava faltando)
+# Habilidades por universo
 HABILIDADES_UNIVERSO = {
     "pokemon": ["Ataque Rápido", "Trovão", "Grama Venenosa"],
     "game_of_thrones": ["Estrategista", "Espadachim", "Liderança"],
@@ -95,7 +147,6 @@ ELEMENTOS = ["Fogo", "Água", "Terra", "Ar", "Luz", "Escuridão", "Mágico", "Te
 
 
 # --- CLASSES E FUNÇÕES CONSOLIDADAS ---
-
 class GeradorHistoria:
     def __init__(self):
         self.acontecimentos = [
@@ -161,7 +212,7 @@ class GeradorHistoria:
         historia += "⚡ **PODERES COMBINADOS**\n"
         for i, personagem in enumerate(personagens[:3], 1):
             habilidades = getattr(personagem, 'habilidades_combinadas', 
-                                 random.sample(HABILIDADES_UNIVERSO.get(personagem['universo'], []), 2))
+                                  random.sample(HABILIDADES_UNIVERSO.get(personagem['universo'], []), 2))
             historia += f"{i}. {personagem['nome']}: {', '.join(habilidades)}\n"
         
         historia += f"\n🎯 **MISSÃO ATUAL**: {missao.upper()}"
@@ -288,7 +339,7 @@ class MotorCrossover:
         ]
         
         habilidades.extend(random.sample(habilidades_crossover, min(len(habilidades_crossover), 2)))
-        return list(set(habilidades))[:6]  # Limita a 6 habilidades únicas
+        return list(set(habilidades))[:6] # Limita a 6 habilidades únicas
     
     def _gerar_habilidades_aleatorias(self, quantidade):
         """Gera habilidades aleatórias baseadas na quantidade de personagens"""
@@ -347,16 +398,16 @@ class MotorCrossover:
         
         return filename
     
-def get_random_crossover():
+def get_random_crossover(faixa_etaria="18_anos"):
     """
-    Cria um crossover aleatório entre dois universos selecionados.
-    Agora usa uma das combinações pré-definidas.
+    Cria um crossover aleatório entre dois universos selecionados de uma faixa etária.
     """
     try:
         logging.info("⭐ Criando um crossover aleatório...")
         
-        # Pega a lista de todas as APIs disponíveis para crossover
-        all_apis = list(APIS_18_ANOS.keys())
+        # Obtém o dicionário de APIs com base na faixa etária
+        api_dict = API_MAP.get(faixa_etaria, API_MAP["18_anos"])
+        all_apis = list(api_dict.keys())
         
         # Garante que há pelo menos duas APIs para o crossover
         if len(all_apis) < 2:
@@ -364,16 +415,13 @@ def get_random_crossover():
             return None
         
         # Seleciona dois nomes de APIs aleatórios e únicos
-        api1_name = random.choice(all_apis)
-        api2_name = random.choice(all_apis)
-        while api1_name == api2_name:
-            api2_name = random.choice(all_apis)
-
+        api1_name, api2_name = random.sample(all_apis, 2)
+        
         logging.info(f"✨ Selecionando APIs para crossover: {api1_name} e {api2_name}")
 
         # Obtém os dados de cada API
-        api1_func = APIS_18_ANOS[api1_name]
-        api2_func = APIS_18_ANOS[api2_name]
+        api1_func = api_dict[api1_name]
+        api2_func = api_dict[api2_name]
         
         item1 = api1_func()
         item2 = api2_func()
@@ -393,59 +441,3 @@ def get_random_crossover():
     except Exception as e:
         logging.error(f"❌ Ocorreu um erro inesperado ao criar o crossover: {e}")
         return None
-
-
-# Dicionários de API para cada faixa etária
-APIS_LIVRE = {
-    "Pokemon": get_random_pokemon_details,
-    "Rick and Morty": get_random_rick_and_morty_character,
-    "Star Wars Character": get_random_star_wars_people,
-    "Star Wars Planet": get_random_star_wars_planets,
-    "Star Wars Starship": get_random_star_wars_starships,
-    "D&D Race": get_dnd_races,
-    "D&D Class": get_dnd_classes,
-    "D&D Spell": get_dnd_spells,
-    "Dragon Ball": get_dragonball_characters,
-    "Kitsu Anime": get_random_kitsu_anime,
-    "Deck of Cards": get_random_card,
-    "Magic: The Gathering": get_random_mtg_card,
-    "Roblox": get_random_roblox_character,
-    "Studio Ghibli": get_random_ghibli_film,
-    "Amiibo": get_random_amiibo,
-}
-
-APIS_13_ANOS = {
-    "Rick and Morty": get_random_rick_and_morty_character,
-    "Game of Thrones": get_random_got_character,
-    "Star Wars Character": get_random_star_wars_people,
-    "Star Wars Planet": get_random_star_wars_planets,
-    "Star Wars Starship": get_random_star_wars_starships,
-    "D&D Race": get_dnd_races,
-    "D&D Class": get_dnd_classes,
-    "D&D Spell": get_dnd_spells,
-    "Dragon Ball": get_dragonball_characters,
-    "Kitsu Anime": get_random_kitsu_anime,
-    "Deck of Cards": get_random_card,
-    "Magic: The Gathering": get_random_mtg_card,
-    "Roblox": get_random_roblox_character,
-    "Valorant Agent": get_random_valorant_agent,
-    "Naruto Character": get_random_naruto_character,
-    "Studio Ghibli": get_random_ghibli_film,
-    "Amiibo": get_random_amiibo,
-}
-
-APIS_18_ANOS = {
-    "Game of Thrones": get_random_got_character,
-    "Star Wars Character": get_random_star_wars_people,
-    "Star Wars Planet": get_random_star_wars_planets,
-    "Star Wars Starship": get_random_star_wars_starships,
-    "Dragon Ball": get_dragonball_characters,
-    "Kitsu Anime": get_random_kitsu_anime,
-    "Deck of Cards": get_random_card,
-    "Magic: The Gathering": get_random_mtg_card,
-    "Marvel": get_random_marvel_character,
-    "Valorant Agent": get_random_valorant_agent,
-    "Naruto Character": get_random_naruto_character,
-    "Studio Ghibli": get_random_ghibli_film,
-    "Amiibo": get_random_amiibo,
-}

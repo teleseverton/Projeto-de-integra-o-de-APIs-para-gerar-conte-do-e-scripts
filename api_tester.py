@@ -12,10 +12,12 @@ from src.services.kitsu_api import get_random_kitsu_anime
 from src.services.deckofcards_api import get_random_card
 from src.services.magicthegathering_api import get_random_mtg_card
 from src.services.valorant_api import get_random_valorant_agent
-from src.services.naruto_api import get_random_naruto_character
 from src.services.ghibli_api import get_random_ghibli_film
 from src.services.amiibo_api import get_random_amiibo
 from src.services.robloxapi import get_random_roblox_character, get_roblox_leaderboard_data
+
+# Importa as novas APIs de Naruto e Marvel que estavam faltando
+from src.services.naruto_api import get_random_naruto_character
 from src.services.marvel_api import get_random_marvel_character
 
 # Configura o logger para mostrar informações
@@ -52,7 +54,7 @@ def test_apis():
     logging.info("⭐ Iniciando teste de todas as APIs...")
     print("-" * 50)
     
-    # Pre-testagem para APIs com dependências
+    # Pré-testagem para APIs com dependências
     logging.info("Pré-testando APIs com dependências...")
     try:
         pokemon_list = get_pokemon_list()

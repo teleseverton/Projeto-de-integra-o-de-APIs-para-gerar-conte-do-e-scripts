@@ -9,7 +9,7 @@ from flask_cors import CORS
 # from .crossover import get_random_crossover
 from .services.dnd_api import get_dnd_races, get_dnd_classes, get_dnd_spells
 from .services.dragonball_api import get_dragonball_characters
-from .services.marvel_api import get_random_marvel_character
+
 from .services.pokeapi import get_pokemon_list, get_random_pokemon_details
 from .services.rick_and_morty_api import get_random_rick_and_morty_character
 from .services.robloxapi import get_random_roblox_character
@@ -19,7 +19,7 @@ from .services.kitsu_api import get_random_kitsu_anime
 from .services.deckofcards_api import get_random_card
 from .services.magicthegathering_api import get_random_mtg_card
 from .services.valorant_api import get_random_valorant_agent
-from .services.naruto_api import get_random_naruto_character
+
 from .services.ghibli_api import get_random_ghibli_film
 from .services.amiibo_api import get_random_amiibo
 from .services.minecraft_api import get_random_minecraft_item, get_random_minecraft_block, get_random_minecraft_mob

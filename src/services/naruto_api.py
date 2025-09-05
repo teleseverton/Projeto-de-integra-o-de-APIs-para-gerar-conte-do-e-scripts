@@ -2,41 +2,48 @@ import requests
 import random
 import logging
 
+# Define a URL base da API do Naruto
+BASE_URL = "https://dattebayo-api.onrender.com/characters"
+
 def get_random_naruto_character():
     """
-    Obtém um personagem aleatório da API de Naruto (narutoql.vercel.app).
+    Busca um personagem aleatório da API do Naruto.
+
+    Returns:
+        dict: Um dicionário com os detalhes de um personagem aleatório.
+              Retorna um dicionário vazio se a busca falhar.
     """
+    logging.info("Buscando um personagem aleatório da API do Naruto...")
     try:
-        # URL da API
-        url = "https://narutoql.vercel.app/api/characters"
-        
-        logging.info("⭐ Conectando à API de Naruto...")
-        response = requests.get(url, timeout=10)
-        response.raise_for_status()
+        response = requests.get(BASE_URL)
+        response.raise_for_status()  # Lança uma exceção para códigos de status HTTP de erro
         
         data = response.json()
         
+        # A API retorna um dicionário com uma chave 'characters' que contém a lista.
         characters = data.get('characters', [])
         
-        if not characters:
-            logging.warning("⚠️ A API de Naruto retornou uma lista vazia de personagens.")
-            return None
-
-        # Seleciona um personagem aleatório da lista
-        character = random.choice(characters)
-        
-        return {
-            "name": character.get('name', 'Nome Desconhecido'),
-            "image": character.get('images', [None])[0]
-        }
-    
+        if characters:
+            random_character = random.choice(characters)
+            logging.info(f"Personagem encontrado: {random_character.get('name')}")
+            return random_character
+        else:
+            logging.warning("Nenhum personagem encontrado na resposta da API.")
+            return {}
+            
     except requests.exceptions.RequestException as e:
-        logging.error(f"❌ Erro ao obter personagem da API de Naruto: {e}")
-        return None
-    except Exception as e:
-        logging.error(f"❌ Erro inesperado ao processar os dados de Naruto: {e}")
-        return None
+        logging.error(f"Erro ao buscar dados da API do Naruto: {e}")
+        return {}
+    except ValueError as e:
+        logging.error(f"Erro ao decodificar JSON da resposta da API do Naruto: {e}")
+        return {}
 
-
-
-
+if __name__ == '__main__':
+    # Exemplo de uso para teste
+    character_info = get_random_naruto_character()
+    if character_info:
+        print("Detalhes do personagem:")
+        for key, value in character_info.items():
+            print(f"- {key}: {value}")
+    else:
+        print("Não foi possível buscar um personagem.")
