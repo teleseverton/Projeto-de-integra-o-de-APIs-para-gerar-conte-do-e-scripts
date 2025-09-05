@@ -258,20 +258,30 @@ def get_random_amiibo_route():
         return jsonify(amiibo)
     else:
         return jsonify({"error": "Não foi possível obter um Amiibo."}), 500
-
-@app.route("/api/minecraft/random", methods=["GET"])
-def get_random_minecraft_route():
-    api_list = {
-        "Minecraft Item": get_random_minecraft_item,
-        "Minecraft Block": get_random_minecraft_block,
-        "Minecraft Mob": get_random_minecraft_mob
-    }
-    api_name = random.choice(list(api_list.keys()))
-    item = api_list[api_name]()
+        
+@app.route("/api/minecraft/item", methods=["GET"])
+def get_random_minecraft_item_route():
+    item = get_random_minecraft_item()
     if item:
         return jsonify(item)
     else:
-        return jsonify({"error": f"Não foi possível obter um item de {api_name}."}), 500
+        return jsonify({"error": "Não foi possível obter um item de Minecraft."}), 500
+        
+@app.route("/api/minecraft/block", methods=["GET"])
+def get_random_minecraft_block_route():
+    block = get_random_minecraft_block()
+    if block:
+        return jsonify(block)
+    else:
+        return jsonify({"error": "Não foi possível obter um bloco de Minecraft."}), 500
+        
+@app.route("/api/minecraft/mob", methods=["GET"])
+def get_random_minecraft_mob_route():
+    mob = get_random_minecraft_mob()
+    if mob:
+        return jsonify(mob)
+    else:
+        return jsonify({"error": "Não foi possível obter um mob de Minecraft."}), 500
 
 # Rota /api/crossover/random que faltava. Ela é um alias para a versão de 18 anos.
 @app.route("/api/crossover/random", methods=["GET"])
