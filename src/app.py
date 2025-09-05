@@ -4,12 +4,11 @@ import random
 from dotenv import load_dotenv
 from flask import Flask, jsonify, render_template, request
 from flask_cors import CORS
-# A função get_random_crossover foi removida pois a lógica é agora tratada pela rota
-# get_random_crossover_by_age.
-# from .crossover import get_random_crossover
+# from .crossover import get_random_crossover # Removido conforme sua nota
+
+# Importa os serviços de API
 from .services.dnd_api import get_dnd_races, get_dnd_classes, get_dnd_spells
 from .services.dragonball_api import get_dragonball_characters
-
 from .services.pokeapi import get_pokemon_list, get_random_pokemon_details
 from .services.rick_and_morty_api import get_random_rick_and_morty_character
 from .services.robloxapi import get_random_roblox_character
@@ -19,10 +18,11 @@ from .services.kitsu_api import get_random_kitsu_anime
 from .services.deckofcards_api import get_random_card
 from .services.magicthegathering_api import get_random_mtg_card
 from .services.valorant_api import get_random_valorant_agent
-
 from .services.ghibli_api import get_random_ghibli_film
 from .services.amiibo_api import get_random_amiibo
 from .services.minecraft_api import get_random_minecraft_item, get_random_minecraft_block, get_random_minecraft_mob
+from .services.marvel_api import get_random_marvel_character
+from .services.naruto_api import get_random_naruto_character
 
 # Carrega as variáveis do arquivo .env
 load_dotenv()
@@ -35,9 +35,9 @@ CORS(app) # Habilita CORS para permitir requisições do frontend
 APIS_LIVRE = {
     "Pokemon": get_random_pokemon_details,
     "Rick and Morty": get_random_rick_and_morty_character,
-    # "Star Wars Character": get_random_star_wars_people, # Temporariamente desabilitado
-    # "Star Wars Planet": get_random_star_wars_planets, # Temporariamente desabilitado
-    # "Star Wars Starship": get_random_star_wars_starships, # Temporariamente desabilitado
+    "Star Wars Character": get_random_star_wars_people,
+    "Star Wars Planet": get_random_star_wars_planets,
+    "Star Wars Starship": get_random_star_wars_starships,
     "D&D Race": get_dnd_races,
     "D&D Class": get_dnd_classes,
     "D&D Spell": get_dnd_spells,
@@ -56,9 +56,9 @@ APIS_LIVRE = {
 APIS_13_ANOS = {
     "Rick and Morty": get_random_rick_and_morty_character,
     "Game of Thrones": get_random_got_character,
-    # "Star Wars Character": get_random_star_wars_people, # Temporariamente desabilitado
-    # "Star Wars Planet": get_random_star_wars_planets, # Temporariamente desabilitado
-    # "Star Wars Starship": get_random_star_wars_starships, # Temporariamente desabilitado
+    "Star Wars Character": get_random_star_wars_people,
+    "Star Wars Planet": get_random_star_wars_planets,
+    "Star Wars Starship": get_random_star_wars_starships,
     "D&D Race": get_dnd_races,
     "D&D Class": get_dnd_classes,
     "D&D Spell": get_dnd_spells,
@@ -67,7 +67,7 @@ APIS_13_ANOS = {
     "Deck of Cards": get_random_card,
     "Magic: The Gathering": get_random_mtg_card,
     "Valorant Agent": get_random_valorant_agent,
-    # "Naruto Character": get_random_naruto_character, # Temporariamente desabilitado
+    "Naruto Character": get_random_naruto_character,
     "Studio Ghibli": get_random_ghibli_film,
     "Amiibo": get_random_amiibo,
     "Minecraft Item": get_random_minecraft_item,
@@ -78,15 +78,15 @@ APIS_13_ANOS = {
 # APIs para 18+ ANOS: Podem conter conteúdo com violência, temas de guerra e/ou lutas complexas.
 APIS_18_ANOS = {
     "Game of Thrones": get_random_got_character,
-    # "Star Wars Character": get_random_star_wars_people, # Temporariamente desabilitado
-    # "Star Wars Planet": get_random_star_wars_planets, # Temporariamente desabilitado
-    # "Star Wars Starship": get_random_star_wars_starships, # Temporariamente desabilitado
+    "Star Wars Character": get_random_star_wars_people,
+    "Star Wars Planet": get_random_star_wars_planets,
+    "Star Wars Starship": get_random_star_wars_starships,
     "Dragon Ball": get_dragonball_characters,
     "Kitsu Anime": get_random_kitsu_anime,
     "Deck of Cards": get_random_card,
     "Magic: The Gathering": get_random_mtg_card,
     "Valorant Agent": get_random_valorant_agent,
-    # "Naruto Character": get_random_naruto_character, # Temporariamente desabilitado
+    "Naruto Character": get_random_naruto_character,
     "Studio Ghibli": get_random_ghibli_film,
     "Amiibo": get_random_amiibo,
     "Minecraft Item": get_random_minecraft_item,
@@ -96,7 +96,6 @@ APIS_18_ANOS = {
 
 # --- ENDPOINTS DO SERVIDOR ---
 
-# Rota principal que agora renderiza a página HTML
 @app.route('/')
 def home():
     """
@@ -128,7 +127,7 @@ def get_random_rick_and_morty():
 @app.route("/api/got/random", methods=["GET"])
 def get_random_got():
     character = get_random_got_character()
-    if character and character["name"]:
+    if character and character.get("name"):
         return jsonify(character)
     else:
         return jsonify({"error": "Não foi possível obter um personagem de Game of Thrones."}), 500
@@ -136,7 +135,7 @@ def get_random_got():
 @app.route("/api/starwars/character", methods=["GET"])
 def get_random_star_wars_character_route():
     character = get_random_star_wars_people()
-    if character and character["name"]:
+    if character and character.get("name"):
         return jsonify(character)
     else:
         return jsonify({"error": "Não foi possível obter um personagem de Star Wars."}), 500
@@ -144,7 +143,7 @@ def get_random_star_wars_character_route():
 @app.route("/api/starwars/planet", methods=["GET"])
 def get_random_star_wars_planet_route():
     planet = get_random_star_wars_planets()
-    if planet and planet["name"]:
+    if planet and planet.get("name"):
         return jsonify(planet)
     else:
         return jsonify({"error": "Não foi possível obter um planeta de Star Wars."}), 500
@@ -152,7 +151,7 @@ def get_random_star_wars_planet_route():
 @app.route("/api/starwars/starship", methods=["GET"])
 def get_random_star_wars_starship_route():
     starship = get_random_star_wars_starships()
-    if starship and starship["name"]:
+    if starship and starship.get("name"):
         return jsonify(starship)
     else:
         return jsonify({"error": "Não foi possível obter uma nave de Star Wars."}), 500
@@ -168,7 +167,7 @@ def get_random_dragonball():
 @app.route("/api/dnd/random/race", methods=["GET"])
 def get_random_dnd_race_route():
     race = get_dnd_races()
-    if race and race["name"]:
+    if race and race.get("name"):
         return jsonify(race)
     else:
         return jsonify({"error": "Não foi possível obter uma raça de D&D."}), 500
@@ -176,7 +175,7 @@ def get_random_dnd_race_route():
 @app.route("/api/dnd/random/class", methods=["GET"])
 def get_random_dnd_class_route():
     dnd_class = get_dnd_classes()
-    if dnd_class and dnd_class["name"]:
+    if dnd_class and dnd_class.get("name"):
         return jsonify(dnd_class)
     else:
         return jsonify({"error": "Não foi possível obter uma classe de D&D."}), 500
@@ -184,7 +183,7 @@ def get_random_dnd_class_route():
 @app.route("/api/dnd/random/spell", methods=["GET"])
 def get_random_dnd_spell_route():
     spell = get_dnd_spells()
-    if spell and spell["name"]:
+    if spell and spell.get("name"):
         return jsonify(spell)
     else:
         return jsonify({"error": "Não foi possível obter um feitiço de D&D."}), 500
@@ -275,13 +274,14 @@ def get_random_minecraft_route():
     else:
         return jsonify({"error": f"Não foi possível obter um item de {api_name}."}), 500
 
+# Rota /api/crossover/random que faltava. Ela é um alias para a versão de 18 anos.
+@app.route("/api/crossover/random", methods=["GET"])
+def get_random_crossover_default():
+    return get_random_crossover_by_age(18)
+
+# Rota antiga, mantida para compatibilidade, também é um alias.
 @app.route("/api/crossover", methods=["GET"])
 def get_random_crossover_route():
-    """
-    Esta rota agora é um alias para a rota /api/crossover/random/18.
-    Isso corrige o erro interno de 500 e garante que a aplicação
-    retorne um resultado válido.
-    """
     return get_random_crossover_by_age(18)
 
 @app.route("/api/crossover/random/<int:age>", methods=["GET"])
@@ -301,13 +301,11 @@ def get_random_crossover_by_age(age):
     if len(api_names) < 2:
         return jsonify({"error": "Não há APIs suficientes para um crossover nesta faixa etária."}), 500
         
-    # Nova lógica para tentar combinações diferentes em caso de falha
     MAX_ATTEMPTS = 5
     for attempt in range(MAX_ATTEMPTS):
         try:
             api1_name = random.choice(api_names)
             api2_name = random.choice(api_names)
-            # Garante que as duas APIs sejam diferentes
             while api1_name == api2_name:
                 api2_name = random.choice(api_names)
 
@@ -317,7 +315,6 @@ def get_random_crossover_by_age(age):
             item1 = api1_func()
             item2 = api2_func()
 
-            # Se ambos os itens forem obtidos com sucesso, retorna o resultado
             if item1 and item2:
                 return jsonify({
                     "crossover_data": {
@@ -328,14 +325,11 @@ def get_random_crossover_by_age(age):
                     }
                 })
         except Exception as e:
-            # Em caso de erro, apenas registra e tenta a próxima combinação
             print(f"❌ Tentativa {attempt + 1}/{MAX_ATTEMPTS} falhou. Erro: {e}")
             continue
 
-    # Se todas as tentativas falharem, retorna um erro
     return jsonify({"error": "Não foi possível obter um crossover após várias tentativas. Algumas APIs podem estar offline."}), 500
 
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
-
