@@ -29,6 +29,19 @@ load_dotenv()
 app = Flask(__name__)
 CORS(app) # Habilita CORS para permitir requisições do frontend
 
+# Dicionário de exemplo para a nova rota de itens.
+# Em um projeto real, esses dados viriam de uma base de dados.
+DADOS_ITENS = {
+    "1": {"id": 1, "nome": "Espada de Fogo", "descricao": "Uma espada imbuída com chamas.", "ataque": 50},
+    "2": {"id": 2, "nome": "Escudo do Gelo", "descricao": "Um escudo que congela os inimigos.", "defesa": 40},
+    "3": {"id": 3, "nome": "Elixir da Vida", "descricao": "Recupera completamente a saúde.", "efeito": "cura total"},
+    "4": {"id": 4, "nome": "Anel da Invisibilidade", "descricao": "Torna o usuário invisível.", "efeito": "invisibilidade"},
+    "5": {"id": 5, "nome": "Cajado do Trovão", "descricao": "Cria tempestades e raios.", "ataque": 60},
+    "6": {"id": 6, "nome": "Bota da Velocidade", "descricao": "Aumenta a velocidade de movimento.", "efeito": "velocidade"},
+    "7": {"id": 7, "nome": "Arco de Madeira", "descricao": "Um arco simples, mas confiável.", "ataque": 25}
+}
+
+
 # Dicionários de API para cada faixa etária
 # APIs LIVRE: Não contêm conteúdo violento ou com temas maduros.
 APIS_LIVRE = {
@@ -340,5 +353,22 @@ def get_random_crossover_by_age(age):
     return jsonify({"error": "Não foi possível obter um crossover após várias tentativas. Algumas APIs podem estar offline."}), 500
 
 
+# --- NOVA ROTA ADICIONADA PARA O SEU PEDIDO ---
+@app.route("/dados/item/<item_id>")
+def get_item(item_id):
+    """
+    Endpoint para buscar dados de um item específico por ID.
+    """
+    # Procura pelo item no dicionário DADOS_ITENS
+    item = DADOS_ITENS.get(item_id)
+    if item:
+        # Retorna os dados do item se ele for encontrado
+        return jsonify(item), 200
+    else:
+        # Retorna um erro 404 se o item não existir
+        return jsonify({"erro": "Item não encontrado"}), 404
+
+
 if __name__ == "__main__":
+    # Esta parte é para testar localmente, no Heroku o Gunicorn vai executar
     app.run(host="0.0.0.0", port=5000, debug=True)
