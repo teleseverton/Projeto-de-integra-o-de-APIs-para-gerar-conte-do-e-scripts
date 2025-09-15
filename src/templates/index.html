@@ -139,23 +139,30 @@
         function renderItem(item, universeName) {
             let htmlContent = '';
             
-            // Lógica mais robusta para imagens
-            const imageUrls = [
-                item.image?.url, 
-                item.image_url,
-                item.image?.url_full,
-                item.thumbnail,
-                item.imageUrl,
-                item.sprites?.front_default, // Para Pokémon
-                item.displayIcon // Para Valorant
-            ].filter(url => url);
+            // Lógica mais robusta para imagens, incluindo casos específicos
+            let imageUrl = '';
+            if (universeName === 'Magic: The Gathering' && item.image_uris) {
+                imageUrl = item.image_uris.normal || item.image_uris.png;
+            } else if (universeName === 'Dragon Ball' && item.image) {
+                imageUrl = item.image;
+            } else if (item.sprites?.front_default) {
+                imageUrl = item.sprites.front_default;
+            } else if (item.displayIcon) {
+                imageUrl = item.displayIcon;
+            } else if (item.image?.url) {
+                imageUrl = item.image.url;
+            } else if (item.image_url) {
+                imageUrl = item.image_url;
+            } else if (item.thumbnail) {
+                imageUrl = item.thumbnail;
+            }
             
-            const mainImageUrl = imageUrls[0] || 'https://via.placeholder.com/250';
+            const mainImageUrl = imageUrl || 'https://via.placeholder.com/250';
             
             htmlContent += `<img src="${mainImageUrl}" alt="${item.name || item.title || 'Imagem'}" class="w-full max-h-64 object-contain rounded-lg mb-4">`;
 
-            // Renderiza o nome (usando `title` ou `name` ou o que for relevante)
-            const itemName = item.name || item.title || item.name || 'Sem Nome';
+            // Renderiza o nome (usando a lógica mais adequada para cada API)
+            const itemName = item.name || item.title || 'Sem Nome';
             htmlContent += `<h3 class="text-xl font-bold mb-2 text-center text-white">${itemName}</h3>`;
 
             // Renderiza a descrição ou texto de sabor
@@ -251,15 +258,6 @@
                     if (item.race) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Raça:</h4><p>${item.race}</p></div>`;
                     if (item.gender) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Gênero:</h4><p>${item.gender}</p></div>`;
                     break;
-                case 'Kitsu Anime':
-                    if (item.episodeCount) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Episódios:</h4><p>${item.episodeCount}</p></div>`;
-                    if (item.startDate) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Início:</h4><p>${item.startDate}</p></div>`;
-                    if (item.endDate) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Fim:</h4><p>${item.endDate}</p></div>`;
-                    break;
-                case 'Deck of Cards':
-                    if (item.suit) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Naipe:</h4><p>${item.suit}</p></div>`;
-                    if (item.value) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Valor:</h4><p>${item.value}</p></div>`;
-                    break;
                 default:
                     // Loop genérico para exibir outras propriedades simples
                     for (const key in item) {
@@ -267,7 +265,7 @@
                             const value = item[key];
                             if (typeof value === 'string' || typeof value === 'number') {
                                 // Exclui chaves que já foram tratadas ou não são úteis
-                                if (!['name', 'title', 'image', 'image_url', 'thumbnail', 'description', 'url', 'id', 'sprites'].includes(key)) {
+                                if (!['name', 'title', 'image', 'image_url', 'thumbnail', 'description', 'url', 'id', 'sprites', 'displayIcon', 'image_uris', 'plot', 'summary', 'flavorText'].includes(key)) {
                                      htmlContent += `<div class="info-card rounded-lg p-2"><h4>${key}:</h4><p>${value}</p></div>`;
                                 }
                             }
