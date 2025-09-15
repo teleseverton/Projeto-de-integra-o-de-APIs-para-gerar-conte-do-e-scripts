@@ -20,6 +20,9 @@ from src.services.robloxapi import get_random_roblox_character, get_roblox_leade
 from src.services.naruto_api import get_random_naruto_character
 from src.services.marvel_api import get_random_marvel_character
 
+# Importa os novos serviços da NASA
+from src.services.nasa_api import get_nasa_sentry_data, get_nasa_neows_data, get_nasa_apod, get_nasa_earth_imagery, NASA_API_KEY
+
 # Configura o logger para mostrar informações
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(message)s', datefmt='%H:%M:%S')
 
@@ -44,7 +47,12 @@ APIS_TO_TEST = {
     "Studio Ghibli": get_random_ghibli_film,
     "Amiibo": get_random_amiibo,
     "Roblox": get_random_roblox_character,
-    "Marvel": get_random_marvel_character
+    "Marvel": get_random_marvel_character,
+    # Novos testes da NASA
+    "NASA (Sentry)": lambda: get_nasa_sentry_data(NASA_API_KEY),
+    "NASA (NeoWs)": lambda: get_nasa_neows_data(NASA_API_KEY, "2025-09-15"),
+    "NASA (APOD)": lambda: get_nasa_apod(NASA_API_KEY),
+    "NASA (Earth Imagery)": lambda: get_nasa_earth_imagery(NASA_API_KEY, -15.7801, -47.9292, "2025-09-15"),
 }
 
 def test_apis():

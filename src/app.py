@@ -22,6 +22,7 @@ from .services.amiibo_api import get_random_amiibo
 from .services.minecraft_api import get_random_minecraft_item, get_random_minecraft_block, get_random_minecraft_mob
 from .services.marvel_api import get_random_marvel_character
 from .services.naruto_api import get_random_naruto_character
+from .services.nasa_api import get_nasa_sentry_data, get_nasa_neows_data, get_nasa_apod, get_nasa_earth_imagery, NASA_API_KEY # <-- CORRIGIDO
 
 # Carrega as variáveis do arquivo .env
 load_dotenv()
@@ -62,6 +63,7 @@ APIS_LIVRE = {
     "Minecraft Item": get_random_minecraft_item,
     "Minecraft Block": get_random_minecraft_block,
     "Minecraft Mob": get_random_minecraft_mob,
+    "NASA APOD": lambda: get_nasa_apod(NASA_API_KEY),
 }
 
 # APIs para 13+ ANOS: Podem conter conteúdo com cenas de luta ou temas de fantasia mais complexos.
@@ -85,6 +87,7 @@ APIS_13_ANOS = {
     "Minecraft Item": get_random_minecraft_item,
     "Minecraft Block": get_random_minecraft_block,
     "Minecraft Mob": get_random_minecraft_mob,
+    "NASA APOD": lambda: get_nasa_apod(NASA_API_KEY),
 }
 
 # APIs para 18+ ANOS: Podem conter conteúdo com violência, temas de guerra e/ou lutas complexas.
@@ -104,6 +107,7 @@ APIS_18_ANOS = {
     "Minecraft Item": get_random_minecraft_item,
     "Minecraft Block": get_random_minecraft_block,
     "Minecraft Mob": get_random_minecraft_mob,
+    "NASA APOD": lambda: get_nasa_apod(NASA_API_KEY),
 }
 
 # --- ENDPOINTS DO SERVIDOR ---
@@ -296,6 +300,44 @@ def get_random_minecraft_mob_route():
     else:
         return jsonify({"error": "Não foi possível obter um mob de Minecraft."}), 500
 
+# --- NOVAS ROTAS PARA AS APIS DA NASA ---
+@app.route("/api/nasa/sentry", methods=["GET"])
+def get_nasa_sentry():
+    data = get_nasa_sentry_data(NASA_API_KEY)
+    if data:
+        return jsonify(data)
+    return jsonify({"error": "Não foi possível obter dados da API Sentry da NASA."}), 500
+
+@app.route("/api/nasa/neows/<start_date>/<end_date>", methods=["GET"])
+def get_nasa_neows(start_date, end_date):
+    data = get_nasa_neows_data(NASA_API_KEY, start_date, end_date)
+    if data:
+        return jsonify(data)
+    return jsonify({"error": "Não foi possível obter dados da API NeoWs da NASA."}), 500
+
+@app.route("/api/nasa/apod", methods=["GET"]) 
+def get_nasa_apod_route():
+    apod_data = get_nasa_apod(NASA_API_KEY)
+    if apod_data:
+        return jsonify(apod_data)
+    else:
+        return jsonify({"error": "Não foi possível obter a Astronomy Picture of the Day."}), 500
+
+@app.route("/api/nasa/earth-imagery", methods=["GET"])
+def get_nasa_earth_imagery_route():
+    lat = request.args.get('lat', type=float)
+    lon = request.args.get('lon', type=float)
+    date = request.args.get('date')
+    if not lat or not lon or not date:
+        return jsonify({"error": "Parâmetros 'lat', 'lon' e 'date' são obrigatórios."}), 400
+    
+    image_content = get_nasa_earth_imagery(NASA_API_KEY, lat, lon, date)
+    if image_content:
+        # Retorna a imagem diretamente.
+        # Você precisará configurar o frontend para lidar com este tipo de resposta.
+        return image_content, 200, {'Content-Type': 'image/jpeg'}
+    return jsonify({"error": "Não foi possível obter a imagem da Terra."}), 500
+        
 # Rota /api/crossover/random que faltava. Ela é um alias para a versão de 18 anos.
 @app.route("/api/crossover/random", methods=["GET"])
 def get_random_crossover_default():
