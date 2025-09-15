@@ -143,14 +143,14 @@
             let imageUrl = '';
             if (universeName === 'Magic: The Gathering' && item.image_uris) {
                 imageUrl = item.image_uris.normal || item.image_uris.png;
-            } else if (universeName === 'Dragon Ball' && item.image) {
+            } else if (item.image) {
                 imageUrl = item.image;
             } else if (item.sprites?.front_default) {
                 imageUrl = item.sprites.front_default;
             } else if (item.displayIcon) {
                 imageUrl = item.displayIcon;
-            } else if (item.image?.url) {
-                imageUrl = item.image.url;
+            } else if (item.imageUrl) {
+                imageUrl = item.imageUrl;
             } else if (item.image_url) {
                 imageUrl = item.image_url;
             } else if (item.thumbnail) {
