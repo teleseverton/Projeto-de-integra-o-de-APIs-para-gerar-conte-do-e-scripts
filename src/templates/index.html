@@ -76,20 +76,16 @@
         </div>
 
         <div id="crossoverResult" class="grid md:grid-cols-2 gap-8 hidden animate-fade-in">
-            <!-- Universo 1 -->
-            <div id="universe1" class="bg-gray-700 p-6 rounded-2xl shadow-lg">
+            <div id="universe1" class="info-card p-6 rounded-2xl shadow-lg">
                 <h2 id="universe1Title" class="text-3xl font-bold text-white mb-4 text-center"></h2>
                 <div id="universe1Content" class="flex flex-col items-center space-y-4">
-                    <!-- Conteúdo dinâmico da API 1 -->
-                </div>
+                    </div>
             </div>
 
-            <!-- Universo 2 -->
-            <div id="universe2" class="bg-gray-700 p-6 rounded-2xl shadow-lg">
+            <div id="universe2" class="info-card p-6 rounded-2xl shadow-lg">
                 <h2 id="universe2Title" class="text-3xl font-bold text-white mb-4 text-center"></h2>
                 <div id="universe2Content" class="flex flex-col items-center space-y-4">
-                    <!-- Conteúdo dinâmico da API 2 -->
-                </div>
+                    </div>
             </div>
         </div>
     </div>
@@ -106,11 +102,11 @@
             resultDiv.classList.add('hidden');
             errorDiv.classList.add('hidden');
             loading.classList.remove('hidden');
+            universe1Div.innerHTML = '';
+            universe2Div.innerHTML = '';
 
             try {
-                // AQUI ESTÁ A MUDANÇA MAIS IMPORTANTE:
-                // Agora estamos usando a URL da sua API no Heroku, com o endpoint /random
-                // que você mencionou.
+                // AQUI ESTÁ A URL DA SUA API NO HEROKU
                 const apiUrl = 'https://meu-servidor-de-apis-561966030574.herokuapp.com/api/crossover/random';
                 const response = await fetch(apiUrl);
                 const data = await response.json();
@@ -143,30 +139,40 @@
         function renderItem(item, universeName) {
             let htmlContent = '';
             
-            // Renderiza a imagem, se houver
-            const imageUrl = item.image?.url || item.image?.url_full || item.image || item.image_url;
-            if (imageUrl) {
-                htmlContent += `<img src="${imageUrl}" alt="${item.name || item.title || 'Imagem'}" class="w-full max-h-64 object-contain rounded-lg mb-4">`;
-            }
+            // Lógica mais robusta para imagens
+            const imageUrls = [
+                item.image?.url, 
+                item.image_url,
+                item.image?.url_full,
+                item.thumbnail,
+                item.imageUrl,
+                item.sprites?.front_default, // Para Pokémon
+                item.displayIcon // Para Valorant
+            ].filter(url => url);
+            
+            const mainImageUrl = imageUrls[0] || 'https://via.placeholder.com/250';
+            
+            htmlContent += `<img src="${mainImageUrl}" alt="${item.name || item.title || 'Imagem'}" class="w-full max-h-64 object-contain rounded-lg mb-4">`;
 
-            // Renderiza o nome
-            const itemName = item.name || item.title || 'Sem Nome';
+            // Renderiza o nome (usando `title` ou `name` ou o que for relevante)
+            const itemName = item.name || item.title || item.name || 'Sem Nome';
             htmlContent += `<h3 class="text-xl font-bold mb-2 text-center text-white">${itemName}</h3>`;
 
             // Renderiza a descrição ou texto de sabor
-            const itemDescription = item.description || item.flavorText || item.summary || '';
+            const itemDescription = item.description || item.flavorText || item.summary || item.flavor_text || item.text || item.plot || '';
             if (itemDescription) {
                 htmlContent += `<p class="text-sm text-gray-300 text-center">${itemDescription}</p>`;
             }
             
-            htmlContent += `<div class="mt-4 space-y-2 text-sm text-center">`;
+            htmlContent += `<div class="mt-4 space-y-2 text-sm text-center w-full">`;
 
-            // Condições específicas para cada universo
+            // Condições específicas para cada universo (melhoradas)
             switch (universeName) {
                 case 'Rick and Morty':
                     if (item.species) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Espécie:</h4><p>${item.species}</p></div>`;
                     if (item.gender) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Gênero:</h4><p>${item.gender}</p></div>`;
                     if (item.status) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Status:</h4><p>${item.status}</p></div>`;
+                    if (item.origin?.name) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Origem:</h4><p>${item.origin.name}</p></div>`;
                     break;
                 case 'Pokemon':
                     if (item.abilities && item.abilities.length > 0) {
@@ -175,9 +181,11 @@
                     if (item.types && item.types.length > 0) {
                         htmlContent += `<div class="info-card rounded-lg p-2"><h4>Tipos:</h4><p>${item.types.map(t => t.type.name).join(', ')}</p></div>`;
                     }
+                    if (item.height) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Altura:</h4><p>${item.height / 10} m</p></div>`;
+                    if (item.weight) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Peso:</h4><p>${item.weight / 10} kg</p></div>`;
                     break;
                 case 'Valorant Agent':
-                    if (item.role && item.role.displayName) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Função:</h4><p>${item.role.displayName}</p></div>`;
+                    if (item.role?.displayName) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Função:</h4><p>${item.role.displayName}</p></div>`;
                     if (item.abilities && item.abilities.length > 0) {
                         htmlContent += `<div class="info-card rounded-lg p-2"><h4>Habilidades:</h4><ul class="list-disc list-inside text-gray-300">`;
                         item.abilities.forEach(ability => {
@@ -194,26 +202,77 @@
                 case 'Studio Ghibli':
                     if (item.director) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Diretor:</h4><p>${item.director}</p></div>`;
                     if (item.release_date) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Lançamento:</h4><p>${item.release_date}</p></div>`;
+                    if (item.running_time) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Duração:</h4><p>${item.running_time} min</p></div>`;
                     break;
                 case 'Amiibo':
                     if (item.amiiboSeries) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Série Amiibo:</h4><p>${item.amiiboSeries}</p></div>`;
                     if (item.gameSeries) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Série de Jogo:</h4><p>${item.gameSeries}</p></div>`;
+                    if (item.release?.eu) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Lançamento (EU):</h4><p>${item.release.eu}</p></div>`;
                     break;
                 case 'Minecraft Item':
                 case 'Minecraft Block':
                 case 'Minecraft Mob':
                     if (item.block_id) htmlContent += `<div class="info-card rounded-lg p-2"><h4>ID do Bloco:</h4><p>${item.block_id}</p></div>`;
                     if (item.is_item_stackable !== undefined) htmlContent += `<div class="info-card rounded-lg p-2"><h4>É Empilhável:</h4><p>${item.is_item_stackable ? 'Sim' : 'Não'}</p></div>`;
+                    if (item.item_rarity) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Raridade:</h4><p>${item.item_rarity}</p></div>`;
                     break;
                 case 'Game of Thrones':
                     if (item.house) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Casa:</h4><p>${item.house}</p></div>`;
                     if (item.alive !== undefined) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Vivo:</h4><p>${item.alive ? 'Sim' : 'Não'}</p></div>`;
+                    if (item.actorName) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Ator:</h4><p>${item.actorName}</p></div>`;
                     break;
                 case 'D&D Race':
                 case 'D&D Class':
                 case 'D&D Spell':
+                    if (item.desc) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Descrição:</h4><p>${item.desc.join('<br>')}</p></div>`;
                     if (item.index) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Índice:</h4><p>${item.index}</p></div>`;
-                    if (item.description) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Descrição:</h4><p>${item.description}</p></div>`;
+                    break;
+                case 'Star Wars Character':
+                case 'Star Wars Planet':
+                case 'Star Wars Starship':
+                    if (item.population) htmlContent += `<div class="info-card rounded-lg p-2"><h4>População:</h4><p>${item.population}</p></div>`;
+                    if (item.climate) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Clima:</h4><p>${item.climate}</p></div>`;
+                    if (item.model) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Modelo:</h4><p>${item.model}</p></div>`;
+                    if (item.starship_class) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Classe:</h4><p>${item.starship_class}</p></div>`;
+                    if (item.gender) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Gênero:</h4><p>${item.gender}</p></div>`;
+                    break;
+                case 'Naruto Character':
+                    if (item.kekkei_genkai) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Kekkei Genkai:</h4><p>${item.kekkei_genkai.join(', ')}</p></div>`;
+                    if (item.affiliation) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Afiliação:</h4><p>${item.affiliation.join(', ')}</p></div>`;
+                    if (item.jutsu && item.jutsu.length > 0) {
+                        htmlContent += `<div class="info-card rounded-lg p-2"><h4>Jutsus:</h4><p>${item.jutsu.join(', ')}</p></div>`;
+                    }
+                    break;
+                case 'NASA APOD':
+                    if (item.copyright) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Créditos:</h4><p>${item.copyright}</p></div>`;
+                    if (item.date) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Data:</h4><p>${item.date}</p></div>`;
+                    break;
+                case 'Dragon Ball':
+                    if (item.race) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Raça:</h4><p>${item.race}</p></div>`;
+                    if (item.gender) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Gênero:</h4><p>${item.gender}</p></div>`;
+                    break;
+                case 'Kitsu Anime':
+                    if (item.episodeCount) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Episódios:</h4><p>${item.episodeCount}</p></div>`;
+                    if (item.startDate) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Início:</h4><p>${item.startDate}</p></div>`;
+                    if (item.endDate) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Fim:</h4><p>${item.endDate}</p></div>`;
+                    break;
+                case 'Deck of Cards':
+                    if (item.suit) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Naipe:</h4><p>${item.suit}</p></div>`;
+                    if (item.value) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Valor:</h4><p>${item.value}</p></div>`;
+                    break;
+                default:
+                    // Loop genérico para exibir outras propriedades simples
+                    for (const key in item) {
+                        if (item.hasOwnProperty(key)) {
+                            const value = item[key];
+                            if (typeof value === 'string' || typeof value === 'number') {
+                                // Exclui chaves que já foram tratadas ou não são úteis
+                                if (!['name', 'title', 'image', 'image_url', 'thumbnail', 'description', 'url', 'id', 'sprites'].includes(key)) {
+                                     htmlContent += `<div class="info-card rounded-lg p-2"><h4>${key}:</h4><p>${value}</p></div>`;
+                                }
+                            }
+                        }
+                    }
                     break;
             }
             
