@@ -57,7 +57,19 @@
             </p>
         </div>
 
-        <div class="flex justify-center items-center space-x-4 mb-8">
+        <div class="flex flex-col md:flex-row justify-center items-center space-y-4 md:space-y-0 md:space-x-8 mb-8">
+            <div class="flex flex-col items-center">
+                <label for="universe1Select" class="text-gray-400 mb-2">Universo 1</label>
+                <select id="universe1Select" class="bg-gray-700 text-white p-3 rounded-lg w-full md:w-64 focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
+            </div>
+            
+            <div class="flex flex-col items-center">
+                <label for="universe2Select" class="text-gray-400 mb-2">Universo 2</label>
+                <select id="universe2Select" class="bg-gray-700 text-white p-3 rounded-lg w-full md:w-64 focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
+            </div>
+        </div>
+        
+        <div class="flex justify-center items-center mb-8">
             <button id="generateCrossover" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full transition-all transform hover:scale-105 shadow-lg">
                 Gerar Crossover
             </button>
@@ -91,6 +103,35 @@
     </div>
 
     <script>
+        // Lista de APIs para preencher as caixas de seleção
+        const API_UNIVERSES = [
+            "Pokemon", "Rick and Morty", "Star Wars Character", "Star Wars Planet", "Star Wars Starship", 
+            "D&D Race", "D&D Class", "D&D Spell", "Dragon Ball", "Valorant Agent", "Naruto Character", 
+            "Studio Ghibli", "Amiibo", "Minecraft Item", "Minecraft Block", "Minecraft Mob", 
+            "NASA APOD", "Magic: The Gathering"
+        ];
+
+        // Função para preencher as caixas de seleção
+        function populateSelects() {
+            const select1 = document.getElementById('universe1Select');
+            const select2 = document.getElementById('universe2Select');
+
+            API_UNIVERSES.forEach(universe => {
+                const option1 = document.createElement('option');
+                option1.value = universe;
+                option1.textContent = universe;
+                select1.appendChild(option1);
+
+                const option2 = document.createElement('option');
+                option2.value = universe;
+                option2.textContent = universe;
+                select2.appendChild(option2);
+            });
+        }
+
+        // Chama a função para preencher os selects ao carregar a página
+        document.addEventListener('DOMContentLoaded', populateSelects);
+
         document.getElementById('generateCrossover').addEventListener('click', async () => {
             const loading = document.getElementById('loading');
             const resultDiv = document.getElementById('crossoverResult');
@@ -98,6 +139,10 @@
             const universe1Div = document.getElementById('universe1Content');
             const universe2Div = document.getElementById('universe2Content');
             
+            // Obtém os universos selecionados
+            const universe1Name = document.getElementById('universe1Select').value;
+            const universe2Name = document.getElementById('universe2Select').value;
+
             // Esconde resultados anteriores e mostra o carregamento
             resultDiv.classList.add('hidden');
             errorDiv.classList.add('hidden');
@@ -107,25 +152,33 @@
 
             try {
                 // AQUI ESTÁ A URL DA SUA API NO HEROKU
-                const apiUrl = 'https://meu-servidor-de-apis-561966030574.herokuapp.com/api/crossover/random';
-                const response = await fetch(apiUrl);
-                const data = await response.json();
+                const baseUrl = 'https://meu-servidor-de-apis-561966030574.herokuapp.com/api/crossover/by-universe/';
+                
+                // Fetch para o primeiro universo
+                const response1 = await fetch(`${baseUrl}${universe1Name}`);
+                const data1 = await response1.json();
 
-                if (response.ok) {
-                    const crossover = data.crossover_data;
+                // Fetch para o segundo universo
+                const response2 = await fetch(`${baseUrl}${universe2Name}`);
+                const data2 = await response2.json();
 
-                    if (crossover && crossover.item1 && crossover.item2) {
-                        document.getElementById('universe1Title').innerText = crossover.universe1;
-                        document.getElementById('universe2Title').innerText = crossover.universe2;
+                if (response1.ok && response2.ok) {
+                    const item1 = data1.item;
+                    const item2 = data2.item;
 
-                        universe1Div.innerHTML = renderItem(crossover.item1, crossover.universe1);
-                        universe2Div.innerHTML = renderItem(crossover.item2, crossover.universe2);
+                    if (item1 && item2) {
+                        document.getElementById('universe1Title').innerText = universe1Name;
+                        document.getElementById('universe2Title').innerText = universe2Name;
+
+                        universe1Div.innerHTML = renderItem(item1, universe1Name);
+                        universe2Div.innerHTML = renderItem(item2, universe2Name);
                         resultDiv.classList.remove('hidden');
                     } else {
-                        throw new Error('Não foi possível gerar um crossover válido.');
+                        throw new Error('Não foi possível obter os dados dos universos selecionados.');
                     }
                 } else {
-                    throw new Error(data.error || 'Ocorreu um erro no servidor.');
+                    const errorData = !response1.ok ? data1 : data2;
+                    throw new Error(errorData.error || 'Ocorreu um erro no servidor.');
                 }
             } catch (error) {
                 console.error('Erro na requisição:', error);
@@ -155,6 +208,8 @@
                 imageUrl = item.image_url;
             } else if (item.thumbnail) {
                 imageUrl = item.thumbnail;
+            } else if (item.url && item.url.includes("placeholder.com")) {
+                imageUrl = item.url;
             }
             
             const mainImageUrl = imageUrl || 'https://via.placeholder.com/250';
@@ -231,7 +286,7 @@
                 case 'D&D Race':
                 case 'D&D Class':
                 case 'D&D Spell':
-                    if (item.desc) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Descrição:</h4><p>${item.desc.join('<br>')}</p></div>`;
+                    if (item.desc) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Descrição:</h4><p>${Array.isArray(item.desc) ? item.desc.join('<br>') : item.desc}</p></div>`;
                     if (item.index) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Índice:</h4><p>${item.index}</p></div>`;
                     break;
                 case 'Star Wars Character':
@@ -244,10 +299,10 @@
                     if (item.gender) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Gênero:</h4><p>${item.gender}</p></div>`;
                     break;
                 case 'Naruto Character':
-                    if (item.kekkei_genkai) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Kekkei Genkai:</h4><p>${item.kekkei_genkai.join(', ')}</p></div>`;
-                    if (item.affiliation) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Afiliação:</h4><p>${item.affiliation.join(', ')}</p></div>`;
+                    if (item.kekkei_genkai) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Kekkei Genkai:</h4><p>${Array.isArray(item.kekkei_genkai) ? item.kekkei_genkai.join(', ') : item.kekkei_genkai}</p></div>`;
+                    if (item.affiliation) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Afiliação:</h4><p>${Array.isArray(item.affiliation) ? item.affiliation.join(', ') : item.affiliation}</p></div>`;
                     if (item.jutsu && item.jutsu.length > 0) {
-                        htmlContent += `<div class="info-card rounded-lg p-2"><h4>Jutsus:</h4><p>${item.jutsu.join(', ')}</p></div>`;
+                        htmlContent += `<div class="info-card rounded-lg p-2"><h4>Jutsus:</h4><p>${Array.isArray(item.jutsu) ? item.jutsu.join(', ') : item.jutsu}</p></div>`;
                     }
                     break;
                 case 'NASA APOD':
