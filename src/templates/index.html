@@ -3,120 +3,268 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gerador de Crossover V2</title>
+    <title>Gerador de Crossover de Universos</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         body {
+            background-color: #121212;
+            color: #e0e0e0;
             font-family: 'Inter', sans-serif;
-            background: #111827;
-            color: #E5E7EB;
-            transition: background-color 0.5s ease;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 2rem;
         }
-        .info-card {
-            background-color: #374151;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background-color: #1e1e1e;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            margin-top: 2rem;
         }
-        .info-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2), 0 4px 6px -2px rgba(0, 0, 0, 0.1);
+
+        .section-title {
+            font-size: 1.75rem;
+            font-weight: bold;
+            color: #bb86fc;
+            text-align: center;
+            margin-bottom: 1.5rem;
         }
-        .animate-fade-in {
-            animation: fadeIn 0.8s ease-in-out;
+
+        .label {
+            color: #b0b0b0;
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
         }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
+
+        .select-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
         }
-        .shining-text {
-            background: linear-gradient(90deg, #60A5FA, #93C5FD, #60A5FA);
-            background-size: 200% auto;
-            color: transparent;
-            background-clip: text;
-            -webkit-background-clip: text;
-            animation: shine 3s linear infinite;
+
+        select {
+            background-color: #333;
+            border: 1px solid #555;
+            color: #fff;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.3s;
         }
-        @keyframes shine {
-            to {
-                background-position: 200% center;
-            }
+
+        select:focus {
+            border-color: #bb86fc;
+        }
+
+        .button {
+            background-color: #bb86fc;
+            color: #1e1e1e;
+            font-weight: bold;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .button:hover {
+            background-color: #985de2;
+            transform: translateY(-2px);
+        }
+
+        .result-container {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background-color: #2a2a2a;
+            border-radius: 8px;
+        }
+
+        .result-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #bb86fc;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .item-card {
+            background-color: #333;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .item-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #fff;
+            margin-bottom: 0.5rem;
+        }
+
+        .item-universe {
+            font-size: 0.9rem;
+            color: #a0a0a0;
+            margin-bottom: 0.75rem;
+        }
+
+        .item-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+        }
+
+        .item-description {
+            font-size: 1rem;
+            color: #e0e0e0;
+        }
+
+        .error-message {
+            color: #ff5252;
+            text-align: center;
+            font-size: 1.1rem;
+            margin-top: 1rem;
+        }
+
+        #loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #bb86fc;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            display: none;
+            margin: 2rem auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .text-section {
+            background-color: #2a2a2a;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+        
+        .divider {
+            height: 1px;
+            background-color: #555;
+            margin: 2.5rem 0;
         }
     </style>
 </head>
-<body class="min-h-screen flex items-center justify-center p-4">
-    <div class="bg-gray-800 rounded-2xl shadow-2xl p-8 max-w-4xl w-full">
-        <div class="flex flex-col items-center mb-6">
-            <h1 class="text-5xl font-extrabold text-white mb-2 text-center shining-text">
-                Gerador de Crossover
-            </h1>
-            <p class="text-gray-400 text-lg text-center">
-                Misture dois universos em um só!
-            </p>
-        </div>
+<body class="bg-gray-900 text-gray-100 font-sans">
 
-        <div class="flex flex-col md:flex-row justify-center items-center space-y-4 md:space-y-0 md:space-x-8 mb-8">
-            <div class="flex flex-col items-center">
-                <label for="universe1Select" class="text-gray-400 mb-2">Universo 1</label>
-                <select id="universe1Select" class="bg-gray-700 text-white p-3 rounded-lg w-full md:w-64 focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
+    <div class="container">
+        <h1 class="text-3xl md:text-4xl font-bold text-center mb-6">Gerador de Crossover de Universos</h1>
+
+        <!-- Seção do Gerador de Crossover -->
+        <div class="p-6 bg-gray-800 rounded-xl shadow-lg mb-8">
+            <h2 class="text-2xl font-bold text-indigo-400 mb-4 text-center">Misture dois universos</h2>
+            <div class="flex flex-col md:flex-row md:space-x-4 mb-4">
+                <div class="flex-1 mb-4 md:mb-0">
+                    <label for="universe1" class="block text-sm font-medium text-gray-400 mb-1">Universo 1</label>
+                    <select id="universe1" class="w-full bg-gray-700 border border-gray-600 text-gray-100 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500">
+                        <option value="">Selecione um universo</option>
+                    </select>
+                </div>
+                <div class="flex-1">
+                    <label for="universe2" class="block text-sm font-medium text-gray-400 mb-1">Universo 2</label>
+                    <select id="universe2" class="w-full bg-gray-700 border border-gray-600 text-gray-100 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500">
+                        <option value="">Selecione um universo</option>
+                    </select>
+                </div>
             </div>
-            
-            <div class="flex flex-col items-center">
-                <label for="universe2Select" class="text-gray-400 mb-2">Universo 2</label>
-                <select id="universe2Select" class="bg-gray-700 text-white p-3 rounded-lg w-full md:w-64 focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
-            </div>
-        </div>
-        
-        <div class="flex justify-center items-center mb-8">
-            <button id="generateCrossover" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full transition-all transform hover:scale-105 shadow-lg">
+            <button onclick="gerarCrossover()" class="w-full bg-indigo-500 text-white font-bold py-3 px-4 rounded-lg hover:bg-indigo-600 transition duration-300 ease-in-out transform hover:scale-105">
                 Gerar Crossover
             </button>
         </div>
 
-        <div id="loading" class="text-center text-gray-400 my-4 hidden">
-            <svg class="animate-spin h-6 w-6 text-blue-500 inline-block mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-            </svg>
-            <span>Gerando seu crossover...</span>
-        </div>
-
-        <div id="error-message" class="bg-red-900 text-white p-4 rounded-lg hidden">
-            <p class="text-center font-semibold"></p>
-        </div>
-
-        <div id="crossoverResult" class="grid md:grid-cols-2 gap-8 hidden animate-fade-in">
-            <div id="universe1" class="info-card p-6 rounded-2xl shadow-lg">
-                <h2 id="universe1Title" class="text-3xl font-bold text-white mb-4 text-center"></h2>
-                <div id="universe1Content" class="flex flex-col items-center space-y-4">
-                    </div>
-            </div>
-
-            <div id="universe2" class="info-card p-6 rounded-2xl shadow-lg">
-                <h2 id="universe2Title" class="text-3xl font-bold text-white mb-4 text-center"></h2>
-                <div id="universe2Content" class="flex flex-col items-center space-y-4">
-                    </div>
+        <!-- Nova seção para APIs Individuais -->
+        <div class="p-6 bg-gray-800 rounded-xl shadow-lg">
+            <h2 class="text-2xl font-bold text-green-400 mb-4 text-center">Acessar APIs Individualmente</h2>
+            <div class="flex flex-col md:flex-row md:space-x-4 mb-4 items-center">
+                <div class="flex-1 mb-4 md:mb-0">
+                    <label for="individualApiSelect" class="block text-sm font-medium text-gray-400 mb-1">Selecione uma API</label>
+                    <select id="individualApiSelect" class="w-full bg-gray-700 border border-gray-600 text-gray-100 rounded-lg py-2 px-3 focus:ring-green-500 focus:border-green-500">
+                        <option value="">Escolha uma API</option>
+                    </select>
+                </div>
+                <button onclick="getIndividualItem()" class="w-full md:w-auto bg-green-500 text-white font-bold py-3 px-4 rounded-lg hover:bg-green-600 transition duration-300 ease-in-out transform hover:scale-105">
+                    Gerar Item
+                </button>
             </div>
         </div>
+
+        <div id="loader" class="mt-8 mx-auto hidden"></div>
+
+        <!-- Contêiner de Resultados -->
+        <div id="resultContainer" class="mt-8"></div>
+        <div id="errorMessage" class="error-message hidden mt-4"></div>
     </div>
 
     <script>
-        // Lista de APIs para preencher as caixas de seleção
-        const API_UNIVERSES = [
-            "Pokemon", "Rick and Morty", "Star Wars Character", "Star Wars Planet", "Star Wars Starship", 
-            "D&D Race", "D&D Class", "D&D Spell", "Dragon Ball", "Valorant Agent", "Naruto Character", 
-            "Studio Ghibli", "Amiibo", "Minecraft Item", "Minecraft Block", "Minecraft Mob", 
-            "NASA APOD", "Magic: The Gathering"
+        const API_URL = window.location.origin;
+
+        // Mapeamento de nomes de universos para URLs de API individuais
+        const apiEndpoints = {
+            "Pokemon": "/api/pokemon/random",
+            "Rick and Morty": "/api/rickandmorty/random",
+            "Star Wars Character": "/api/starwars/character",
+            "Star Wars Planet": "/api/starwars/planet",
+            "Star Wars Starship": "/api/starwars/starship",
+            "D&D Race": "/api/dnd/random/race",
+            "D&D Class": "/api/dnd/random/class",
+            "D&D Spell": "/api/dnd/random/spell",
+            "Dragon Ball": "/api/dragonball/random",
+            "Valorant Agent": "/api/valorant/random",
+            "Naruto Character": "/api/naruto/random",
+            "Studio Ghibli": "/api/ghibli/random",
+            "Amiibo": "/api/amiibo/random",
+            "Minecraft Item": "/api/minecraft/item",
+            "Minecraft Block": "/api/minecraft/block",
+            "Minecraft Mob": "/api/minecraft/mob",
+            "NASA APOD": "/api/nasa/apod",
+            "Magic: The Gathering": "/api/magicthegathering/random",
+            "Game of Thrones": "/api/got/random",
+            "Kitsu Anime": "/api/kitsu/random",
+            "Deck of Cards": "/api/deckofcards/random",
+        };
+
+        const resultContainer = document.getElementById('resultContainer');
+        const errorMessageDiv = document.getElementById('errorMessage');
+        const loader = document.getElementById('loader');
+
+        const universes = [
+            "Pokemon", "Rick and Morty", "Star Wars Character", "Star Wars Planet", "Star Wars Starship",
+            "D&D Race", "D&D Class", "D&D Spell", "Dragon Ball", "Valorant Agent", "Naruto Character",
+            "Studio Ghibli", "Amiibo", "Minecraft Item", "Minecraft Block", "Minecraft Mob", "NASA APOD",
+            "Magic: The Gathering", "Game of Thrones", "Kitsu Anime", "Deck of Cards"
         ];
+        
+        // Função para popular os dropdowns de seleção
+        function populateUniverses() {
+            const select1 = document.getElementById('universe1');
+            const select2 = document.getElementById('universe2');
+            const individualSelect = document.getElementById('individualApiSelect');
 
-        // Função para preencher as caixas de seleção
-        function populateSelects() {
-            const select1 = document.getElementById('universe1Select');
-            const select2 = document.getElementById('universe2Select');
-
-            API_UNIVERSES.forEach(universe => {
+            universes.forEach(universe => {
                 const option1 = document.createElement('option');
                 option1.value = universe;
                 option1.textContent = universe;
@@ -126,212 +274,130 @@
                 option2.value = universe;
                 option2.textContent = universe;
                 select2.appendChild(option2);
+                
+                const individualOption = document.createElement('option');
+                individualOption.value = apiEndpoints[universe];
+                individualOption.textContent = universe;
+                individualSelect.appendChild(individualOption);
             });
         }
 
-        // Chama a função para preencher os selects ao carregar a página
-        document.addEventListener('DOMContentLoaded', populateSelects);
+        async function gerarCrossover() {
+            const universe1 = document.getElementById('universe1').value;
+            const universe2 = document.getElementById('universe2').value;
 
-        document.getElementById('generateCrossover').addEventListener('click', async () => {
-            const loading = document.getElementById('loading');
-            const resultDiv = document.getElementById('crossoverResult');
-            const errorDiv = document.getElementById('error-message');
-            const universe1Div = document.getElementById('universe1Content');
-            const universe2Div = document.getElementById('universe2Content');
-            
-            // Obtém os universos selecionados
-            const universe1Name = document.getElementById('universe1Select').value;
-            const universe2Name = document.getElementById('universe2Select').value;
+            if (!universe1 || !universe2) {
+                showError("Por favor, selecione dois universos.");
+                return;
+            }
+            if (universe1 === universe2) {
+                showError("Os universos devem ser diferentes.");
+                return;
+            }
 
-            // Esconde resultados anteriores e mostra o carregamento
-            resultDiv.classList.add('hidden');
-            errorDiv.classList.add('hidden');
-            loading.classList.remove('hidden');
-            universe1Div.innerHTML = '';
-            universe2Div.innerHTML = '';
+            hideAll();
+            loader.classList.remove('hidden');
 
             try {
-                // AQUI ESTÁ A URL DA SUA API NO HEROKU
-                const baseUrl = 'https://meu-servidor-de-apis-561966030574.herokuapp.com/api/crossover/by-universe/';
-                
-                // Fetch para o primeiro universo
-                const response1 = await fetch(`${baseUrl}${universe1Name}`);
-                const data1 = await response1.json();
-
-                // Fetch para o segundo universo
-                const response2 = await fetch(`${baseUrl}${universe2Name}`);
-                const data2 = await response2.json();
-
-                if (response1.ok && response2.ok) {
-                    const item1 = data1.item;
-                    const item2 = data2.item;
-
-                    if (item1 && item2) {
-                        document.getElementById('universe1Title').innerText = universe1Name;
-                        document.getElementById('universe2Title').innerText = universe2Name;
-
-                        universe1Div.innerHTML = renderItem(item1, universe1Name);
-                        universe2Div.innerHTML = renderItem(item2, universe2Name);
-                        resultDiv.classList.remove('hidden');
-                    } else {
-                        throw new Error('Não foi possível obter os dados dos universos selecionados.');
-                    }
-                } else {
-                    const errorData = !response1.ok ? data1 : data2;
-                    throw new Error(errorData.error || 'Ocorreu um erro no servidor.');
+                const response = await fetch(`${API_URL}/api/crossover/by-universe/${encodeURIComponent(universe1)}`);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
                 }
-            } catch (error) {
-                console.error('Erro na requisição:', error);
-                errorDiv.classList.remove('hidden');
-                errorDiv.querySelector('p').innerText = `Erro: ${error.message}. Por favor, verifique se a sua API no Heroku está funcionando.`;
+                const data = await response.json();
+                renderCrossoverResult(data.crossover_data);
+            } catch (e) {
+                showError("Ocorreu um erro ao gerar o crossover. Tente novamente.");
             } finally {
-                loading.classList.add('hidden');
+                loader.classList.add('hidden');
             }
-        });
-
-        function renderItem(item, universeName) {
-            let htmlContent = '';
-            
-            // Lógica mais robusta para imagens, incluindo casos específicos
-            let imageUrl = '';
-            if (universeName === 'Magic: The Gathering' && item.image_uris) {
-                imageUrl = item.image_uris.normal || item.image_uris.png;
-            } else if (item.image) {
-                imageUrl = item.image;
-            } else if (item.sprites?.front_default) {
-                imageUrl = item.sprites.front_default;
-            } else if (item.displayIcon) {
-                imageUrl = item.displayIcon;
-            } else if (item.imageUrl) {
-                imageUrl = item.imageUrl;
-            } else if (item.image_url) {
-                imageUrl = item.image_url;
-            } else if (item.thumbnail) {
-                imageUrl = item.thumbnail;
-            } else if (item.url && item.url.includes("placeholder.com")) {
-                imageUrl = item.url;
-            }
-            
-            const mainImageUrl = imageUrl || 'https://via.placeholder.com/250';
-            
-            htmlContent += `<img src="${mainImageUrl}" alt="${item.name || item.title || 'Imagem'}" class="w-full max-h-64 object-contain rounded-lg mb-4">`;
-
-            // Renderiza o nome (usando a lógica mais adequada para cada API)
-            const itemName = item.name || item.title || 'Sem Nome';
-            htmlContent += `<h3 class="text-xl font-bold mb-2 text-center text-white">${itemName}</h3>`;
-
-            // Renderiza a descrição ou texto de sabor
-            const itemDescription = item.description || item.flavorText || item.summary || item.flavor_text || item.text || item.plot || '';
-            if (itemDescription) {
-                htmlContent += `<p class="text-sm text-gray-300 text-center">${itemDescription}</p>`;
-            }
-            
-            htmlContent += `<div class="mt-4 space-y-2 text-sm text-center w-full">`;
-
-            // Condições específicas para cada universo (melhoradas)
-            switch (universeName) {
-                case 'Rick and Morty':
-                    if (item.species) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Espécie:</h4><p>${item.species}</p></div>`;
-                    if (item.gender) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Gênero:</h4><p>${item.gender}</p></div>`;
-                    if (item.status) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Status:</h4><p>${item.status}</p></div>`;
-                    if (item.origin?.name) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Origem:</h4><p>${item.origin.name}</p></div>`;
-                    break;
-                case 'Pokemon':
-                    if (item.abilities && item.abilities.length > 0) {
-                        htmlContent += `<div class="info-card rounded-lg p-2"><h4>Habilidades:</h4><p>${item.abilities.map(a => a.ability.name).join(', ')}</p></div>`;
-                    }
-                    if (item.types && item.types.length > 0) {
-                        htmlContent += `<div class="info-card rounded-lg p-2"><h4>Tipos:</h4><p>${item.types.map(t => t.type.name).join(', ')}</p></div>`;
-                    }
-                    if (item.height) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Altura:</h4><p>${item.height / 10} m</p></div>`;
-                    if (item.weight) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Peso:</h4><p>${item.weight / 10} kg</p></div>`;
-                    break;
-                case 'Valorant Agent':
-                    if (item.role?.displayName) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Função:</h4><p>${item.role.displayName}</p></div>`;
-                    if (item.abilities && item.abilities.length > 0) {
-                        htmlContent += `<div class="info-card rounded-lg p-2"><h4>Habilidades:</h4><ul class="list-disc list-inside text-gray-300">`;
-                        item.abilities.forEach(ability => {
-                            if (ability.displayName) htmlContent += `<li>${ability.displayName}</li>`;
-                        });
-                        htmlContent += `</ul></div>`;
-                    }
-                    break;
-                case 'Magic: The Gathering':
-                    if (item.type_line) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Tipo:</h4><p>${item.type_line}</p></div>`;
-                    if (item.artist) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Artista:</h4><p>${item.artist}</p></div>`;
-                    if (item.set_name) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Expansão:</h4><p>${item.set_name}</p></div>`;
-                    break;
-                case 'Studio Ghibli':
-                    if (item.director) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Diretor:</h4><p>${item.director}</p></div>`;
-                    if (item.release_date) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Lançamento:</h4><p>${item.release_date}</p></div>`;
-                    if (item.running_time) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Duração:</h4><p>${item.running_time} min</p></div>`;
-                    break;
-                case 'Amiibo':
-                    if (item.amiiboSeries) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Série Amiibo:</h4><p>${item.amiiboSeries}</p></div>`;
-                    if (item.gameSeries) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Série de Jogo:</h4><p>${item.gameSeries}</p></div>`;
-                    if (item.release?.eu) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Lançamento (EU):</h4><p>${item.release.eu}</p></div>`;
-                    break;
-                case 'Minecraft Item':
-                case 'Minecraft Block':
-                case 'Minecraft Mob':
-                    if (item.block_id) htmlContent += `<div class="info-card rounded-lg p-2"><h4>ID do Bloco:</h4><p>${item.block_id}</p></div>`;
-                    if (item.is_item_stackable !== undefined) htmlContent += `<div class="info-card rounded-lg p-2"><h4>É Empilhável:</h4><p>${item.is_item_stackable ? 'Sim' : 'Não'}</p></div>`;
-                    if (item.item_rarity) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Raridade:</h4><p>${item.item_rarity}</p></div>`;
-                    break;
-                case 'Game of Thrones':
-                    if (item.house) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Casa:</h4><p>${item.house}</p></div>`;
-                    if (item.alive !== undefined) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Vivo:</h4><p>${item.alive ? 'Sim' : 'Não'}</p></div>`;
-                    if (item.actorName) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Ator:</h4><p>${item.actorName}</p></div>`;
-                    break;
-                case 'D&D Race':
-                case 'D&D Class':
-                case 'D&D Spell':
-                    if (item.desc) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Descrição:</h4><p>${Array.isArray(item.desc) ? item.desc.join('<br>') : item.desc}</p></div>`;
-                    if (item.index) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Índice:</h4><p>${item.index}</p></div>`;
-                    break;
-                case 'Star Wars Character':
-                case 'Star Wars Planet':
-                case 'Star Wars Starship':
-                    if (item.population) htmlContent += `<div class="info-card rounded-lg p-2"><h4>População:</h4><p>${item.population}</p></div>`;
-                    if (item.climate) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Clima:</h4><p>${item.climate}</p></div>`;
-                    if (item.model) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Modelo:</h4><p>${item.model}</p></div>`;
-                    if (item.starship_class) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Classe:</h4><p>${item.starship_class}</p></div>`;
-                    if (item.gender) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Gênero:</h4><p>${item.gender}</p></div>`;
-                    break;
-                case 'Naruto Character':
-                    if (item.kekkei_genkai) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Kekkei Genkai:</h4><p>${Array.isArray(item.kekkei_genkai) ? item.kekkei_genkai.join(', ') : item.kekkei_genkai}</p></div>`;
-                    if (item.affiliation) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Afiliação:</h4><p>${Array.isArray(item.affiliation) ? item.affiliation.join(', ') : item.affiliation}</p></div>`;
-                    if (item.jutsu && item.jutsu.length > 0) {
-                        htmlContent += `<div class="info-card rounded-lg p-2"><h4>Jutsus:</h4><p>${Array.isArray(item.jutsu) ? item.jutsu.join(', ') : item.jutsu}</p></div>`;
-                    }
-                    break;
-                case 'NASA APOD':
-                    if (item.copyright) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Créditos:</h4><p>${item.copyright}</p></div>`;
-                    if (item.date) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Data:</h4><p>${item.date}</p></div>`;
-                    break;
-                case 'Dragon Ball':
-                    if (item.race) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Raça:</h4><p>${item.race}</p></div>`;
-                    if (item.gender) htmlContent += `<div class="info-card rounded-lg p-2"><h4>Gênero:</h4><p>${item.gender}</p></div>`;
-                    break;
-                default:
-                    // Loop genérico para exibir outras propriedades simples
-                    for (const key in item) {
-                        if (item.hasOwnProperty(key)) {
-                            const value = item[key];
-                            if (typeof value === 'string' || typeof value === 'number') {
-                                // Exclui chaves que já foram tratadas ou não são úteis
-                                if (!['name', 'title', 'image', 'image_url', 'thumbnail', 'description', 'url', 'id', 'sprites', 'displayIcon', 'image_uris', 'plot', 'summary', 'flavorText'].includes(key)) {
-                                     htmlContent += `<div class="info-card rounded-lg p-2"><h4>${key}:</h4><p>${value}</p></div>`;
-                                }
-                            }
-                        }
-                    }
-                    break;
-            }
-            
-            htmlContent += `</div>`;
-            return htmlContent;
         }
+        
+        async function getIndividualItem() {
+            const apiEndpoint = document.getElementById('individualApiSelect').value;
+            
+            if (!apiEndpoint) {
+                showError("Por favor, selecione uma API.");
+                return;
+            }
+            
+            hideAll();
+            loader.classList.remove('hidden');
+            
+            try {
+                const response = await fetch(`${API_URL}${apiEndpoint}`);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                renderIndividualResult(data);
+            } catch (e) {
+                showError("Ocorreu um erro ao obter o item da API. Tente novamente.");
+            } finally {
+                loader.classList.add('hidden');
+            }
+        }
+        
+        function renderCrossoverResult(data) {
+            const { universe1, universe2, item1, item2 } = data;
+            
+            resultContainer.innerHTML = `
+                <h3 class="text-xl font-bold text-center text-indigo-400 mb-4">Seu Crossover: ${universe1} e ${universe2}</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    ${createItemCard(item1, universe1)}
+                    ${createItemCard(item2, universe2)}
+                </div>
+            `;
+            resultContainer.classList.remove('hidden');
+        }
+        
+        function renderIndividualResult(data) {
+            const apiName = document.getElementById('individualApiSelect').options[document.getElementById('individualApiSelect').selectedIndex].text;
+
+            resultContainer.innerHTML = `
+                <h3 class="text-xl font-bold text-center text-green-400 mb-4">Item da API: ${apiName}</h3>
+                <div class="flex justify-center">
+                    ${createItemCard(data, apiName)}
+                </div>
+            `;
+            resultContainer.classList.remove('hidden');
+        }
+
+        function createItemCard(item, universeName) {
+            const name = item.name || item.title || item.nome || item.species || item.character || 'Desconhecido';
+            const imageUrl = item.image || item.sprites?.front_default || item.thumbnail?.path || item.posterImage?.small || item.img || item.artwork_url || item.url || 'https://placehold.co/200x200/2a2a2a/e0e0e0?text=Sem+Imagem';
+            const description = item.description || item.flavor_text || item.summary || item.homeworld || 'Sem descrição.';
+
+            // Lidar com a API da NASA APOD, que retorna uma URL de imagem diferente
+            let finalImageUrl = imageUrl;
+            if (universeName === 'NASA APOD' && item.media_type === 'image') {
+                finalImageUrl = item.url;
+            } else if (universeName === 'NASA APOD' && item.media_type === 'video') {
+                finalImageUrl = 'https://placehold.co/200x200/2a2a2a/e0e0e0?text=Vídeo+APOD';
+            }
+
+            return `
+                <div class="p-4 bg-gray-700 rounded-lg shadow-md hover:shadow-xl transition-all duration-300">
+                    <h4 class="text-lg font-bold text-white mb-1">${name}</h4>
+                    <p class="text-xs text-gray-400 mb-2">Universo: ${universeName}</p>
+                    <img src="${finalImageUrl}" alt="Imagem de ${name}" class="w-full h-48 object-cover rounded-lg mb-2">
+                    <p class="text-sm text-gray-300">${description}</p>
+                </div>
+            `;
+        }
+
+        function showError(message) {
+            errorMessageDiv.textContent = message;
+            errorMessageDiv.classList.remove('hidden');
+            resultContainer.classList.add('hidden');
+            loader.classList.add('hidden');
+        }
+
+        function hideAll() {
+            resultContainer.classList.add('hidden');
+            errorMessageDiv.classList.add('hidden');
+        }
+
+        window.onload = populateUniverses;
     </script>
 </body>
 </html>
