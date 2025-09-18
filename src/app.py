@@ -438,7 +438,8 @@ def get_random_crossover_by_age(age):
                     }
                 })
         except Exception as e:
-            print(f"❌ Tentativa {attempt + 1}/{MAX_ATTEMPTS} falhou. Erro: {e}")
+            # Melhoria para mostrar a API que falhou
+            print(f"❌ Tentativa {attempt + 1}/{MAX_ATTEMPTS} falhou para o crossover entre {api1_name} e {api2_name}. Erro: {e}")
             continue
 
     return jsonify({"error": "Não foi possível obter um crossover após várias tentativas. Algumas APIs podem estar offline."}), 500
