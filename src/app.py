@@ -119,6 +119,55 @@ def home():
     """
     return render_template('index.html')
 
+# Nova rota dinâmica para buscar por universo
+@app.route("/api/crossover/by-universe/<universe_name>", methods=["GET"])
+def get_crossover_by_universe(universe_name):
+    """
+    Endpoint para buscar um crossover entre um universo fixo e um universo aleatório.
+    O nome do universo fixo é passado na URL.
+    """
+    # Cria um mapa unificado de todas as APIs disponíveis
+    apis_map = {**APIS_LIVRE, **APIS_13_ANOS, **APIS_18_ANOS}
+    
+    # Decodifica o nome do universo para lidar com espaços e caracteres especiais
+    universe_name = requests.utils.unquote(universe_name)
+    
+    # Verifica se o nome do universo existe no nosso mapa de APIs
+    if universe_name not in apis_map:
+        return jsonify({"error": f"Universo '{universe_name}' não encontrado."}), 404
+
+    # Pega a função da API fixa e uma função aleatória para o segundo universo
+    api1_func = apis_map[universe_name]
+    
+    api_list = list(apis_map.keys())
+    
+    # Garante que o segundo universo não seja o mesmo que o primeiro
+    api2_name = random.choice(api_list)
+    while api2_name == universe_name:
+        api2_name = random.choice(api_list)
+    api2_func = apis_map[api2_name]
+
+    try:
+        item1 = api1_func()
+        item2 = api2_func()
+
+        if item1 and item2:
+            return jsonify({
+                "crossover_data": {
+                    "universe1": universe_name,
+                    "universe2": api2_name,
+                    "item1": item1,
+                    "item2": item2
+                }
+            })
+    except Exception as e:
+        print(f"❌ Erro ao gerar crossover: {e}")
+        return jsonify({"error": "Não foi possível gerar um crossover. Algumas APIs podem estar offline."}), 500
+
+    return jsonify({"error": "Não foi possível gerar um crossover. Os itens não foram encontrados."}), 500
+
+# --- Rotas Originais ---
+
 @app.route("/api/pokemon/random", methods=["GET"])
 def get_random_pokemon():
     pokemon_list = get_pokemon_list()
@@ -395,7 +444,7 @@ def get_random_crossover_by_age(age):
     return jsonify({"error": "Não foi possível obter um crossover após várias tentativas. Algumas APIs podem estar offline."}), 500
 
 
-# --- NOVA ROTA ADICIONADA PARA O SEU PEDIDO ---
+# --- Rota Original Adicionada para o seu pedido ---
 @app.route("/dados/item/<item_id>")
 def get_item(item_id):
     """
