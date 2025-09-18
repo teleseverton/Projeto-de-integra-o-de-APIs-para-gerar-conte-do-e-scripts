@@ -1,6 +1,8 @@
 import os
 import requests
 import random
+import base64
+import logging
 from dotenv import load_dotenv
 from flask import Flask, jsonify, render_template, request
 from flask_cors import CORS
@@ -23,6 +25,9 @@ from .services.minecraft_api import get_random_minecraft_item, get_random_minecr
 from .services.marvel_api import get_random_marvel_character
 from .services.naruto_api import get_random_naruto_character
 from .services.nasa_api import get_nasa_sentry_data, get_nasa_neows_data, get_nasa_apod, get_nasa_earth_imagery, NASA_API_KEY # <-- CORRIGIDO
+
+# Configure basic logging
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
 # Carrega as variáveis do arquivo .env
 load_dotenv()
@@ -459,6 +464,61 @@ def get_item(item_id):
     else:
         # Retorna um erro 404 se o item não existir
         return jsonify({"erro": "Item não encontrado"}), 404
+
+# --- NOVA ROTA PARA A API DE VISÃO ---
+@app.route('/api/vision', methods=['POST'])
+def handle_vision_request():
+    """
+    Handles a POST request expecting a JSON body with image data and a text prompt.
+    """
+    logging.info("Received a POST request at /api/vision")
+
+    # 1. Check if the request body is a valid JSON
+    try:
+        data = request.get_json()
+        if not data:
+            logging.error("Request body is empty or not a valid JSON.")
+            return jsonify({"error": "Request body cannot be empty"}), 400
+    except Exception as e:
+        logging.error(f"Failed to parse JSON: {e}")
+        return jsonify({"error": "Invalid JSON format"}), 400
+
+    # 2. Check for required fields in the JSON payload
+    base64_image_data = data.get('base64ImageData')
+    prompt_text = data.get('prompt')
+
+    if not base64_image_data:
+        logging.error("Missing 'base64ImageData' field.")
+        return jsonify({"error": "Missing 'base64ImageData' in the request body"}), 400
+    if not prompt_text:
+        logging.error("Missing 'prompt' field.")
+        return jsonify({"error": "Missing 'prompt' in the request body"}), 400
+
+    # 3. Process the data (example)
+    try:
+        # Decode the Base64 image data
+        image_bytes = base64.b64decode(base64_image_data)
+        logging.info(f"Successfully decoded image data. Size: {len(image_bytes)} bytes.")
+        
+        # Here, you would call your vision API with the decoded data and the prompt
+        # For this example, we'll just log and return a success message
+        logging.info(f"Received prompt: '{prompt_text}'")
+
+        # Example of a successful response
+        response_data = {
+            "status": "success",
+            "message": "Data received and processed successfully.",
+            "prompt_received": prompt_text,
+            "image_size_bytes": len(image_bytes)
+        }
+        return jsonify(response_data), 200
+
+    except base64.binascii.Error:
+        logging.error("Invalid Base64 string for image data.")
+        return jsonify({"error": "Invalid Base64 string for image data"}), 400
+    except Exception as e:
+        logging.error(f"An unexpected error occurred during processing: {e}")
+        return jsonify({"error": "An internal server error occurred"}), 500
 
 
 if __name__ == "__main__":
