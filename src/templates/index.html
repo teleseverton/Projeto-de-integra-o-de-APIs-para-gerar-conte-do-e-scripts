@@ -306,7 +306,7 @@
                 const data = await response.json();
                 renderCrossoverResult(data.crossover_data);
             } catch (e) {
-                showError("Ocorreu um erro ao gerar o crossover. Tente novamente.");
+                showError("Ocorreu um erro ao gerar o crossover. Por favor, verifique se as APIs estão funcionando e tente novamente.");
             } finally {
                 loader.classList.add('hidden');
             }
@@ -314,7 +314,8 @@
         
         async function getIndividualItem() {
             const apiEndpoint = document.getElementById('individualApiSelect').value;
-            
+            const apiName = document.getElementById('individualApiSelect').options[document.getElementById('individualApiSelect').selectedIndex].text;
+
             if (!apiEndpoint) {
                 showError("Por favor, selecione uma API.");
                 return;
@@ -329,9 +330,9 @@
                     throw new Error(`HTTP error! status: ${response.status}`);
                 }
                 const data = await response.json();
-                renderIndividualResult(data);
+                renderIndividualResult(data, apiName);
             } catch (e) {
-                showError("Ocorreu um erro ao obter o item da API. Tente novamente.");
+                showError(`Ocorreu um erro ao obter o item da API ${apiName}. Tente novamente.`);
             } finally {
                 loader.classList.add('hidden');
             }
@@ -350,9 +351,7 @@
             resultContainer.classList.remove('hidden');
         }
         
-        function renderIndividualResult(data) {
-            const apiName = document.getElementById('individualApiSelect').options[document.getElementById('individualApiSelect').selectedIndex].text;
-
+        function renderIndividualResult(data, apiName) {
             resultContainer.innerHTML = `
                 <h3 class="text-xl font-bold text-center text-green-400 mb-4">Item da API: ${apiName}</h3>
                 <div class="flex justify-center">
@@ -364,22 +363,40 @@
 
         function createItemCard(item, universeName) {
             const name = item.name || item.title || item.nome || item.species || item.character || 'Desconhecido';
-            const imageUrl = item.image || item.sprites?.front_default || item.thumbnail?.path || item.posterImage?.small || item.img || item.artwork_url || item.url || 'https://placehold.co/200x200/2a2a2a/e0e0e0?text=Sem+Imagem';
             const description = item.description || item.flavor_text || item.summary || item.homeworld || 'Sem descrição.';
+            
+            // Lógica mais robusta para encontrar a imagem
+            let imageUrl = 'https://placehold.co/200x200/2a2a2a/e0e0e0?text=Sem+Imagem';
+            
+            if (item.image) {
+                imageUrl = item.image;
+            } else if (item.sprites?.front_default) {
+                imageUrl = item.sprites.front_default;
+            } else if (item.thumbnail?.path) {
+                imageUrl = item.thumbnail.path;
+            } else if (item.posterImage?.small) {
+                imageUrl = item.posterImage.small;
+            } else if (item.img) {
+                imageUrl = item.img;
+            } else if (item.artwork_url) {
+                imageUrl = item.artwork_url;
+            } else if (item.url && universeName !== 'NASA APOD') { // Evita a URL da NASA para imagens, que pode ser HTML
+                imageUrl = item.url;
+            } else if (universeName === 'NASA APOD' && item.media_type === 'image') {
+                imageUrl = item.url;
+            }
 
-            // Lidar com a API da NASA APOD, que retorna uma URL de imagem diferente
-            let finalImageUrl = imageUrl;
-            if (universeName === 'NASA APOD' && item.media_type === 'image') {
-                finalImageUrl = item.url;
-            } else if (universeName === 'NASA APOD' && item.media_type === 'video') {
-                finalImageUrl = 'https://placehold.co/200x200/2a2a2a/e0e0e0?text=Vídeo+APOD';
+            // Gerar imagem de placeholder com o nome se a URL for genérica
+            if (imageUrl.includes('placeholder') || imageUrl.includes('2a2a2a')) {
+                const placeholderText = name.split(' ').map(word => word.charAt(0)).join('');
+                imageUrl = `https://placehold.co/200x200/2a2a2a/e0e0e0?text=${encodeURIComponent(placeholderText)}`;
             }
 
             return `
                 <div class="p-4 bg-gray-700 rounded-lg shadow-md hover:shadow-xl transition-all duration-300">
                     <h4 class="text-lg font-bold text-white mb-1">${name}</h4>
                     <p class="text-xs text-gray-400 mb-2">Universo: ${universeName}</p>
-                    <img src="${finalImageUrl}" alt="Imagem de ${name}" class="w-full h-48 object-cover rounded-lg mb-2">
+                    <img src="${imageUrl}" alt="Imagem de ${name}" class="w-full h-48 object-cover rounded-lg mb-2" onerror="this.onerror=null;this.src='https://placehold.co/200x200/2a2a2a/e0e0e0?text=Falha+Imagem';">
                     <p class="text-sm text-gray-300">${description}</p>
                 </div>
             `;
@@ -401,3 +418,4 @@
     </script>
 </body>
 </html>
+
