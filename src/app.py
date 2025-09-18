@@ -8,24 +8,23 @@ from flask import Flask, jsonify, render_template, request
 from flask_cors import CORS
 
 # Importa os serviços de API
-# A suposição aqui é que esses arquivos estão no diretório "services"
-from services.dnd_api import get_dnd_races, get_dnd_classes, get_dnd_spells
-from services.dragonball_api import get_dragonball_characters
-from services.pokeapi import get_pokemon_list, get_random_pokemon_details
-from services.rick_and_morty_api import get_random_rick_and_morty_character
-from services.robloxapi import get_random_roblox_character
-from services.swapi import get_random_star_wars_people, get_random_star_wars_planets, get_random_star_wars_starships
-from services.thronesapi import get_random_got_character
-from services.kitsu_api import get_random_kitsu_anime
-from services.deckofcards_api import get_random_card
-from services.magicthegathering_api import get_random_mtg_card
-from services.valorant_api import get_random_valorant_agent
-from services.ghibli_api import get_random_ghibli_film
-from services.amiibo_api import get_random_amiibo
-from services.minecraft_api import get_random_minecraft_item, get_random_minecraft_block, get_random_minecraft_mob
-from services.marvel_api import get_random_marvel_character
-from services.naruto_api import get_random_naruto_character
-from services.nasa_api import get_nasa_sentry_data, get_nasa_neows_data, get_nasa_apod, get_nasa_earth_imagery, NASA_API_KEY
+from .services.dnd_api import get_dnd_races, get_dnd_classes, get_dnd_spells
+from .services.dragonball_api import get_dragonball_characters
+from .services.pokeapi import get_pokemon_list, get_random_pokemon_details
+from .services.rick_and_morty_api import get_random_rick_and_morty_character
+from .services.robloxapi import get_random_roblox_character
+from .services.swapi import get_random_star_wars_people, get_random_star_wars_planets, get_random_star_wars_starships
+from .services.thronesapi import get_random_got_character
+from .services.kitsu_api import get_random_kitsu_anime
+from .services.deckofcards_api import get_random_card
+from .services.magicthegathering_api import get_random_mtg_card
+from .services.valorant_api import get_random_valorant_agent
+from .services.ghibli_api import get_random_ghibli_film
+from .services.amiibo_api import get_random_amiibo
+from .services.minecraft_api import get_random_minecraft_item, get_random_minecraft_block, get_random_minecraft_mob
+from .services.marvel_api import get_random_marvel_character
+from .services.naruto_api import get_random_naruto_character
+from .services.nasa_api import get_nasa_sentry_data, get_nasa_neows_data, get_nasa_apod, get_nasa_earth_imagery, NASA_API_KEY # <-- CORRIGIDO
 
 # Configure basic logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
@@ -37,6 +36,7 @@ app = Flask(__name__)
 CORS(app) # Habilita CORS para permitir requisições do frontend
 
 # Dicionário de exemplo para a nova rota de itens.
+# Em um projeto real, esses dados viriam de uma base de dados.
 DADOS_ITENS = {
     "1": {"id": 1, "nome": "Espada de Fogo", "descricao": "Uma espada imbuída com chamas.", "ataque": 50},
     "2": {"id": 2, "nome": "Escudo do Gelo", "descricao": "Um escudo que congela os inimigos.", "defesa": 40},
@@ -47,8 +47,9 @@ DADOS_ITENS = {
     "7": {"id": 7, "nome": "Arco de Madeira", "descricao": "Um arco simples, mas confiável.", "ataque": 25}
 }
 
-# CORREÇÃO: Padronizando as chamadas de API usando lambdas para consistência
+
 # Dicionários de API para cada faixa etária
+# APIs LIVRE: Não contêm conteúdo violento ou com temas maduros.
 APIS_LIVRE = {
     "Pokemon": get_random_pokemon_details,
     "Rick and Morty": get_random_rick_and_morty_character,
@@ -68,10 +69,9 @@ APIS_LIVRE = {
     "Minecraft Block": get_random_minecraft_block,
     "Minecraft Mob": get_random_minecraft_mob,
     "NASA APOD": lambda: get_nasa_apod(NASA_API_KEY),
-    "Roblox": get_random_roblox_character, # ADIÇÃO: Incluindo Roblox nas listas
 }
 
-# APIs para 13+ ANOS
+# APIs para 13+ ANOS: Podem conter conteúdo com cenas de luta ou temas de fantasia mais complexos.
 APIS_13_ANOS = {
     "Rick and Morty": get_random_rick_and_morty_character,
     "Game of Thrones": get_random_got_character,
@@ -93,11 +93,9 @@ APIS_13_ANOS = {
     "Minecraft Block": get_random_minecraft_block,
     "Minecraft Mob": get_random_minecraft_mob,
     "NASA APOD": lambda: get_nasa_apod(NASA_API_KEY),
-    "Roblox": get_random_roblox_character, # ADIÇÃO
-    "Marvel": get_random_marvel_character, # ADIÇÃO
 }
 
-# APIs para 18+ ANOS
+# APIs para 18+ ANOS: Podem conter conteúdo com violência, temas de guerra e/ou lutas complexas.
 APIS_18_ANOS = {
     "Game of Thrones": get_random_got_character,
     "Star Wars Character": get_random_star_wars_people,
@@ -115,7 +113,6 @@ APIS_18_ANOS = {
     "Minecraft Block": get_random_minecraft_block,
     "Minecraft Mob": get_random_minecraft_mob,
     "NASA APOD": lambda: get_nasa_apod(NASA_API_KEY),
-    "Marvel": get_random_marvel_character, # ADIÇÃO
 }
 
 # --- ENDPOINTS DO SERVIDOR ---
@@ -134,17 +131,22 @@ def get_crossover_by_universe(universe_name):
     Endpoint para buscar um crossover entre um universo fixo e um universo aleatório.
     O nome do universo fixo é passado na URL.
     """
+    # Cria um mapa unificado de todas as APIs disponíveis
     apis_map = {**APIS_LIVRE, **APIS_13_ANOS, **APIS_18_ANOS}
     
+    # Decodifica o nome do universo para lidar com espaços e caracteres especiais
     universe_name = requests.utils.unquote(universe_name)
     
+    # Verifica se o nome do universo existe no nosso mapa de APIs
     if universe_name not in apis_map:
         return jsonify({"error": f"Universo '{universe_name}' não encontrado."}), 404
 
+    # Pega a função da API fixa e uma função aleatória para o segundo universo
     api1_func = apis_map[universe_name]
     
     api_list = list(apis_map.keys())
     
+    # Garante que o segundo universo não seja o mesmo que o primeiro
     api2_name = random.choice(api_list)
     while api2_name == universe_name:
         api2_name = random.choice(api_list)
@@ -164,17 +166,21 @@ def get_crossover_by_universe(universe_name):
                 }
             })
     except Exception as e:
-        logging.error(f"❌ Erro ao gerar crossover: {e}")
+        print(f"❌ Erro ao gerar crossover: {e}")
         return jsonify({"error": "Não foi possível gerar um crossover. Algumas APIs podem estar offline."}), 500
 
     return jsonify({"error": "Não foi possível gerar um crossover. Os itens não foram encontrados."}), 500
 
-# --- Rotas Individuais (ADICIONADAS E PADRONIZADAS) ---
+# --- Rotas Originais ---
 
 @app.route("/api/pokemon/random", methods=["GET"])
 def get_random_pokemon():
-    """Retorna um Pokémon aleatório."""
-    pokemon_details = get_random_pokemon_details() # CORREÇÃO: Simplificando a chamada da função
+    pokemon_list = get_pokemon_list()
+    if not pokemon_list:
+        return jsonify({"error": "Não foi possível obter a lista de Pokémon."}), 500
+    
+    pokemon_details = get_random_pokemon_details(pokemon_list)
+    
     if pokemon_details:
         return jsonify(pokemon_details)
     else:
@@ -182,7 +188,6 @@ def get_random_pokemon():
 
 @app.route("/api/rickandmorty/random", methods=["GET"])
 def get_random_rick_and_morty():
-    """Retorna um personagem de Rick and Morty aleatório."""
     character = get_random_rick_and_morty_character()
     if character:
         return jsonify(character)
@@ -191,7 +196,6 @@ def get_random_rick_and_morty():
 
 @app.route("/api/got/random", methods=["GET"])
 def get_random_got():
-    """Retorna um personagem de Game of Thrones aleatório."""
     character = get_random_got_character()
     if character and character.get("name"):
         return jsonify(character)
@@ -200,7 +204,6 @@ def get_random_got():
 
 @app.route("/api/starwars/character", methods=["GET"])
 def get_random_star_wars_character_route():
-    """Retorna um personagem de Star Wars aleatório."""
     character = get_random_star_wars_people()
     if character and character.get("name"):
         return jsonify(character)
@@ -209,7 +212,6 @@ def get_random_star_wars_character_route():
 
 @app.route("/api/starwars/planet", methods=["GET"])
 def get_random_star_wars_planet_route():
-    """Retorna um planeta de Star Wars aleatório."""
     planet = get_random_star_wars_planets()
     if planet and planet.get("name"):
         return jsonify(planet)
@@ -218,7 +220,6 @@ def get_random_star_wars_planet_route():
 
 @app.route("/api/starwars/starship", methods=["GET"])
 def get_random_star_wars_starship_route():
-    """Retorna uma nave de Star Wars aleatória."""
     starship = get_random_star_wars_starships()
     if starship and starship.get("name"):
         return jsonify(starship)
@@ -227,7 +228,6 @@ def get_random_star_wars_starship_route():
 
 @app.route("/api/dragonball/random", methods=["GET"])
 def get_random_dragonball():
-    """Retorna um personagem de Dragon Ball aleatório."""
     character = get_dragonball_characters()
     if character:
         return jsonify(character)
@@ -236,7 +236,6 @@ def get_random_dragonball():
 
 @app.route("/api/dnd/random/race", methods=["GET"])
 def get_random_dnd_race_route():
-    """Retorna uma raça de D&D aleatória."""
     race = get_dnd_races()
     if race and race.get("name"):
         return jsonify(race)
@@ -245,7 +244,6 @@ def get_random_dnd_race_route():
 
 @app.route("/api/dnd/random/class", methods=["GET"])
 def get_random_dnd_class_route():
-    """Retorna uma classe de D&D aleatória."""
     dnd_class = get_dnd_classes()
     if dnd_class and dnd_class.get("name"):
         return jsonify(dnd_class)
@@ -254,7 +252,6 @@ def get_random_dnd_class_route():
 
 @app.route("/api/dnd/random/spell", methods=["GET"])
 def get_random_dnd_spell_route():
-    """Retorna um feitiço de D&D aleatório."""
     spell = get_dnd_spells()
     if spell and spell.get("name"):
         return jsonify(spell)
@@ -263,7 +260,6 @@ def get_random_dnd_spell_route():
 
 @app.route("/api/roblox/random", methods=["GET"])
 def get_random_roblox():
-    """Retorna um personagem de Roblox aleatório."""
     character = get_random_roblox_character()
     if character:
         return jsonify(character)
@@ -272,7 +268,6 @@ def get_random_roblox():
 
 @app.route("/api/marvel/random", methods=["GET"])
 def get_random_marvel():
-    """Retorna um personagem da Marvel aleatório."""
     character = get_random_marvel_character()
     if character:
         return jsonify(character)
@@ -281,7 +276,6 @@ def get_random_marvel():
     
 @app.route("/api/kitsu/random", methods=["GET"])
 def get_random_kitsu():
-    """Retorna um anime de Kitsu aleatório."""
     anime = get_random_kitsu_anime()
     if anime:
         return jsonify(anime)
@@ -290,7 +284,6 @@ def get_random_kitsu():
 
 @app.route("/api/deckofcards/random", methods=["GET"])
 def get_random_deckofcards():
-    """Retorna uma carta de baralho aleatória."""
     card = get_random_card()
     if card:
         return jsonify(card)
@@ -299,7 +292,6 @@ def get_random_deckofcards():
 
 @app.route("/api/magicthegathering/random", methods=["GET"])
 def get_random_magicthegathering():
-    """Retorna uma carta de Magic aleatória."""
     card = get_random_mtg_card()
     if card:
         return jsonify(card)
@@ -308,7 +300,6 @@ def get_random_magicthegathering():
 
 @app.route("/api/valorant/random", methods=["GET"])
 def get_random_valorant():
-    """Retorna um agente de Valorant aleatório."""
     agent = get_random_valorant_agent()
     if agent:
         return jsonify(agent)
@@ -317,7 +308,6 @@ def get_random_valorant():
 
 @app.route("/api/naruto/random", methods=["GET"])
 def get_random_naruto():
-    """Retorna um personagem de Naruto aleatório."""
     character = get_random_naruto_character()
     if character:
         return jsonify(character)
@@ -326,7 +316,6 @@ def get_random_naruto():
 
 @app.route("/api/ghibli/random", methods=["GET"])
 def get_random_ghibli():
-    """Retorna um filme do Studio Ghibli aleatório."""
     film = get_random_ghibli_film()
     if film:
         return jsonify(film)
@@ -335,7 +324,6 @@ def get_random_ghibli():
 
 @app.route("/api/amiibo/random", methods=["GET"])
 def get_random_amiibo_route():
-    """Retorna um Amiibo aleatório."""
     amiibo = get_random_amiibo()
     if amiibo:
         return jsonify(amiibo)
@@ -344,7 +332,6 @@ def get_random_amiibo_route():
         
 @app.route("/api/minecraft/item", methods=["GET"])
 def get_random_minecraft_item_route():
-    """Retorna um item de Minecraft aleatório."""
     item = get_random_minecraft_item()
     if item:
         return jsonify(item)
@@ -353,7 +340,6 @@ def get_random_minecraft_item_route():
         
 @app.route("/api/minecraft/block", methods=["GET"])
 def get_random_minecraft_block_route():
-    """Retorna um bloco de Minecraft aleatório."""
     block = get_random_minecraft_block()
     if block:
         return jsonify(block)
@@ -362,7 +348,6 @@ def get_random_minecraft_block_route():
         
 @app.route("/api/minecraft/mob", methods=["GET"])
 def get_random_minecraft_mob_route():
-    """Retorna um mob de Minecraft aleatório."""
     mob = get_random_minecraft_mob()
     if mob:
         return jsonify(mob)
@@ -402,6 +387,8 @@ def get_nasa_earth_imagery_route():
     
     image_content = get_nasa_earth_imagery(NASA_API_KEY, lat, lon, date)
     if image_content:
+        # Retorna a imagem diretamente.
+        # Você precisará configurar o frontend para lidar com este tipo de resposta.
         return image_content, 200, {'Content-Type': 'image/jpeg'}
     return jsonify({"error": "Não foi possível obter a imagem da Terra."}), 500
         
@@ -456,20 +443,26 @@ def get_random_crossover_by_age(age):
                     }
                 })
         except Exception as e:
-            logging.error(f"❌ Tentativa {attempt + 1}/{MAX_ATTEMPTS} falhou para o crossover entre {api1_name} e {api2_name}. Erro: {e}")
+            # Melhoria para mostrar a API que falhou
+            print(f"❌ Tentativa {attempt + 1}/{MAX_ATTEMPTS} falhou para o crossover entre {api1_name} e {api2_name}. Erro: {e}")
             continue
 
     return jsonify({"error": "Não foi possível obter um crossover após várias tentativas. Algumas APIs podem estar offline."}), 500
 
+
+# --- Rota Original Adicionada para o seu pedido ---
 @app.route("/dados/item/<item_id>")
 def get_item(item_id):
     """
     Endpoint para buscar dados de um item específico por ID.
     """
+    # Procura pelo item no dicionário DADOS_ITENS
     item = DADOS_ITENS.get(item_id)
     if item:
+        # Retorna os dados do item se ele for encontrado
         return jsonify(item), 200
     else:
+        # Retorna um erro 404 se o item não existir
         return jsonify({"erro": "Item não encontrado"}), 404
 
 # --- NOVA ROTA PARA A API DE VISÃO ---
@@ -479,6 +472,8 @@ def handle_vision_request():
     Handles a POST request expecting a JSON body with image data and a text prompt.
     """
     logging.info("Received a POST request at /api/vision")
+
+    # 1. Check if the request body is a valid JSON
     try:
         data = request.get_json()
         if not data:
@@ -488,6 +483,7 @@ def handle_vision_request():
         logging.error(f"Failed to parse JSON: {e}")
         return jsonify({"error": "Invalid JSON format"}), 400
 
+    # 2. Check for required fields in the JSON payload
     base64_image_data = data.get('base64ImageData')
     prompt_text = data.get('prompt')
 
@@ -498,20 +494,20 @@ def handle_vision_request():
         logging.error("Missing 'prompt' field.")
         return jsonify({"error": "Missing 'prompt' in the request body"}), 400
 
+    # 3. Process the data (example)
     try:
+        # Decode the Base64 image data
         image_bytes = base64.b64decode(base64_image_data)
         logging.info(f"Successfully decoded image data. Size: {len(image_bytes)} bytes.")
+        
+        # Here, you would call your vision API with the decoded data and the prompt
+        # For this example, we'll just log and return a success message
         logging.info(f"Received prompt: '{prompt_text}'")
 
-        # ADIÇÃO: COMENTÁRIO IMPORTANTE - Aqui é onde você faria a chamada real para a API de visão
-        # Por exemplo:
-        # response_from_vision_api = call_vision_api(image_bytes, prompt_text)
-        # return jsonify(response_from_vision_api), 200
-
-        # Exemplo de resposta de sucesso
+        # Example of a successful response
         response_data = {
             "status": "success",
-            "message": "Dados recebidos e processados com sucesso. A chamada para a API de visão seria feita aqui.",
+            "message": "Data received and processed successfully.",
             "prompt_received": prompt_text,
             "image_size_bytes": len(image_bytes)
         }
@@ -522,7 +518,7 @@ def handle_vision_request():
         return jsonify({"error": "Invalid Base64 string for image data"}), 400
     except Exception as e:
         logging.error(f"An unexpected error occurred during processing: {e}")
-        return jsonify({"error": "Ocorreu um erro interno do servidor."}), 500
+        return jsonify({"error": "An internal server error occurred"}), 500
 
 
 if __name__ == "__main__":
