@@ -363,33 +363,57 @@
 
         function createItemCard(item, universeName) {
             const name = item.name || item.title || item.nome || item.species || item.character || 'Desconhecido';
-            const description = item.description || item.flavor_text || item.summary || item.homeworld || 'Sem descrição.';
+            let description = item.desc || item.description || item.flavor_text || item.summary || item.homeworld || 'Sem descrição.';
+            let imageUrl = null;
             
-            // Lógica mais robusta para encontrar a imagem
-            let imageUrl = 'https://placehold.co/200x200/2a2a2a/e0e0e0?text=Sem+Imagem';
+            // Lógica específica para a API Dragon Ball
+            if (universeName === 'Dragon Ball' && item.race) {
+                description = `Raça: ${item.race}\nKi: ${item.ki}\nGênero: ${item.gender}`;
+            }
             
-            if (item.image) {
-                imageUrl = item.image;
-            } else if (item.sprites?.front_default) {
-                imageUrl = item.sprites.front_default;
-            } else if (item.thumbnail?.path) {
-                imageUrl = item.thumbnail.path;
-            } else if (item.posterImage?.small) {
-                imageUrl = item.posterImage.small;
-            } else if (item.img) {
-                imageUrl = item.img;
-            } else if (item.artwork_url) {
-                imageUrl = item.artwork_url;
-            } else if (item.url && universeName !== 'NASA APOD') { // Evita a URL da NASA para imagens, que pode ser HTML
-                imageUrl = item.url;
-            } else if (universeName === 'NASA APOD' && item.media_type === 'image') {
-                imageUrl = item.url;
+            // Lógica específica para a API Naruto
+            if (universeName === 'Naruto Character' && item.jutsu) {
+                description = `Jutsu: ${item.jutsu.join(', ') || 'Nenhum'}\nFerramentas: ${item.tools.join(', ') || 'Nenhuma'}\nNatureza: ${item.nature_type.join(', ') || 'Nenhuma'}`;
+                if (item.images && item.images.length > 0) {
+                    imageUrl = item.images[0];
+                }
             }
 
-            // Gerar imagem de placeholder com o nome se a URL for genérica
-            if (imageUrl.includes('placeholder') || imageUrl.includes('2a2a2a')) {
-                const placeholderText = name.split(' ').map(word => word.charAt(0)).join('');
-                imageUrl = `https://placehold.co/200x200/2a2a2a/e0e0e0?text=${encodeURIComponent(placeholderText)}`;
+            // Lógica específica para a API D&D
+            if (universeName.startsWith('D&D')) {
+                if (item.size_description) { // É uma raça
+                    description = `Descrição de Tamanho: ${item.size_description}\nDescrição de Idade: ${item.age_description}\nTraços: ${item.traits}`;
+                } else if (item.hit_dice) { // É uma classe
+                    description = `Dados de Vida: ${item.hit_dice}\nProficiências: ${item.proficiencies.join(', ')}`;
+                } else if (item.range) { // É uma magia
+                    description = `Alcance: ${item.range}\nComponentes: ${item.components.join(', ')}\nTempo de Conjuração: ${item.casting_time}`;
+                }
+            }
+
+            // Lógica mais robusta para encontrar a imagem (reaplicada para o resto dos universos)
+            if (!imageUrl) {
+                if (item.image) {
+                    imageUrl = item.image;
+                } else if (item.sprites?.front_default) {
+                    imageUrl = item.sprites.front_default;
+                } else if (item.thumbnail?.path) {
+                    imageUrl = item.thumbnail.path;
+                } else if (item.posterImage?.small) {
+                    imageUrl = item.posterImage.small;
+                } else if (item.img) {
+                    imageUrl = item.img;
+                } else if (item.artwork_url) {
+                    imageUrl = item.artwork_url;
+                } else if (item.url && universeName !== 'NASA APOD') {
+                    imageUrl = item.url;
+                } else if (universeName === 'NASA APOD' && item.media_type === 'image') {
+                    imageUrl = item.url;
+                }
+            }
+
+            // Fallback para placeholder se a URL da imagem não for encontrada
+            if (!imageUrl) {
+                imageUrl = `https://placehold.co/200x200/2a2a2a/e0e0e0?text=${encodeURIComponent("Sem Imagem")}`;
             }
 
             return `
@@ -418,4 +442,3 @@
     </script>
 </body>
 </html>
-
