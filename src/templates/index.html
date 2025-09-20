@@ -1,444 +1,477 @@
 <!DOCTYPE html>
+
 <html lang="pt-br">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gerador de Crossover de Universos</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        body {
-            background-color: #121212;
-            color: #e0e0e0;
-            font-family: 'Inter', sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-            min-height: 100vh;
-            padding: 2rem;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerador de Crossover de Universos</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+body {
+background-color: #121212;
+color: #e0e0e0;
+font-family: 'Inter', sans-serif;
+display: flex;
+justify-content: center;
+align-items: flex-start;
+min-height: 100vh;
+padding: 2rem;
+}
 
-        .container {
-            max-width: 900px;
-            width: 100%;
-            background-color: #1e1e1e;
-            padding: 2rem;
-            border-radius: 12px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
-            margin-top: 2rem;
-        }
+    .container {
+        max-width: 900px;
+        width: 100%;
+        background-color: #1e1e1e;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        margin-top: 2rem;
+    }
 
-        .section-title {
-            font-size: 1.75rem;
-            font-weight: bold;
-            color: #bb86fc;
-            text-align: center;
-            margin-bottom: 1.5rem;
-        }
+    .section-title {
+        font-size: 1.75rem;
+        font-weight: bold;
+        color: #bb86fc;
+        text-align: center;
+        margin-bottom: 1.5rem;
+    }
 
-        .label {
-            color: #b0b0b0;
-            font-size: 1rem;
-            margin-bottom: 0.5rem;
-        }
+    .label {
+        color: #b0b0b0;
+        font-size: 1rem;
+        margin-bottom: 0.5rem;
+    }
 
-        .select-container {
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-            margin-bottom: 1.5rem;
-        }
+    .select-container {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
 
-        select {
-            background-color: #333;
-            border: 1px solid #555;
-            color: #fff;
-            padding: 0.75rem 1rem;
-            border-radius: 8px;
-            font-size: 1rem;
-            cursor: pointer;
-            outline: none;
-            transition: border-color 0.3s;
-        }
+    select {
+        background-color: #333;
+        border: 1px solid #555;
+        color: #fff;
+        padding: 0.75rem 1rem;
+        border-radius: 8px;
+        font-size: 1rem;
+        cursor: pointer;
+        outline: none;
+        transition: border-color 0.3s;
+    }
 
-        select:focus {
-            border-color: #bb86fc;
-        }
+    select:focus {
+        border-color: #bb86fc;
+    }
 
-        .button {
-            background-color: #bb86fc;
-            color: #1e1e1e;
-            font-weight: bold;
-            padding: 1rem;
-            border-radius: 8px;
-            text-align: center;
-            cursor: pointer;
-            transition: background-color 0.3s, transform 0.2s;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-        }
+    .button {
+        background-color: #bb86fc;
+        color: #1e1e1e;
+        font-weight: bold;
+        padding: 1rem;
+        border-radius: 8px;
+        text-align: center;
+        cursor: pointer;
+        transition: background-color 0.3s, transform 0.2s;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
 
-        .button:hover {
-            background-color: #985de2;
-            transform: translateY(-2px);
-        }
+    .button:hover {
+        background-color: #985de2;
+        transform: translateY(-2px);
+    }
 
-        .result-container {
-            margin-top: 2rem;
-            padding: 1.5rem;
-            background-color: #2a2a2a;
-            border-radius: 8px;
-        }
+    .result-container {
+        margin-top: 2rem;
+        padding: 1.5rem;
+        background-color: #2a2a2a;
+        border-radius: 8px;
+    }
 
-        .result-title {
-            font-size: 1.5rem;
-            font-weight: bold;
-            color: #bb86fc;
-            text-align: center;
-            margin-bottom: 1rem;
-        }
+    .result-title {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #bb86fc;
+        text-align: center;
+        margin-bottom: 1rem;
+    }
 
-        .item-card {
-            background-color: #333;
-            border-radius: 8px;
-            padding: 1rem;
-            margin-bottom: 1rem;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-        }
+    .item-card {
+        background-color: #333;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
 
-        .item-title {
-            font-size: 1.25rem;
-            font-weight: bold;
-            color: #fff;
-            margin-bottom: 0.5rem;
-        }
+    .item-title {
+        font-size: 1.25rem;
+        font-weight: bold;
+        color: #fff;
+        margin-bottom: 0.5rem;
+    }
 
-        .item-universe {
-            font-size: 0.9rem;
-            color: #a0a0a0;
-            margin-bottom: 0.75rem;
-        }
+    .item-universe {
+        font-size: 0.9rem;
+        color: #a0a0a0;
+        margin-bottom: 0.75rem;
+    }
 
-        .item-image {
-            max-width: 100%;
-            height: auto;
-            border-radius: 8px;
-            margin-bottom: 0.75rem;
-        }
+    .item-image {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        margin-bottom: 0.75rem;
+    }
 
-        .item-description {
-            font-size: 1rem;
-            color: #e0e0e0;
-        }
+    .item-description {
+        font-size: 1rem;
+        color: #e0e0e0;
+    }
 
-        .error-message {
-            color: #ff5252;
-            text-align: center;
-            font-size: 1.1rem;
-            margin-top: 1rem;
-        }
+    .error-message {
+        color: #ff5252;
+        text-align: center;
+        font-size: 1.1rem;
+        margin-top: 1rem;
+    }
 
-        #loader {
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid #bb86fc;
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            animation: spin 1s linear infinite;
-            display: none;
-            margin: 2rem auto;
-        }
+    #loader {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #bb86fc;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        display: none;
+        margin: 2rem auto;
+    }
 
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
 
-        .text-section {
-            background-color: #2a2a2a;
-            padding: 1rem;
-            border-radius: 8px;
-            margin-top: 1rem;
-        }
-        
-        .divider {
-            height: 1px;
-            background-color: #555;
-            margin: 2.5rem 0;
-        }
-    </style>
+    .text-section {
+        background-color: #2a2a2a;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-top: 1rem;
+    }
+    
+    .divider {
+        height: 1px;
+        background-color: #555;
+        margin: 2.5rem 0;
+    }
+</style>
+
 </head>
 <body class="bg-gray-900 text-gray-100 font-sans">
 
-    <div class="container">
-        <h1 class="text-3xl md:text-4xl font-bold text-center mb-6">Gerador de Crossover de Universos</h1>
+<div class="container">
+    <h1 class="text-3xl md:text-4xl font-bold text-center mb-6">Gerador de Crossover de Universos</h1>
 
-        <!-- Seção do Gerador de Crossover -->
-        <div class="p-6 bg-gray-800 rounded-xl shadow-lg mb-8">
-            <h2 class="text-2xl font-bold text-indigo-400 mb-4 text-center">Misture dois universos</h2>
-            <div class="flex flex-col md:flex-row md:space-x-4 mb-4">
-                <div class="flex-1 mb-4 md:mb-0">
-                    <label for="universe1" class="block text-sm font-medium text-gray-400 mb-1">Universo 1</label>
-                    <select id="universe1" class="w-full bg-gray-700 border border-gray-600 text-gray-100 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500">
-                        <option value="">Selecione um universo</option>
-                    </select>
-                </div>
-                <div class="flex-1">
-                    <label for="universe2" class="block text-sm font-medium text-gray-400 mb-1">Universo 2</label>
-                    <select id="universe2" class="w-full bg-gray-700 border border-gray-600 text-gray-100 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500">
-                        <option value="">Selecione um universo</option>
-                    </select>
-                </div>
+    <!-- Seção do Gerador de Crossover -->
+    <div class="p-6 bg-gray-800 rounded-xl shadow-lg mb-8">
+        <h2 class="text-2xl font-bold text-indigo-400 mb-4 text-center">Misture dois universos</h2>
+        <div class="flex flex-col md:flex-row md:space-x-4 mb-4">
+            <div class="flex-1 mb-4 md:mb-0">
+                <label for="universe1" class="block text-sm font-medium text-gray-400 mb-1">Universo 1</label>
+                <select id="universe1" class="w-full bg-gray-700 border border-gray-600 text-gray-100 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500">
+                    <option value="">Selecione um universo</option>
+                </select>
             </div>
-            <button onclick="gerarCrossover()" class="w-full bg-indigo-500 text-white font-bold py-3 px-4 rounded-lg hover:bg-indigo-600 transition duration-300 ease-in-out transform hover:scale-105">
-                Gerar Crossover
-            </button>
-        </div>
-
-        <!-- Nova seção para APIs Individuais -->
-        <div class="p-6 bg-gray-800 rounded-xl shadow-lg">
-            <h2 class="text-2xl font-bold text-green-400 mb-4 text-center">Acessar APIs Individualmente</h2>
-            <div class="flex flex-col md:flex-row md:space-x-4 mb-4 items-center">
-                <div class="flex-1 mb-4 md:mb-0">
-                    <label for="individualApiSelect" class="block text-sm font-medium text-gray-400 mb-1">Selecione uma API</label>
-                    <select id="individualApiSelect" class="w-full bg-gray-700 border border-gray-600 text-gray-100 rounded-lg py-2 px-3 focus:ring-green-500 focus:border-green-500">
-                        <option value="">Escolha uma API</option>
-                    </select>
-                </div>
-                <button onclick="getIndividualItem()" class="w-full md:w-auto bg-green-500 text-white font-bold py-3 px-4 rounded-lg hover:bg-green-600 transition duration-300 ease-in-out transform hover:scale-105">
-                    Gerar Item
-                </button>
+            <div class="flex-1">
+                <label for="universe2" class="block text-sm font-medium text-gray-400 mb-1">Universo 2</label>
+                <select id="universe2" class="w-full bg-gray-700 border border-gray-600 text-gray-100 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500">
+                    <option value="">Selecione um universo</option>
+                </select>
             </div>
         </div>
-
-        <div id="loader" class="mt-8 mx-auto hidden"></div>
-
-        <!-- Contêiner de Resultados -->
-        <div id="resultContainer" class="mt-8"></div>
-        <div id="errorMessage" class="error-message hidden mt-4"></div>
+        <button onclick="gerarCrossover()" class="w-full bg-indigo-500 text-white font-bold py-3 px-4 rounded-lg hover:bg-indigo-600 transition duration-300 ease-in-out transform hover:scale-105">
+            Gerar Crossover
+        </button>
     </div>
 
-    <script>
-        const API_URL = window.location.origin;
+    <!-- Nova seção para APIs Individuais -->
+    <div class="p-6 bg-gray-800 rounded-xl shadow-lg">
+        <h2 class="text-2xl font-bold text-green-400 mb-4 text-center">Acessar APIs Individualmente</h2>
+        <div class="flex flex-col md:flex-row md:space-x-4 mb-4 items-center">
+            <div class="flex-1 mb-4 md:mb-0">
+                <label for="individualApiSelect" class="block text-sm font-medium text-gray-400 mb-1">Selecione uma API</label>
+                <select id="individualApiSelect" class="w-full bg-gray-700 border border-gray-600 text-gray-100 rounded-lg py-2 px-3 focus:ring-green-500 focus:border-green-500">
+                    <option value="">Escolha uma API</option>
+                </select>
+            </div>
+            <button onclick="getIndividualItem()" class="w-full md:w-auto bg-green-500 text-white font-bold py-3 px-4 rounded-lg hover:bg-green-600 transition duration-300 ease-in-out transform hover:scale-105">
+                Gerar Item
+            </button>
+        </div>
+    </div>
 
-        // Mapeamento de nomes de universos para URLs de API individuais
-        const apiEndpoints = {
-            "Pokemon": "/api/pokemon/random",
-            "Rick and Morty": "/api/rickandmorty/random",
-            "Star Wars Character": "/api/starwars/character",
-            "Star Wars Planet": "/api/starwars/planet",
-            "Star Wars Starship": "/api/starwars/starship",
-            "D&D Race": "/api/dnd/random/race",
-            "D&D Class": "/api/dnd/random/class",
-            "D&D Spell": "/api/dnd/random/spell",
-            "Dragon Ball": "/api/dragonball/random",
-            "Valorant Agent": "/api/valorant/random",
-            "Naruto Character": "/api/naruto/random",
-            "Studio Ghibli": "/api/ghibli/random",
-            "Amiibo": "/api/amiibo/random",
-            "Minecraft Item": "/api/minecraft/item",
-            "Minecraft Block": "/api/minecraft/block",
-            "Minecraft Mob": "/api/minecraft/mob",
-            "NASA APOD": "/api/nasa/apod",
-            "Magic: The Gathering": "/api/magicthegathering/random",
-            "Game of Thrones": "/api/got/random",
-            "Kitsu Anime": "/api/kitsu/random",
-            "Deck of Cards": "/api/deckofcards/random",
-        };
+    <div id="loader" class="mt-8 mx-auto hidden"></div>
 
-        const resultContainer = document.getElementById('resultContainer');
-        const errorMessageDiv = document.getElementById('errorMessage');
-        const loader = document.getElementById('loader');
+    <!-- Contêiner de Resultados -->
+    <div id="resultContainer" class="mt-8"></div>
+    <div id="errorMessage" class="error-message hidden mt-4"></div>
+</div>
 
-        const universes = [
-            "Pokemon", "Rick and Morty", "Star Wars Character", "Star Wars Planet", "Star Wars Starship",
-            "D&D Race", "D&D Class", "D&D Spell", "Dragon Ball", "Valorant Agent", "Naruto Character",
-            "Studio Ghibli", "Amiibo", "Minecraft Item", "Minecraft Block", "Minecraft Mob", "NASA APOD",
-            "Magic: The Gathering", "Game of Thrones", "Kitsu Anime", "Deck of Cards"
-        ];
-        
-        // Função para popular os dropdowns de seleção
-        function populateUniverses() {
-            const select1 = document.getElementById('universe1');
-            const select2 = document.getElementById('universe2');
-            const individualSelect = document.getElementById('individualApiSelect');
+<script>
+    const API_URL = window.location.origin;
 
-            universes.forEach(universe => {
-                const option1 = document.createElement('option');
-                option1.value = universe;
-                option1.textContent = universe;
-                select1.appendChild(option1);
+    // Mapeamento de nomes de universos para URLs de API individuais
+    const apiEndpoints = {
+        "Pokemon": "/api/pokemon/random",
+        "Rick and Morty": "/api/rickandmorty/random",
+        "Star Wars Character": "/api/starwars/character",
+        "Star Wars Planet": "/api/starwars/planet",
+        "Star Wars Starship": "/api/starwars/starship",
+        "D&D Race": "/api/dnd/random/race",
+        "D&D Class": "/api/dnd/random/class",
+        "D&D Spell": "/api/dnd/random/spell",
+        "Dragon Ball": "/api/dragonball/random",
+        "Valorant Agent": "/api/valorant/random",
+        "Naruto Character": "/api/naruto/random",
+        "Studio Ghibli": "/api/ghibli/random",
+        "Amiibo": "/api/amiibo/random",
+        "Minecraft Item": "/api/minecraft/item",
+        "Minecraft Block": "/api/minecraft/block",
+        "Minecraft Mob": "/api/minecraft/mob",
+        "NASA APOD": "/api/nasa/apod",
+        "Magic: The Gathering": "/api/magicthegathering/random",
+        "Game of Thrones": "/api/got/random",
+        "Kitsu Anime": "/api/kitsu/random",
+        "Deck of Cards": "/api/deckofcards/random",
+    };
 
-                const option2 = document.createElement('option');
-                option2.value = universe;
-                option2.textContent = universe;
-                select2.appendChild(option2);
-                
-                const individualOption = document.createElement('option');
-                individualOption.value = apiEndpoints[universe];
-                individualOption.textContent = universe;
-                individualSelect.appendChild(individualOption);
-            });
-        }
+    const resultContainer = document.getElementById('resultContainer');
+    const errorMessageDiv = document.getElementById('errorMessage');
+    const loader = document.getElementById('loader');
 
-        async function gerarCrossover() {
-            const universe1 = document.getElementById('universe1').value;
-            const universe2 = document.getElementById('universe2').value;
+    const universes = [
+        "Pokemon", "Rick and Morty", "Star Wars Character", "Star Wars Planet", "Star Wars Starship",
+        "D&D Race", "D&D Class", "D&D Spell", "Dragon Ball", "Valorant Agent", "Naruto Character",
+        "Studio Ghibli", "Amiibo", "Minecraft Item", "Minecraft Block", "Minecraft Mob", "NASA APOD",
+        "Magic: The Gathering", "Game of Thrones", "Kitsu Anime", "Deck of Cards"
+    ];
+    
+    // Função para popular os dropdowns de seleção
+    function populateUniverses() {
+        const select1 = document.getElementById('universe1');
+        const select2 = document.getElementById('universe2');
+        const individualSelect = document.getElementById('individualApiSelect');
 
-            if (!universe1 || !universe2) {
-                showError("Por favor, selecione dois universos.");
-                return;
-            }
-            if (universe1 === universe2) {
-                showError("Os universos devem ser diferentes.");
-                return;
-            }
+        universes.forEach(universe => {
+            const option1 = document.createElement('option');
+            option1.value = universe;
+            option1.textContent = universe;
+            select1.appendChild(option1);
 
-            hideAll();
-            loader.classList.remove('hidden');
-
-            try {
-                const response = await fetch(`${API_URL}/api/crossover/by-universe/${encodeURIComponent(universe1)}`);
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
-                }
-                const data = await response.json();
-                renderCrossoverResult(data.crossover_data);
-            } catch (e) {
-                showError("Ocorreu um erro ao gerar o crossover. Por favor, verifique se as APIs estão funcionando e tente novamente.");
-            } finally {
-                loader.classList.add('hidden');
-            }
-        }
-        
-        async function getIndividualItem() {
-            const apiEndpoint = document.getElementById('individualApiSelect').value;
-            const apiName = document.getElementById('individualApiSelect').options[document.getElementById('individualApiSelect').selectedIndex].text;
-
-            if (!apiEndpoint) {
-                showError("Por favor, selecione uma API.");
-                return;
-            }
+            const option2 = document.createElement('option');
+            option2.value = universe;
+            option2.textContent = universe;
+            select2.appendChild(option2);
             
-            hideAll();
-            loader.classList.remove('hidden');
-            
-            try {
-                const response = await fetch(`${API_URL}${apiEndpoint}`);
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
-                }
-                const data = await response.json();
-                renderIndividualResult(data, apiName);
-            } catch (e) {
-                showError(`Ocorreu um erro ao obter o item da API ${apiName}. Tente novamente.`);
-            } finally {
-                loader.classList.add('hidden');
-            }
+            const individualOption = document.createElement('option');
+            individualOption.value = apiEndpoints[universe];
+            individualOption.textContent = universe;
+            individualSelect.appendChild(individualOption);
+        });
+    }
+
+    async function gerarCrossover() {
+        const universe1 = document.getElementById('universe1').value;
+        const universe2 = document.getElementById('universe2').value;
+
+        if (!universe1 || !universe2) {
+            showError("Por favor, selecione dois universos.");
+            return;
         }
-        
-        function renderCrossoverResult(data) {
-            const { universe1, universe2, item1, item2 } = data;
-            
-            resultContainer.innerHTML = `
-                <h3 class="text-xl font-bold text-center text-indigo-400 mb-4">Seu Crossover: ${universe1} e ${universe2}</h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    ${createItemCard(item1, universe1)}
-                    ${createItemCard(item2, universe2)}
-                </div>
-            `;
-            resultContainer.classList.remove('hidden');
-        }
-        
-        function renderIndividualResult(data, apiName) {
-            resultContainer.innerHTML = `
-                <h3 class="text-xl font-bold text-center text-green-400 mb-4">Item da API: ${apiName}</h3>
-                <div class="flex justify-center">
-                    ${createItemCard(data, apiName)}
-                </div>
-            `;
-            resultContainer.classList.remove('hidden');
+        if (universe1 === universe2) {
+            showError("Os universos devem ser diferentes.");
+            return;
         }
 
-        function createItemCard(item, universeName) {
-            const name = item.name || item.title || item.nome || item.species || item.character || 'Desconhecido';
-            let description = item.desc || item.description || item.flavor_text || item.summary || item.homeworld || 'Sem descrição.';
-            let imageUrl = null;
-            
-            // Lógica específica para a API Dragon Ball
-            if (universeName === 'Dragon Ball' && item.race) {
-                description = `Raça: ${item.race}\nKi: ${item.ki}\nGênero: ${item.gender}`;
-            }
-            
-            // Lógica específica para a API Naruto
-            if (universeName === 'Naruto Character' && item.jutsu) {
-                description = `Jutsu: ${item.jutsu.join(', ') || 'Nenhum'}\nFerramentas: ${item.tools.join(', ') || 'Nenhuma'}\nNatureza: ${item.nature_type.join(', ') || 'Nenhuma'}`;
-                if (item.images && item.images.length > 0) {
-                    imageUrl = item.images[0];
-                }
-            }
+        hideAll();
+        loader.classList.remove('hidden');
 
-            // Lógica específica para a API D&D
-            if (universeName.startsWith('D&D')) {
-                if (item.size_description) { // É uma raça
-                    description = `Descrição de Tamanho: ${item.size_description}\nDescrição de Idade: ${item.age_description}\nTraços: ${item.traits}`;
-                } else if (item.hit_dice) { // É uma classe
-                    description = `Dados de Vida: ${item.hit_dice}\nProficiências: ${item.proficiencies.join(', ')}`;
-                } else if (item.range) { // É uma magia
-                    description = `Alcance: ${item.range}\nComponentes: ${item.components.join(', ')}\nTempo de Conjuração: ${item.casting_time}`;
-                }
+        try {
+            const response = await fetch(`${API_URL}/api/crossover/by-universe/${encodeURIComponent(universe1)}`);
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
             }
-
-            // Lógica mais robusta para encontrar a imagem (reaplicada para o resto dos universos)
-            if (!imageUrl) {
-                if (item.image) {
-                    imageUrl = item.image;
-                } else if (item.sprites?.front_default) {
-                    imageUrl = item.sprites.front_default;
-                } else if (item.thumbnail?.path) {
-                    imageUrl = item.thumbnail.path;
-                } else if (item.posterImage?.small) {
-                    imageUrl = item.posterImage.small;
-                } else if (item.img) {
-                    imageUrl = item.img;
-                } else if (item.artwork_url) {
-                    imageUrl = item.artwork_url;
-                } else if (item.url && universeName !== 'NASA APOD') {
-                    imageUrl = item.url;
-                } else if (universeName === 'NASA APOD' && item.media_type === 'image') {
-                    imageUrl = item.url;
-                }
-            }
-
-            // Fallback para placeholder se a URL da imagem não for encontrada
-            if (!imageUrl) {
-                imageUrl = `https://placehold.co/200x200/2a2a2a/e0e0e0?text=${encodeURIComponent("Sem Imagem")}`;
-            }
-
-            return `
-                <div class="p-4 bg-gray-700 rounded-lg shadow-md hover:shadow-xl transition-all duration-300">
-                    <h4 class="text-lg font-bold text-white mb-1">${name}</h4>
-                    <p class="text-xs text-gray-400 mb-2">Universo: ${universeName}</p>
-                    <img src="${imageUrl}" alt="Imagem de ${name}" class="w-full h-48 object-cover rounded-lg mb-2" onerror="this.onerror=null;this.src='https://placehold.co/200x200/2a2a2a/e0e0e0?text=Falha+Imagem';">
-                    <p class="text-sm text-gray-300">${description}</p>
-                </div>
-            `;
-        }
-
-        function showError(message) {
-            errorMessageDiv.textContent = message;
-            errorMessageDiv.classList.remove('hidden');
-            resultContainer.classList.add('hidden');
+            const data = await response.json();
+            renderCrossoverResult(data.crossover_data);
+        } catch (e) {
+            showError("Ocorreu um erro ao gerar o crossover. Por favor, verifique se as APIs estão funcionando e tente novamente.");
+        } finally {
             loader.classList.add('hidden');
         }
+    }
+    
+    async function getIndividualItem() {
+        const apiEndpoint = document.getElementById('individualApiSelect').value;
+        const apiName = document.getElementById('individualApiSelect').options[document.getElementById('individualApiSelect').selectedIndex].text;
 
-        function hideAll() {
-            resultContainer.classList.add('hidden');
-            errorMessageDiv.classList.add('hidden');
+        if (!apiEndpoint) {
+            showError("Por favor, selecione uma API.");
+            return;
+        }
+        
+        hideAll();
+        loader.classList.remove('hidden');
+        
+        try {
+            const response = await fetch(`${API_URL}${apiEndpoint}`);
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            const data = await response.json();
+            renderIndividualResult(data, apiName);
+        } catch (e) {
+            showError(`Ocorreu um erro ao obter o item da API ${apiName}. Por favor, tente novamente.`);
+        } finally {
+            loader.classList.add('hidden');
+        }
+    }
+    
+    function renderCrossoverResult(data) {
+        const { universe1, universe2, item1, item2 } = data;
+        
+        resultContainer.innerHTML = `
+            <h3 class="text-xl font-bold text-center text-indigo-400 mb-4">Seu Crossover: ${universe1} e ${universe2}</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                ${createItemCard(item1, universe1)}
+                ${createItemCard(item2, universe2)}
+            </div>
+        `;
+        resultContainer.classList.remove('hidden');
+    }
+    
+    function renderIndividualResult(data, apiName) {
+        resultContainer.innerHTML = `
+            <h3 class="text-xl font-bold text-center text-green-400 mb-4">Item da API: ${apiName}</h3>
+            <div class="flex justify-center">
+                ${createItemCard(data, apiName)}
+            </div>
+        `;
+        resultContainer.classList.remove('hidden');
+    }
+
+    function createItemCard(item, universeName) {
+        const name = item.name || item.title || item.nome || item.species || item.character || 'Desconhecido';
+        let description = item.desc || item.description || item.flavor_text || item.summary || item.homeworld || 'Sem descrição.';
+        let imageUrl = null;
+        let abilitiesHtml = '';
+
+        // Lógica específica para a API Dragon Ball
+        if (universeName === 'Dragon Ball') {
+            if (item.image) {
+                imageUrl = item.image;
+            }
+            if (item.race || item.gender || item.ki) {
+                description = `Raça: ${item.race || 'Desconhecida'}\nKi: ${item.ki || 'Desconhecido'}\nGênero: ${item.gender || 'Desconhecido'}`;
+            }
+        }
+        
+        // Lógica específica para a API Naruto
+        if (universeName === 'Naruto Character') {
+            const jutsu = item.jutsu?.join(', ') || 'Nenhum';
+            const tools = item.tools?.join(', ') || 'Nenhuma';
+            const nature_type = item.nature_type?.join(', ') || 'Nenhuma';
+            description = `Jutsu: ${jutsu}\nFerramentas: ${tools}\nNatureza: ${nature_type}`;
+            if (item.images && item.images.length > 0) {
+                imageUrl = item.images[0];
+            }
+        }
+        
+        // Lógica específica para a API Valorant (NOVO!)
+        if (universeName === 'Valorant Agent' && item.abilities) {
+            // A descrição completa do agente está em item.description
+            description = item.description;
+
+            // Gerar o HTML para as habilidades
+            abilitiesHtml = item.abilities.map(ability => `
+                <div class="mb-2 p-2 bg-gray-600 rounded-lg">
+                    <p class="font-bold text-gray-200">${ability.displayName}</p>
+                    <p class="text-sm text-gray-400">${ability.description}</p>
+                </div>
+            `).join('');
         }
 
-        window.onload = populateUniverses;
-    </script>
+
+        // Lógica específica para a API D&D
+        if (universeName.startsWith('D&D')) {
+            if (item.size_description) { // É uma raça
+                description = `Descrição de Tamanho: ${item.size_description}\nDescrição de Idade: ${item.age_description}\nTraços: ${item.traits}`;
+            } else if (item.hit_dice) { // É uma classe
+                description = `Dados de Vida: ${item.hit_dice}\nProficiências: ${item.proficiencies.join(', ')}`;
+            } else if (item.range) { // É uma magia
+                description = `Alcance: ${item.range}\nComponentes: ${item.components.join(', ')}\nTempo de Conjuração: ${item.casting_time}`;
+            }
+        }
+
+        // Lógica mais robusta para encontrar a imagem (reaplicada para o resto dos universos)
+        if (!imageUrl) {
+            if (item.image) {
+                imageUrl = item.image;
+            } else if (item.sprites?.front_default) {
+                imageUrl = item.sprites.front_default;
+            } else if (item.thumbnail?.path) {
+                imageUrl = item.thumbnail.path;
+            } else if (item.posterImage?.small) {
+                imageUrl = item.posterImage.small;
+            } else if (item.img) {
+                imageUrl = item.img;
+            } else if (item.artwork_url) {
+                imageUrl = item.artwork_url;
+            } else if (item.url && universeName !== 'NASA APOD') {
+                imageUrl = item.url;
+            } else if (universeName === 'NASA APOD' && item.media_type === 'image') {
+                imageUrl = item.url;
+            } else if (item.fullPortrait) { // Lógica para o Valorant
+                imageUrl = item.fullPortrait;
+            }
+        }
+
+        // Fallback para placeholder se a URL da imagem não for encontrada
+        if (!imageUrl) {
+            imageUrl = `https://placehold.co/200x200/2a2a2a/e0e0e0?text=${encodeURIComponent("Sem Imagem")}`;
+        }
+
+        return `
+            <div class="p-4 bg-gray-700 rounded-lg shadow-md hover:shadow-xl transition-all duration-300">
+                <h4 class="text-lg font-bold text-white mb-1">${name}</h4>
+                <p class="text-xs text-gray-400 mb-2">Universo: ${universeName}</p>
+                <img src="${imageUrl}" alt="Imagem de ${name}" class="w-full h-48 object-cover rounded-lg mb-2" onerror="this.onerror=null;this.src='https://placehold.co/200x200/2a2a2a/e0e0e0?text=Falha+Imagem';">
+                <p class="text-sm text-gray-300">${description}</p>
+                ${abilitiesHtml ? `<div class="mt-4 border-t border-gray-500 pt-4">
+                    <h5 class="font-bold text-sm text-gray-400 mb-2">Habilidades:</h5>
+                    ${abilitiesHtml}
+                </div>` : ''}
+            </div>
+        `;
+    }
+
+    function showError(message) {
+        errorMessageDiv.textContent = message;
+        errorMessageDiv.classList.remove('hidden');
+        resultContainer.classList.add('hidden');
+        loader.classList.add('hidden');
+    }
+
+    function hideAll() {
+        resultContainer.classList.add('hidden');
+        errorMessageDiv.classList.add('hidden');
+    }
+
+    window.onload = populateUniverses;
+</script>
+
 </body>
 </html>

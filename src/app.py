@@ -18,7 +18,7 @@ from .services.thronesapi import get_random_got_character
 from .services.kitsu_api import get_random_kitsu_anime
 from .services.deckofcards_api import get_random_card
 from .services.magicthegathering_api import get_random_mtg_card
-from .services.valorant_api import get_random_valorant_agent
+from .services.valorant_api import get_random_valorant_agent # Funcao para obter agente de valorant
 from .services.ghibli_api import get_random_ghibli_film
 from .services.amiibo_api import get_random_amiibo
 from .services.minecraft_api import get_random_minecraft_item, get_random_minecraft_block, get_random_minecraft_mob
@@ -58,19 +58,18 @@ APIS_LIVRE = {
 }
 
 APIS_13_ANOS = {
-    **APIS_LIVRE, # Herda todas as APIs da faixa livre
+    **APIS_LIVRE,
     "Game of Thrones": get_random_got_character,
     "Valorant Agent": get_random_valorant_agent,
     "Naruto Character": get_random_naruto_character,
 }
 
 APIS_18_ANOS = {
-    **APIS_13_ANOS, # Herda todas as APIs da faixa 13+
-    "Marvel Character": get_random_marvel_character, # Exemplo de uma API mais "madura"
+    **APIS_13_ANOS,
+    "Marvel Character": get_random_marvel_character,
 }
 
 # Dicionário de rotas dinâmicas
-# A rota /api/<api_name>/random agora é genérica e pode chamar qualquer API.
 DYNAMIC_API_MAP = {
     "pokemon": get_random_pokemon_details,
     "rickandmorty": get_random_rick_and_morty_character,
@@ -249,7 +248,7 @@ def get_nasa_earth_imagery_route():
         return image_content, 200, {'Content-Type': 'image/jpeg'}
     return jsonify({"error": "Não foi possível obter a imagem da Terra."}), 500
 
-# --- NOVA ROTA PARA A API DE VISÃO ---
+# --- Rota da API de Visão ---
 @app.route('/api/vision', methods=['POST'])
 def handle_vision_request():
     logging.info("Received a POST request at /api/vision")
