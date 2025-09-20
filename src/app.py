@@ -24,7 +24,7 @@ from .services.amiibo_api import get_random_amiibo
 from .services.minecraft_api import get_random_minecraft_item, get_random_minecraft_block, get_random_minecraft_mob
 from .services.marvel_api import get_random_marvel_character
 from .services.naruto_api import get_random_naruto_character
-from .services.nasa_api import get_nasa_sentry_data, get_nasa_neows_data, get_nasa_apod, get_nasa_earth_imagery, NASA_API_KEY # <-- CORRIGIDO
+from .services.nasa_api import get_nasa_sentry_data, get_nasa_neows_data, get_nasa_apod, get_nasa_earth_imagery, NASA_API_KEY
 
 # Configure basic logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
@@ -35,21 +35,7 @@ load_dotenv()
 app = Flask(__name__)
 CORS(app) # Habilita CORS para permitir requisições do frontend
 
-# Dicionário de exemplo para a nova rota de itens.
-# Em um projeto real, esses dados viriam de uma base de dados.
-DADOS_ITENS = {
-    "1": {"id": 1, "nome": "Espada de Fogo", "descricao": "Uma espada imbuída com chamas.", "ataque": 50},
-    "2": {"id": 2, "nome": "Escudo do Gelo", "descricao": "Um escudo que congela os inimigos.", "defesa": 40},
-    "3": {"id": 3, "nome": "Elixir da Vida", "descricao": "Recupera completamente a saúde.", "efeito": "cura total"},
-    "4": {"id": 4, "nome": "Anel da Invisibilidade", "descricao": "Torna o usuário invisível.", "efeito": "invisibilidade"},
-    "5": {"id": 5, "nome": "Cajado do Trovão", "descricao": "Cria tempestades e raios.", "ataque": 60},
-    "6": {"id": 6, "nome": "Bota da Velocidade", "descricao": "Aumenta a velocidade de movimento.", "efeito": "velocidade"},
-    "7": {"id": 7, "nome": "Arco de Madeira", "descricao": "Um arco simples, mas confiável.", "ataque": 25}
-}
-
-
 # Dicionários de API para cada faixa etária
-# APIs LIVRE: Não contêm conteúdo violento ou com temas maduros.
 APIS_LIVRE = {
     "Pokemon": get_random_pokemon_details,
     "Rick and Morty": get_random_rick_and_morty_character,
@@ -71,82 +57,86 @@ APIS_LIVRE = {
     "NASA APOD": lambda: get_nasa_apod(NASA_API_KEY),
 }
 
-# APIs para 13+ ANOS: Podem conter conteúdo com cenas de luta ou temas de fantasia mais complexos.
 APIS_13_ANOS = {
-    "Rick and Morty": get_random_rick_and_morty_character,
+    **APIS_LIVRE, # Herda todas as APIs da faixa livre
     "Game of Thrones": get_random_got_character,
-    "Star Wars Character": get_random_star_wars_people,
-    "Star Wars Planet": get_random_star_wars_planets,
-    "Star Wars Starship": get_random_star_wars_starships,
-    "D&D Race": get_dnd_races,
-    "D&D Class": get_dnd_classes,
-    "D&D Spell": get_dnd_spells,
-    "Dragon Ball": get_dragonball_characters,
-    "Kitsu Anime": get_random_kitsu_anime,
-    "Deck of Cards": get_random_card,
-    "Magic: The Gathering": get_random_mtg_card,
     "Valorant Agent": get_random_valorant_agent,
     "Naruto Character": get_random_naruto_character,
-    "Studio Ghibli": get_random_ghibli_film,
-    "Amiibo": get_random_amiibo,
-    "Minecraft Item": get_random_minecraft_item,
-    "Minecraft Block": get_random_minecraft_block,
-    "Minecraft Mob": get_random_minecraft_mob,
-    "NASA APOD": lambda: get_nasa_apod(NASA_API_KEY),
 }
 
-# APIs para 18+ ANOS: Podem conter conteúdo com violência, temas de guerra e/ou lutas complexas.
 APIS_18_ANOS = {
-    "Game of Thrones": get_random_got_character,
-    "Star Wars Character": get_random_star_wars_people,
-    "Star Wars Planet": get_random_star_wars_planets,
-    "Star Wars Starship": get_random_star_wars_starships,
-    "Dragon Ball": get_dragonball_characters,
-    "Kitsu Anime": get_random_kitsu_anime,
-    "Deck of Cards": get_random_card,
-    "Magic: The Gathering": get_random_mtg_card,
-    "Valorant Agent": get_random_valorant_agent,
-    "Naruto Character": get_random_naruto_character,
-    "Studio Ghibli": get_random_ghibli_film,
-    "Amiibo": get_random_amiibo,
-    "Minecraft Item": get_random_minecraft_item,
-    "Minecraft Block": get_random_minecraft_block,
-    "Minecraft Mob": get_random_minecraft_mob,
-    "NASA APOD": lambda: get_nasa_apod(NASA_API_KEY),
+    **APIS_13_ANOS, # Herda todas as APIs da faixa 13+
+    "Marvel Character": get_random_marvel_character, # Exemplo de uma API mais "madura"
 }
 
-# --- ENDPOINTS DO SERVIDOR ---
+# Dicionário de rotas dinâmicas
+# A rota /api/<api_name>/random agora é genérica e pode chamar qualquer API.
+DYNAMIC_API_MAP = {
+    "pokemon": get_random_pokemon_details,
+    "rickandmorty": get_random_rick_and_morty_character,
+    "starwars-character": get_random_star_wars_people,
+    "starwars-planet": get_random_star_wars_planets,
+    "starwars-starship": get_random_star_wars_starships,
+    "dnd-race": get_dnd_races,
+    "dnd-class": get_dnd_classes,
+    "dnd-spell": get_dnd_spells,
+    "dragonball": get_dragonball_characters,
+    "valorant": get_random_valorant_agent,
+    "naruto": get_random_naruto_character,
+    "ghibli": get_random_ghibli_film,
+    "amiibo": get_random_amiibo,
+    "minecraft-item": get_random_minecraft_item,
+    "minecraft-block": get_random_minecraft_block,
+    "minecraft-mob": get_random_minecraft_mob,
+    "nasa-apod": lambda: get_nasa_apod(NASA_API_KEY),
+    "magicthegathering": get_random_mtg_card,
+    "got": get_random_got_character,
+    "kitsu": get_random_kitsu_anime,
+    "deckofcards": get_random_card,
+}
 
 @app.route('/')
 def home():
-    """
-    Renderiza a página inicial do gerador de crossover.
-    """
+    """Renderiza a página inicial do gerador de crossover."""
     return render_template('index.html')
 
-# Nova rota dinâmica para buscar por universo
+# --- Nova rota dinâmica para qualquer API individual ---
+@app.route("/api/<api_name>/random", methods=["GET"])
+def get_random_item_from_api(api_name):
+    """
+    Endpoint dinâmico para buscar um item aleatório de qualquer API.
+    A API é determinada pelo parâmetro na URL.
+    """
+    api_func = DYNAMIC_API_MAP.get(api_name)
+
+    if not api_func:
+        return jsonify({"error": f"API '{api_name}' não encontrada."}), 404
+
+    try:
+        item = api_func()
+        if item:
+            return jsonify(item)
+        else:
+            return jsonify({"error": f"Não foi possível obter um item da API {api_name}."}), 500
+    except Exception as e:
+        logging.error(f"Erro ao chamar a API '{api_name}': {e}")
+        return jsonify({"error": f"Ocorreu um erro ao obter o item da API {api_name}. Por favor, tente novamente."}), 500
+
+# --- Rotas de Crossover (mantidas e aprimoradas) ---
 @app.route("/api/crossover/by-universe/<universe_name>", methods=["GET"])
 def get_crossover_by_universe(universe_name):
     """
     Endpoint para buscar um crossover entre um universo fixo e um universo aleatório.
-    O nome do universo fixo é passado na URL.
     """
-    # Cria um mapa unificado de todas as APIs disponíveis
     apis_map = {**APIS_LIVRE, **APIS_13_ANOS, **APIS_18_ANOS}
-    
-    # Decodifica o nome do universo para lidar com espaços e caracteres especiais
     universe_name = requests.utils.unquote(universe_name)
     
-    # Verifica se o nome do universo existe no nosso mapa de APIs
     if universe_name not in apis_map:
         return jsonify({"error": f"Universo '{universe_name}' não encontrado."}), 404
 
-    # Pega a função da API fixa e uma função aleatória para o segundo universo
     api1_func = apis_map[universe_name]
-    
     api_list = list(apis_map.keys())
     
-    # Garante que o segundo universo não seja o mesmo que o primeiro
     api2_name = random.choice(api_list)
     while api2_name == universe_name:
         api2_name = random.choice(api_list)
@@ -166,240 +156,14 @@ def get_crossover_by_universe(universe_name):
                 }
             })
     except Exception as e:
-        print(f"❌ Erro ao gerar crossover: {e}")
+        logging.error(f"Erro ao gerar crossover entre '{universe_name}' e '{api2_name}': {e}")
         return jsonify({"error": "Não foi possível gerar um crossover. Algumas APIs podem estar offline."}), 500
 
     return jsonify({"error": "Não foi possível gerar um crossover. Os itens não foram encontrados."}), 500
 
-# --- Rotas Originais ---
-
-@app.route("/api/pokemon/random", methods=["GET"])
-def get_random_pokemon():
-    pokemon_list = get_pokemon_list()
-    if not pokemon_list:
-        return jsonify({"error": "Não foi possível obter a lista de Pokémon."}), 500
-    
-    pokemon_details = get_random_pokemon_details(pokemon_list)
-    
-    if pokemon_details:
-        return jsonify(pokemon_details)
-    else:
-        return jsonify({"error": "Não foi possível obter um Pokémon aleatório."}), 500
-
-@app.route("/api/rickandmorty/random", methods=["GET"])
-def get_random_rick_and_morty():
-    character = get_random_rick_and_morty_character()
-    if character:
-        return jsonify(character)
-    else:
-        return jsonify({"error": "Não foi possível obter um personagem de Rick and Morty."}), 500
-
-@app.route("/api/got/random", methods=["GET"])
-def get_random_got():
-    character = get_random_got_character()
-    if character and character.get("name"):
-        return jsonify(character)
-    else:
-        return jsonify({"error": "Não foi possível obter um personagem de Game of Thrones."}), 500
-
-@app.route("/api/starwars/character", methods=["GET"])
-def get_random_star_wars_character_route():
-    character = get_random_star_wars_people()
-    if character and character.get("name"):
-        return jsonify(character)
-    else:
-        return jsonify({"error": "Não foi possível obter um personagem de Star Wars."}), 500
-
-@app.route("/api/starwars/planet", methods=["GET"])
-def get_random_star_wars_planet_route():
-    planet = get_random_star_wars_planets()
-    if planet and planet.get("name"):
-        return jsonify(planet)
-    else:
-        return jsonify({"error": "Não foi possível obter um planeta de Star Wars."}), 500
-
-@app.route("/api/starwars/starship", methods=["GET"])
-def get_random_star_wars_starship_route():
-    starship = get_random_star_wars_starships()
-    if starship and starship.get("name"):
-        return jsonify(starship)
-    else:
-        return jsonify({"error": "Não foi possível obter uma nave de Star Wars."}), 500
-
-@app.route("/api/dragonball/random", methods=["GET"])
-def get_random_dragonball():
-    character = get_dragonball_characters()
-    if character:
-        return jsonify(character)
-    else:
-        return jsonify({"error": "Não foi possível obter um personagem de Dragon Ball."}), 500
-
-@app.route("/api/dnd/random/race", methods=["GET"])
-def get_random_dnd_race_route():
-    race = get_dnd_races()
-    if race and race.get("name"):
-        return jsonify(race)
-    else:
-        return jsonify({"error": "Não foi possível obter uma raça de D&D."}), 500
-
-@app.route("/api/dnd/random/class", methods=["GET"])
-def get_random_dnd_class_route():
-    dnd_class = get_dnd_classes()
-    if dnd_class and dnd_class.get("name"):
-        return jsonify(dnd_class)
-    else:
-        return jsonify({"error": "Não foi possível obter uma classe de D&D."}), 500
-
-@app.route("/api/dnd/random/spell", methods=["GET"])
-def get_random_dnd_spell_route():
-    spell = get_dnd_spells()
-    if spell and spell.get("name"):
-        return jsonify(spell)
-    else:
-        return jsonify({"error": "Não foi possível obter um feitiço de D&D."}), 500
-
-@app.route("/api/roblox/random", methods=["GET"])
-def get_random_roblox():
-    character = get_random_roblox_character()
-    if character:
-        return jsonify(character)
-    else:
-        return jsonify({"error": "Não foi possível obter um personagem de Roblox."}), 500
-
-@app.route("/api/marvel/random", methods=["GET"])
-def get_random_marvel():
-    character = get_random_marvel_character()
-    if character:
-        return jsonify(character)
-    else:
-        return jsonify({"error": "Não foi possível obter um personagem da Marvel."}), 500
-    
-@app.route("/api/kitsu/random", methods=["GET"])
-def get_random_kitsu():
-    anime = get_random_kitsu_anime()
-    if anime:
-        return jsonify(anime)
-    else:
-        return jsonify({"error": "Não foi possível obter um anime de Kitsu."}), 500
-
-@app.route("/api/deckofcards/random", methods=["GET"])
-def get_random_deckofcards():
-    card = get_random_card()
-    if card:
-        return jsonify(card)
-    else:
-        return jsonify({"error": "Não foi possível obter uma carta do baralho."}), 500
-
-@app.route("/api/magicthegathering/random", methods=["GET"])
-def get_random_magicthegathering():
-    card = get_random_mtg_card()
-    if card:
-        return jsonify(card)
-    else:
-        return jsonify({"error": "Não foi possível obter uma carta de Magic."}), 500
-
-@app.route("/api/valorant/random", methods=["GET"])
-def get_random_valorant():
-    agent = get_random_valorant_agent()
-    if agent:
-        return jsonify(agent)
-    else:
-        return jsonify({"error": "Não foi possível obter um agente de Valorant."}), 500
-
-@app.route("/api/naruto/random", methods=["GET"])
-def get_random_naruto():
-    character = get_random_naruto_character()
-    if character:
-        return jsonify(character)
-    else:
-        return jsonify({"error": "Não foi possível obter um personagem de Naruto."}), 500
-
-@app.route("/api/ghibli/random", methods=["GET"])
-def get_random_ghibli():
-    film = get_random_ghibli_film()
-    if film:
-        return jsonify(film)
-    else:
-        return jsonify({"error": "Não foi possível obter um filme do Studio Ghibli."}), 500
-
-@app.route("/api/amiibo/random", methods=["GET"])
-def get_random_amiibo_route():
-    amiibo = get_random_amiibo()
-    if amiibo:
-        return jsonify(amiibo)
-    else:
-        return jsonify({"error": "Não foi possível obter um Amiibo."}), 500
-        
-@app.route("/api/minecraft/item", methods=["GET"])
-def get_random_minecraft_item_route():
-    item = get_random_minecraft_item()
-    if item:
-        return jsonify(item)
-    else:
-        return jsonify({"error": "Não foi possível obter um item de Minecraft."}), 500
-        
-@app.route("/api/minecraft/block", methods=["GET"])
-def get_random_minecraft_block_route():
-    block = get_random_minecraft_block()
-    if block:
-        return jsonify(block)
-    else:
-        return jsonify({"error": "Não foi possível obter um bloco de Minecraft."}), 500
-        
-@app.route("/api/minecraft/mob", methods=["GET"])
-def get_random_minecraft_mob_route():
-    mob = get_random_minecraft_mob()
-    if mob:
-        return jsonify(mob)
-    else:
-        return jsonify({"error": "Não foi possível obter um mob de Minecraft."}), 500
-
-# --- NOVAS ROTAS PARA AS APIS DA NASA ---
-@app.route("/api/nasa/sentry", methods=["GET"])
-def get_nasa_sentry():
-    data = get_nasa_sentry_data(NASA_API_KEY)
-    if data:
-        return jsonify(data)
-    return jsonify({"error": "Não foi possível obter dados da API Sentry da NASA."}), 500
-
-@app.route("/api/nasa/neows/<start_date>/<end_date>", methods=["GET"])
-def get_nasa_neows(start_date, end_date):
-    data = get_nasa_neows_data(NASA_API_KEY, start_date, end_date)
-    if data:
-        return jsonify(data)
-    return jsonify({"error": "Não foi possível obter dados da API NeoWs da NASA."}), 500
-
-@app.route("/api/nasa/apod", methods=["GET"]) 
-def get_nasa_apod_route():
-    apod_data = get_nasa_apod(NASA_API_KEY)
-    if apod_data:
-        return jsonify(apod_data)
-    else:
-        return jsonify({"error": "Não foi possível obter a Astronomy Picture of the Day."}), 500
-
-@app.route("/api/nasa/earth-imagery", methods=["GET"])
-def get_nasa_earth_imagery_route():
-    lat = request.args.get('lat', type=float)
-    lon = request.args.get('lon', type=float)
-    date = request.args.get('date')
-    if not lat or not lon or not date:
-        return jsonify({"error": "Parâmetros 'lat', 'lon' e 'date' são obrigatórios."}), 400
-    
-    image_content = get_nasa_earth_imagery(NASA_API_KEY, lat, lon, date)
-    if image_content:
-        # Retorna a imagem diretamente.
-        # Você precisará configurar o frontend para lidar com este tipo de resposta.
-        return image_content, 200, {'Content-Type': 'image/jpeg'}
-    return jsonify({"error": "Não foi possível obter a imagem da Terra."}), 500
-        
-# Rota /api/crossover/random que faltava. Ela é um alias para a versão de 18 anos.
+# --- Rotas de Faixa Etária ---
 @app.route("/api/crossover/random", methods=["GET"])
 def get_random_crossover_default():
-    return get_random_crossover_by_age(18)
-
-# Rota antiga, mantida para compatibilidade, também é um alias.
-@app.route("/api/crossover", methods=["GET"])
-def get_random_crossover_route():
     return get_random_crossover_by_age(18)
 
 @app.route("/api/crossover/random/<int:age>", methods=["GET"])
@@ -443,37 +207,52 @@ def get_random_crossover_by_age(age):
                     }
                 })
         except Exception as e:
-            # Melhoria para mostrar a API que falhou
-            print(f"❌ Tentativa {attempt + 1}/{MAX_ATTEMPTS} falhou para o crossover entre {api1_name} e {api2_name}. Erro: {e}")
+            logging.error(f"Tentativa {attempt + 1}/{MAX_ATTEMPTS} falhou para o crossover entre {api1_name} e {api2_name}. Erro: {e}")
             continue
 
     return jsonify({"error": "Não foi possível obter um crossover após várias tentativas. Algumas APIs podem estar offline."}), 500
 
 
-# --- Rota Original Adicionada para o seu pedido ---
-@app.route("/dados/item/<item_id>")
-def get_item(item_id):
-    """
-    Endpoint para buscar dados de um item específico por ID.
-    """
-    # Procura pelo item no dicionário DADOS_ITENS
-    item = DADOS_ITENS.get(item_id)
-    if item:
-        # Retorna os dados do item se ele for encontrado
-        return jsonify(item), 200
+# --- Rotas da NASA (exemplo de rota que aceita parâmetros) ---
+@app.route("/api/nasa/sentry", methods=["GET"])
+def get_nasa_sentry():
+    data = get_nasa_sentry_data(NASA_API_KEY)
+    if data:
+        return jsonify(data)
+    return jsonify({"error": "Não foi possível obter dados da API Sentry da NASA."}), 500
+
+@app.route("/api/nasa/neows/<start_date>/<end_date>", methods=["GET"])
+def get_nasa_neows(start_date, end_date):
+    data = get_nasa_neows_data(NASA_API_KEY, start_date, end_date)
+    if data:
+        return jsonify(data)
+    return jsonify({"error": "Não foi possível obter dados da API NeoWs da NASA."}), 500
+
+@app.route("/api/nasa/apod", methods=["GET"]) 
+def get_nasa_apod_route():
+    apod_data = get_nasa_apod(NASA_API_KEY)
+    if apod_data:
+        return jsonify(apod_data)
     else:
-        # Retorna um erro 404 se o item não existir
-        return jsonify({"erro": "Item não encontrado"}), 404
+        return jsonify({"error": "Não foi possível obter a Astronomy Picture of the Day."}), 500
+
+@app.route("/api/nasa/earth-imagery", methods=["GET"])
+def get_nasa_earth_imagery_route():
+    lat = request.args.get('lat', type=float)
+    lon = request.args.get('lon', type=float)
+    date = request.args.get('date')
+    if not lat or not lon or not date:
+        return jsonify({"error": "Parâmetros 'lat', 'lon' e 'date' são obrigatórios."}), 400
+    
+    image_content = get_nasa_earth_imagery(NASA_API_KEY, lat, lon, date)
+    if image_content:
+        return image_content, 200, {'Content-Type': 'image/jpeg'}
+    return jsonify({"error": "Não foi possível obter a imagem da Terra."}), 500
 
 # --- NOVA ROTA PARA A API DE VISÃO ---
 @app.route('/api/vision', methods=['POST'])
 def handle_vision_request():
-    """
-    Handles a POST request expecting a JSON body with image data and a text prompt.
-    """
     logging.info("Received a POST request at /api/vision")
-
-    # 1. Check if the request body is a valid JSON
     try:
         data = request.get_json()
         if not data:
@@ -483,7 +262,6 @@ def handle_vision_request():
         logging.error(f"Failed to parse JSON: {e}")
         return jsonify({"error": "Invalid JSON format"}), 400
 
-    # 2. Check for required fields in the JSON payload
     base64_image_data = data.get('base64ImageData')
     prompt_text = data.get('prompt')
 
@@ -494,17 +272,11 @@ def handle_vision_request():
         logging.error("Missing 'prompt' field.")
         return jsonify({"error": "Missing 'prompt' in the request body"}), 400
 
-    # 3. Process the data (example)
     try:
-        # Decode the Base64 image data
         image_bytes = base64.b64decode(base64_image_data)
         logging.info(f"Successfully decoded image data. Size: {len(image_bytes)} bytes.")
-        
-        # Here, you would call your vision API with the decoded data and the prompt
-        # For this example, we'll just log and return a success message
         logging.info(f"Received prompt: '{prompt_text}'")
 
-        # Example of a successful response
         response_data = {
             "status": "success",
             "message": "Data received and processed successfully.",
@@ -522,5 +294,4 @@ def handle_vision_request():
 
 
 if __name__ == "__main__":
-    # Esta parte é para testar localmente, no Heroku o Gunicorn vai executar
     app.run(host="0.0.0.0", port=5000, debug=True)
