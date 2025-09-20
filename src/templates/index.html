@@ -222,6 +222,8 @@
     <script>
         // Use a URL do seu servidor no Heroku
         const API_URL = "https://meu-servidor-de-apis-561966030574.herokuapp.com";
+        const VALORANT_API_URL = "https://valorant-api.com";
+        const POKEMON_API_URL = "https://pokeapi.co/api/v2";
 
         // Mapeamento de nomes de universos para URLs de API individuais
         const apiEndpoints = {
@@ -234,7 +236,7 @@
             "D&D Class": "/api/dnd/random/class",
             "D&D Spell": "/api/dnd/random/spell",
             "Dragon Ball": "/api/dragonball/random",
-            "Valorant Agent": "/api/valorant/random",
+            "Valorant Agent": "/v1/agents", // API real do Valorant
             "Naruto Character": "/api/naruto/random",
             "Studio Ghibli": "/api/ghibli/random",
             "Amiibo": "/api/amiibo/random",
@@ -252,7 +254,16 @@
         const errorMessageDiv = document.getElementById('errorMessage');
         const loader = document.getElementById('loader');
 
-        const universes = [
+        // A lista de universos para a seção de crossover ainda usa o backend simulado
+        const crossoverUniverses = [
+            "Pokemon", "Rick and Morty", "Star Wars Character", "Star Wars Planet", "Star Wars Starship",
+            "D&D Race", "D&D Class", "D&D Spell", "Dragon Ball", "Naruto Character",
+            "Studio Ghibli", "Amiibo", "Minecraft Item", "Minecraft Block", "Minecraft Mob", "NASA APOD",
+            "Magic: The Gathering", "Game of Thrones", "Kitsu Anime", "Deck of Cards"
+        ];
+        
+        // A lista para a seção de APIs individuais inclui todos os universos, inclusive os que agora usam APIs reais
+        const allUniverses = [
             "Pokemon", "Rick and Morty", "Star Wars Character", "Star Wars Planet", "Star Wars Starship",
             "D&D Race", "D&D Class", "D&D Spell", "Dragon Ball", "Valorant Agent", "Naruto Character",
             "Studio Ghibli", "Amiibo", "Minecraft Item", "Minecraft Block", "Minecraft Mob", "NASA APOD",
@@ -265,7 +276,7 @@
             const select2 = document.getElementById('universe2');
             const individualSelect = document.getElementById('individualApiSelect');
 
-            universes.forEach(universe => {
+            crossoverUniverses.forEach(universe => {
                 const option1 = document.createElement('option');
                 option1.value = universe;
                 option1.textContent = universe;
@@ -275,9 +286,11 @@
                 option2.value = universe;
                 option2.textContent = universe;
                 select2.appendChild(option2);
-                
+            });
+            
+            allUniverses.forEach(universe => {
                 const individualOption = document.createElement('option');
-                individualOption.value = apiEndpoints[universe];
+                individualOption.value = universe;
                 individualOption.textContent = universe;
                 individualSelect.appendChild(individualOption);
             });
@@ -314,26 +327,50 @@
         }
         
         async function getIndividualItem() {
-            const apiEndpoint = document.getElementById('individualApiSelect').value;
-            const apiName = document.getElementById('individualApiSelect').options[document.getElementById('individualApiSelect').selectedIndex].text;
+            const apiName = document.getElementById('individualApiSelect').value;
 
-            if (!apiEndpoint) {
+            if (!apiName) {
                 showError("Por favor, selecione uma API.");
                 return;
             }
             
             hideAll();
             loader.classList.remove('hidden');
+
+            let data = null;
+            let finalName = apiName;
             
             try {
-                const response = await fetch(`${API_URL}${apiEndpoint}`);
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
+                if (apiName === "Valorant Agent") {
+                    const response = await fetch(`${VALORANT_API_URL}/v1/agents?isPlayableCharacter=true`);
+                    const result = await response.json();
+                    if (result.status === 200 && result.data.length > 0) {
+                        data = result.data[Math.floor(Math.random() * result.data.length)];
+                    } else {
+                        throw new Error("Falha ao obter dados da API do Valorant.");
+                    }
+                } else if (apiName === "Pokemon") {
+                    // API real do Pokemon
+                    const response = await fetch(`${POKEMON_API_URL}/pokemon?limit=1000`);
+                    const result = await response.json();
+                    const randomPokemon = result.results[Math.floor(Math.random() * result.results.length)];
+                    const pokemonDetailsResponse = await fetch(randomPokemon.url);
+                    data = await pokemonDetailsResponse.json();
+                } else {
+                    // Outras APIs ainda usam o servidor Heroku
+                    const apiEndpoint = apiEndpoints[apiName];
+                    const response = await fetch(`${API_URL}${apiEndpoint}`);
+                    data = await response.json();
                 }
-                const data = await response.json();
-                renderIndividualResult(data, apiName);
+
+                if (!data) {
+                    throw new Error("Dados não encontrados.");
+                }
+
+                renderIndividualResult(data, finalName);
             } catch (e) {
                 showError(`Ocorreu um erro ao obter o item da API ${apiName}. Por favor, tente novamente.`);
+                console.error(e);
             } finally {
                 loader.classList.add('hidden');
             }
@@ -363,7 +400,7 @@
         }
 
         function createItemCard(item, universeName) {
-            const name = item.name || item.title || item.nome || item.species || item.character || 'Desconhecido';
+            const name = item.displayName || item.name || item.title || item.nome || item.species || item.character || 'Desconhecido';
             let description = item.desc || item.description || item.flavor_text || item.summary || item.homeworld || 'Sem descrição.';
             let imageUrl = null;
             let abilitiesHtml = '';
