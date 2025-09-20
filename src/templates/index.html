@@ -223,6 +223,7 @@
         const API_URL = "https://meu-servidor-de-apis-561966030574.herokuapp.com";
         const VALORANT_API_URL = "https://valorant-api.com";
         const POKEMON_API_URL = "https://pokeapi.co/api/v2";
+        const DRAGONBALL_API_URL = "https://web.dragonball-api.com/api";
 
         const apiEndpoints = {
             "Pokemon": "/api/pokemon/random",
@@ -233,8 +234,6 @@
             "D&D Race": "/api/dnd/random/race",
             "D&D Class": "/api/dnd/random/class",
             "D&D Spell": "/api/dnd/random/spell",
-            "Dragon Ball": "/api/dragonball/random",
-            "Valorant Agent": "/v1/agents",
             "Naruto Character": "/api/naruto/random",
             "Studio Ghibli": "/api/ghibli/random",
             "Amiibo": "/api/amiibo/random",
@@ -254,7 +253,7 @@
 
         const crossoverUniverses = [
             "Pokemon", "Rick and Morty", "Star Wars Character", "Star Wars Planet", "Star Wars Starship",
-            "D&D Race", "D&D Class", "D&D Spell", "Dragon Ball", "Naruto Character",
+            "D&D Race", "D&D Class", "D&D Spell", "Naruto Character",
             "Studio Ghibli", "Amiibo", "Minecraft Item", "Minecraft Block", "Minecraft Mob", "NASA APOD",
             "Magic: The Gathering", "Game of Thrones", "Kitsu Anime", "Deck of Cards"
         ];
@@ -345,14 +344,12 @@
                         throw new Error("Falha ao obter dados da API do Valorant.");
                     }
                 } else if (apiName === "Pokemon") {
-                    // Lógica para a API real do Pokemon
                     const pokemonResponse = await fetch(`${POKEMON_API_URL}/pokemon?limit=1000`);
                     const pokemonData = await pokemonResponse.json();
                     const randomPokemon = pokemonData.results[Math.floor(Math.random() * pokemonData.results.length)];
                     const detailsResponse = await fetch(randomPokemon.url);
                     const pokemonDetails = await detailsResponse.json();
                     
-                    // Buscar a cadeia de evolução
                     const speciesResponse = await fetch(pokemonDetails.species.url);
                     const speciesData = await speciesResponse.json();
                     const evolutionChainResponse = await fetch(speciesData.evolution_chain.url);
@@ -362,6 +359,15 @@
                         ...pokemonDetails,
                         evolutionChain: evolutionChainData.chain
                     };
+                } else if (apiName === "Dragon Ball") {
+                    // Nova lógica para a API do Dragon Ball
+                    const characterResponse = await fetch(`${DRAGONBALL_API_URL}/characters?limit=100`);
+                    const characterData = await characterResponse.json();
+                    if (characterData.items && characterData.items.length > 0) {
+                        data = characterData.items[Math.floor(Math.random() * characterData.items.length)];
+                    } else {
+                        throw new Error("Falha ao obter dados da API do Dragon Ball.");
+                    }
                 } else {
                     // Outras APIs ainda usam o servidor Heroku
                     const apiEndpoint = apiEndpoints[apiName];
@@ -424,6 +430,8 @@
             // Lógica mais robusta para encontrar a imagem
             if (universeName === "Valorant Agent" && item.fullPortrait) {
                 imageUrl = item.fullPortrait;
+            } else if (universeName === "Dragon Ball" && item.image) {
+                imageUrl = item.image;
             } else if (item.image) {
                 imageUrl = item.image;
             } else if (item.sprites?.front_default) {
@@ -463,7 +471,6 @@
                     const pokemonAbilities = item.abilities.map(a => `<li>${a.ability.name}</li>`).join('');
                     const pokemonMoves = item.moves.slice(0, 5).map(m => `<li>${m.move.name}</li>`).join('');
 
-                    // Lógica para exibir evoluções
                     let evolutionHtml = '';
                     if (item.evolutionChain) {
                         const evolutions = getEvolutions(item.evolutionChain);
@@ -518,8 +525,10 @@
                     const race = item.race || 'Desconhecida';
                     const gender = item.gender || 'Desconhecido';
                     const ki = item.ki || 'Desconhecido';
+                    const description = item.description || 'Sem descrição.';
                     htmlContent += `
                         <p class="text-sm text-gray-300 text-left w-full">
+                            Descrição: ${description}<br>
                             Raça: ${race}<br>
                             Gênero: ${gender}<br>
                             Ki: ${ki}
