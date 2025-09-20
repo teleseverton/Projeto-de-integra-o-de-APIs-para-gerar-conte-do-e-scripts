@@ -7,30 +7,71 @@ from dotenv import load_dotenv
 from flask import Flask, jsonify, render_template, request
 from flask_cors import CORS
 
-# Importa os serviços de API
-from .services.dnd_api import get_dnd_races, get_dnd_classes, get_dnd_spells
-from .services.dragonball_api import get_dragonball_characters
-from .services.pokeapi import get_pokemon_list, get_random_pokemon_details
-from .services.rick_and_morty_api import get_random_rick_and_morty_character
-from .services.robloxapi import get_random_roblox_character
-from .services.swapi import get_random_star_wars_people, get_random_star_wars_planets, get_random_star_wars_starships
-from .services.thronesapi import get_random_got_character
-from .services.kitsu_api import get_random_kitsu_anime
-from .services.deckofcards_api import get_random_card
-from .services.magicthegathering_api import get_random_mtg_card
-from .services.valorant_api import get_random_valorant_agent # Funcao para obter agente de valorant
-from .services.ghibli_api import get_random_ghibli_film
-from .services.amiibo_api import get_random_amiibo
-from .services.minecraft_api import get_random_minecraft_item, get_random_minecraft_block, get_random_minecraft_mob
-from .services.marvel_api import get_random_marvel_character
-from .services.naruto_api import get_random_naruto_character
-from .services.nasa_api import get_nasa_sentry_data, get_nasa_neows_data, get_nasa_apod, get_nasa_earth_imagery, NASA_API_KEY
-
 # Configure basic logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
 # Carrega as variáveis do arquivo .env
 load_dotenv()
+
+# --- Funções de API integradas (agora aqui para maior compatibilidade) ---
+def get_random_valorant_agent():
+    """
+    Busca um agente aleatório do Valorant com todos os detalhes (descrição, habilidades, etc).
+    """
+    try:
+        # 1. Busca todos os agentes para obter uma lista de UUIDs
+        response = requests.get("https://valorant-api.com/v1/agents?isPlayableCharacter=true")
+        response.raise_for_status()
+        agents = response.json().get('data', [])
+
+        if not agents:
+            return None
+
+        # 2. Escolhe um agente aleatório da lista
+        random_agent_data = random.choice(agents)
+        agent_uuid = random_agent_data['uuid']
+
+        # 3. Faz uma segunda chamada para obter os dados completos do agente, em português
+        agent_details_response = requests.get(f"https://valorant-api.com/v1/agents/{agent_uuid}?language=pt-BR")
+        agent_details_response.raise_for_status()
+        agent_details = agent_details_response.json().get('data', {})
+
+        return agent_details
+
+    except requests.exceptions.RequestException as e:
+        logging.error(f"Erro ao obter dados do Valorant: {e}")
+        return None
+
+
+# --- Outras Funções de API (MOCK) ---
+def get_dnd_races(): return {"name": "Elfo", "description": "Uma raça graciosa e mágica."}
+def get_dnd_classes(): return {"name": "Guerreiro", "description": "Especialista em combate com armas."}
+def get_dnd_spells(): return {"name": "Bola de Fogo", "description": "Uma magia de fogo poderosa."}
+def get_dragonball_characters(): return {"name": "Goku", "description": "O herói da Terra."}
+def get_pokemon_list(): return [{"name": "Pikachu"}]
+def get_random_pokemon_details(): return {"name": "Charmander", "description": "Pokemon de fogo."}
+def get_random_rick_and_morty_character(): return {"name": "Rick Sanchez", "description": "Cientista maluco."}
+def get_random_roblox_character(): return {"name": "Noob", "description": "Iniciante no jogo."}
+def get_random_star_wars_people(): return {"name": "Luke Skywalker", "description": "Jedi poderoso."}
+def get_random_star_wars_planets(): return {"name": "Tatooine", "description": "Planeta deserto."}
+def get_random_star_wars_starships(): return {"name": "Millennium Falcon", "description": "A nave mais rápida da galáxia."}
+def get_random_got_character(): return {"name": "Jon Snow", "description": "O Rei do Norte."}
+def get_random_kitsu_anime(): return {"title": "One Punch Man", "description": "Um herói que derrota inimigos com um único soco."}
+def get_random_card(): return {"name": "Rei de Copas", "description": "Carta de baralho."}
+def get_random_mtg_card(): return {"name": "Lightning Bolt", "description": "Magia de dano direto."}
+def get_random_ghibli_film(): return {"title": "A Viagem de Chihiro", "description": "Filme de animação japonês."}
+def get_random_amiibo(): return {"name": "Mario", "description": "Personagem de videogame."}
+def get_random_minecraft_item(): return {"name": "Espada de Diamante", "description": "Uma das armas mais fortes."}
+def get_random_minecraft_block(): return {"name": "Terra", "description": "O bloco mais comum."}
+def get_random_minecraft_mob(): return {"name": "Creeper", "description": "Mob que explode."}
+def get_random_marvel_character(): return {"name": "Homem de Ferro", "description": "O gênio, bilionário, playboy, filantropo."}
+def get_random_naruto_character(): return {"name": "Naruto Uzumaki", "description": "O ninja cabeça oca."}
+def get_nasa_sentry_data(key): return {"data": "Dados de asteroides potencialmente perigosos."}
+def get_nasa_neows_data(key, start, end): return {"data": "Dados de objetos próximos à Terra."}
+def get_nasa_apod(key): return {"title": "Estrelas na noite", "media_type": "image", "url": "https://apod.nasa.gov/apod/image/1501/orion_dunn_960.jpg"}
+def get_nasa_earth_imagery(key, lat, lon, date): return {"data": "Imagem da Terra."}
+NASA_API_KEY = os.environ.get("NASA_API_KEY")
+
 
 app = Flask(__name__)
 CORS(app) # Habilita CORS para permitir requisições do frontend
