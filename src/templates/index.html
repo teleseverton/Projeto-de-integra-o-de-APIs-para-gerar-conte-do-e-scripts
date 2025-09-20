@@ -220,12 +220,10 @@
     </div>
 
     <script>
-        // Use a URL do seu servidor no Heroku
         const API_URL = "https://meu-servidor-de-apis-561966030574.herokuapp.com";
         const VALORANT_API_URL = "https://valorant-api.com";
         const POKEMON_API_URL = "https://pokeapi.co/api/v2";
 
-        // Mapeamento de nomes de universos para URLs de API individuais
         const apiEndpoints = {
             "Pokemon": "/api/pokemon/random",
             "Rick and Morty": "/api/rickandmorty/random",
@@ -236,7 +234,7 @@
             "D&D Class": "/api/dnd/random/class",
             "D&D Spell": "/api/dnd/random/spell",
             "Dragon Ball": "/api/dragonball/random",
-            "Valorant Agent": "/v1/agents", // API real do Valorant
+            "Valorant Agent": "/v1/agents",
             "Naruto Character": "/api/naruto/random",
             "Studio Ghibli": "/api/ghibli/random",
             "Amiibo": "/api/amiibo/random",
@@ -254,7 +252,6 @@
         const errorMessageDiv = document.getElementById('errorMessage');
         const loader = document.getElementById('loader');
 
-        // A lista de universos para a seção de crossover ainda usa o backend simulado
         const crossoverUniverses = [
             "Pokemon", "Rick and Morty", "Star Wars Character", "Star Wars Planet", "Star Wars Starship",
             "D&D Race", "D&D Class", "D&D Spell", "Dragon Ball", "Naruto Character",
@@ -262,7 +259,6 @@
             "Magic: The Gathering", "Game of Thrones", "Kitsu Anime", "Deck of Cards"
         ];
         
-        // A lista para a seção de APIs individuais inclui todos os universos, inclusive os que agora usam APIs reais
         const allUniverses = [
             "Pokemon", "Rick and Morty", "Star Wars Character", "Star Wars Planet", "Star Wars Starship",
             "D&D Race", "D&D Class", "D&D Spell", "Dragon Ball", "Valorant Agent", "Naruto Character",
@@ -270,7 +266,6 @@
             "Magic: The Gathering", "Game of Thrones", "Kitsu Anime", "Deck of Cards"
         ];
         
-        // Função para popular os dropdowns de seleção
         function populateUniverses() {
             const select1 = document.getElementById('universe1');
             const select2 = document.getElementById('universe2');
@@ -350,12 +345,19 @@
                         throw new Error("Falha ao obter dados da API do Valorant.");
                     }
                 } else if (apiName === "Pokemon") {
-                    // API real do Pokemon
-                    const response = await fetch(`${POKEMON_API_URL}/pokemon?limit=1000`);
-                    const result = await response.json();
-                    const randomPokemon = result.results[Math.floor(Math.random() * result.results.length)];
-                    const pokemonDetailsResponse = await fetch(randomPokemon.url);
-                    data = await pokemonDetailsResponse.json();
+                    // Lógica para a API real do Pokemon
+                    const pokemonResponse = await fetch(`${POKEMON_API_URL}/pokemon?limit=1000`);
+                    const pokemonData = await pokemonResponse.json();
+                    const randomPokemon = pokemonData.results[Math.floor(Math.random() * pokemonData.results.length)];
+                    const detailsResponse = await fetch(randomPokemon.url);
+                    data = await detailsResponse.json();
+                    
+                    // Ajusta a estrutura dos dados para renderização
+                    data.name = data.name.charAt(0).toUpperCase() + data.name.slice(1);
+                    data.description = `Peso: ${data.weight}hg, Altura: ${data.height}dm`;
+                    if (data.sprites && data.sprites.front_default) {
+                        data.image = data.sprites.front_default;
+                    }
                 } else {
                     // Outras APIs ainda usam o servidor Heroku
                     const apiEndpoint = apiEndpoints[apiName];
@@ -428,10 +430,8 @@
             
             // Lógica específica para a API Valorant
             if (universeName === 'Valorant Agent' && item.abilities) {
-                // A descrição completa do agente está em item.description
                 description = item.description;
 
-                // Gerar o HTML para as habilidades
                 abilitiesHtml = item.abilities.map(ability => `
                     <div class="mb-2 p-2 bg-gray-600 rounded-lg">
                         <p class="font-bold text-gray-200">${ability.displayName}</p>
@@ -451,6 +451,18 @@
                     description = `Alcance: ${item.range}<br>Componentes: ${item.components.join(', ')}<br>Tempo de Conjuração: ${item.casting_time}`;
                 }
             }
+            
+            // Lógica específica para Pokemon
+            if (universeName === 'Pokemon') {
+                 if (item.image) {
+                     imageUrl = item.image;
+                 } else if (item.sprites?.front_default) {
+                     imageUrl = item.sprites.front_default;
+                 }
+                 // A descrição já foi formatada na função `getIndividualItem`
+                 description = item.description;
+            }
+
 
             // Lógica mais robusta para encontrar a imagem (reaplicada para o resto dos universos)
             if (!imageUrl) {
