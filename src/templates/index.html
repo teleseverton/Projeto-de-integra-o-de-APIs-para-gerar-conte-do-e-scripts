@@ -351,13 +351,6 @@
                     const randomPokemon = pokemonData.results[Math.floor(Math.random() * pokemonData.results.length)];
                     const detailsResponse = await fetch(randomPokemon.url);
                     data = await detailsResponse.json();
-                    
-                    // Ajusta a estrutura dos dados para renderização
-                    data.name = data.name.charAt(0).toUpperCase() + data.name.slice(1);
-                    data.description = `Peso: ${data.weight}hg, Altura: ${data.height}dm`;
-                    if (data.sprites && data.sprites.front_default) {
-                        data.image = data.sprites.front_default;
-                    }
                 } else {
                     // Outras APIs ainda usam o servidor Heroku
                     const apiEndpoint = apiEndpoints[apiName];
@@ -402,91 +395,31 @@
         }
 
         function createItemCard(item, universeName) {
-            const name = item.displayName || item.name || item.title || item.nome || item.species || item.character || 'Desconhecido';
-            let description = item.desc || item.description || item.flavor_text || item.summary || item.homeworld || 'Sem descrição.';
+            let htmlContent = '';
+            let name = item.displayName || item.name || item.title || item.nome || item.species || item.character || 'Desconhecido';
             let imageUrl = null;
-            let abilitiesHtml = '';
 
-            // Lógica específica para a API Dragon Ball
-            if (universeName === 'Dragon Ball') {
-                if (item.image) {
-                    imageUrl = item.image;
-                }
-                if (item.race || item.gender || item.ki) {
-                    description = `Raça: ${item.race || 'Desconhecida'}<br>Ki: ${item.ki || 'Desconhecido'}<br>Gênero: ${item.gender || 'Desconhecido'}`;
-                }
-            }
-            
-            // Lógica específica para a API Naruto
-            if (universeName === 'Naruto Character') {
-                const jutsu = item.jutsu?.join(', ') || 'Nenhum';
-                const tools = item.tools?.join(', ') || 'Nenhuma';
-                const nature_type = item.nature_type?.join(', ') || 'Nenhuma';
-                description = `Jutsu: ${jutsu}<br>Ferramentas: ${tools}<br>Natureza: ${nature_type}`;
-                if (item.images && item.images.length > 0) {
-                    imageUrl = item.images[0];
-                }
-            }
-            
-            // Lógica específica para a API Valorant
-            if (universeName === 'Valorant Agent' && item.abilities) {
-                description = item.description;
-
-                abilitiesHtml = item.abilities.map(ability => `
-                    <div class="mb-2 p-2 bg-gray-600 rounded-lg">
-                        <p class="font-bold text-gray-200">${ability.displayName}</p>
-                        <p class="text-sm text-gray-400">${ability.description}</p>
-                    </div>
-                `).join('');
-                imageUrl = item.fullPortrait || item.bustPortrait;
-            }
-
-            // Lógica específica para a API D&D
-            if (universeName.startsWith('D&D')) {
-                if (item.size_description) { // É uma raça
-                    description = `Descrição de Tamanho: ${item.size_description}<br>Descrição de Idade: ${item.age_description}<br>Traços: ${item.traits}`;
-                } else if (item.hit_dice) { // É uma classe
-                    description = `Dados de Vida: ${item.hit_dice}<br>Proficiências: ${item.proficiencies.join(', ')}`;
-                } else if (item.range) { // É uma magia
-                    description = `Alcance: ${item.range}<br>Componentes: ${item.components.join(', ')}<br>Tempo de Conjuração: ${item.casting_time}`;
-                }
-            }
-            
-            // Lógica específica para Pokemon
-            if (universeName === 'Pokemon') {
-                 if (item.image) {
-                     imageUrl = item.image;
-                 } else if (item.sprites?.front_default) {
-                     imageUrl = item.sprites.front_default;
-                 }
-                 // A descrição já foi formatada na função `getIndividualItem`
-                 description = item.description;
-            }
-
-
-            // Lógica mais robusta para encontrar a imagem (reaplicada para o resto dos universos)
-            if (!imageUrl) {
-                if (item.image) {
-                    imageUrl = item.image;
-                } else if (item.sprites?.front_default) {
-                    imageUrl = item.sprites.front_default;
-                } else if (item.thumbnail?.path) {
-                    imageUrl = item.thumbnail.path;
-                } else if (item.posterImage?.small) {
-                    imageUrl = item.posterImage.small;
-                } else if (item.img) {
-                    imageUrl = item.img;
-                } else if (item.artwork_url) {
-                    imageUrl = item.artwork_url;
-                } else if (item.url && universeName !== 'NASA APOD') {
-                    imageUrl = item.url;
-                } else if (universeName === 'NASA APOD' && item.media_type === 'image') {
-                    imageUrl = item.url;
-                } else if (item.images && item.images.length > 0) {
-                    imageUrl = item.images[0];
-                } else if (item.image_url) {
-                    imageUrl = item.image_url;
-                }
+            // Lógica mais robusta para encontrar a imagem
+            if (item.image) {
+                imageUrl = item.image;
+            } else if (item.sprites?.front_default) {
+                imageUrl = item.sprites.front_default;
+            } else if (item.thumbnail?.path) {
+                imageUrl = item.thumbnail.path;
+            } else if (item.posterImage?.small) {
+                imageUrl = item.posterImage.small;
+            } else if (item.img) {
+                imageUrl = item.img;
+            } else if (item.artwork_url) {
+                imageUrl = item.artwork_url;
+            } else if (item.url && universeName !== 'NASA APOD') {
+                imageUrl = item.url;
+            } else if (universeName === 'NASA APOD' && item.media_type === 'image') {
+                imageUrl = item.url;
+            } else if (item.images && item.images.length > 0) {
+                imageUrl = item.images[0];
+            } else if (item.image_url) {
+                imageUrl = item.image_url;
             }
 
             // Fallback para placeholder se a URL da imagem não for encontrada
@@ -494,18 +427,110 @@
                 imageUrl = `https://placehold.co/200x200/2a2a2a/e0e0e0?text=${encodeURIComponent("Sem Imagem")}`;
             }
 
-            return `
-                <div class="p-4 bg-gray-700 rounded-lg shadow-md hover:shadow-xl transition-all duration-300">
-                    <h4 class="text-lg font-bold text-white mb-1">${name}</h4>
-                    <p class="text-xs text-gray-400 mb-2">Universo: ${universeName}</p>
-                    <img src="${imageUrl}" alt="Imagem de ${name}" class="w-full h-auto max-h-64 object-contain rounded-lg mb-2" onerror="this.onerror=null;this.src='https://placehold.co/200x200/2a2a2a/e0e0e0?text=Falha+Imagem';">
-                    <p class="text-sm text-gray-300">${description.replace(/\n/g, '<br>')}</p>
-                    ${abilitiesHtml ? `<div class="mt-4 border-t border-gray-500 pt-4">
-                        <h5 class="font-bold text-sm text-gray-400 mb-2">Habilidades:</h5>
-                        ${abilitiesHtml}
-                    </div>` : ''}
-                </div>
+            htmlContent += `
+                <h4 class="text-lg font-bold text-white mb-1">${name}</h4>
+                <p class="text-xs text-gray-400 mb-2">Universo: ${universeName}</p>
+                <img src="${imageUrl}" alt="Imagem de ${name}" class="w-full h-auto max-h-64 object-contain rounded-lg mb-2" onerror="this.onerror=null;this.src='https://placehold.co/200x200/2a2a2a/e0e0e0?text=Falha+Imagem';">
             `;
+
+            switch (universeName) {
+                case 'Pokemon':
+                    const pokemonTypes = item.types.map(t => `<span class="bg-indigo-500 text-white text-xs font-semibold mr-2 px-2.5 py-0.5 rounded">${t.type.name}</span>`).join('');
+                    const pokemonAbilities = item.abilities.map(a => `<li>${a.ability.name}</li>`).join('');
+                    const pokemonMoves = item.moves.slice(0, 5).map(m => `<li>${m.move.name}</li>`).join('');
+                    htmlContent += `
+                        <p class="text-sm text-gray-300">Peso: ${item.weight}hg, Altura: ${item.height}dm</p>
+                        <div class="mt-2">
+                            <h5 class="font-bold text-gray-400">Tipos:</h5>
+                            <div class="flex flex-wrap">${pokemonTypes}</div>
+                        </div>
+                        <div class="mt-2 text-left w-full">
+                            <h5 class="font-bold text-gray-400">Habilidades:</h5>
+                            <ul class="list-disc list-inside text-sm text-gray-300">${pokemonAbilities}</ul>
+                        </div>
+                        <div class="mt-2 text-left w-full">
+                            <h5 class="font-bold text-gray-400">Primeiros 5 Moves:</h5>
+                            <ul class="list-disc list-inside text-sm text-gray-300">${pokemonMoves}</ul>
+                        </div>
+                    `;
+                    break;
+                case 'Valorant Agent':
+                    const agentRole = item.role ? item.role.displayName : 'Desconhecido';
+                    const agentAbilities = item.abilities.map(ability => `
+                        <div class="mb-2 p-2 bg-gray-600 rounded-lg text-left">
+                            <p class="font-bold text-gray-200">${ability.displayName}</p>
+                            <p class="text-sm text-gray-400">${ability.description}</p>
+                        </div>
+                    `).join('');
+                    htmlContent += `
+                        <p class="text-sm text-gray-300 text-left w-full">${item.description.replace(/\n/g, '<br>')}</p>
+                        <div class="mt-2 text-left w-full">
+                            <h5 class="font-bold text-gray-400">Função: ${agentRole}</h5>
+                        </div>
+                        <div class="mt-4 border-t border-gray-500 pt-4 w-full">
+                            <h5 class="font-bold text-sm text-gray-400 mb-2">Habilidades:</h5>
+                            ${agentAbilities}
+                        </div>
+                    `;
+                    break;
+                case 'Dragon Ball':
+                    const race = item.race || 'Desconhecida';
+                    const gender = item.gender || 'Desconhecido';
+                    const ki = item.ki || 'Desconhecido';
+                    htmlContent += `
+                        <p class="text-sm text-gray-300 text-left w-full">
+                            Raça: ${race}<br>
+                            Gênero: ${gender}<br>
+                            Ki: ${ki}
+                        </p>
+                    `;
+                    break;
+                case 'Naruto Character':
+                    const jutsu = item.jutsu?.join(', ') || 'Nenhum';
+                    const tools = item.tools?.join(', ') || 'Nenhuma';
+                    const nature_type = item.nature_type?.join(', ') || 'Nenhuma';
+                    htmlContent += `
+                        <p class="text-sm text-gray-300 text-left w-full">
+                            Jutsu: ${jutsu}<br>
+                            Ferramentas: ${tools}<br>
+                            Natureza: ${nature_type}
+                        </p>
+                    `;
+                    break;
+                case 'D&D Race':
+                    htmlContent += `
+                        <p class="text-sm text-gray-300 text-left w-full">
+                            Descrição de Tamanho: ${item.size_description}<br>
+                            Descrição de Idade: ${item.age_description}<br>
+                            Traços: ${item.traits}
+                        </p>
+                    `;
+                    break;
+                case 'D&D Class':
+                    const proficiencies = item.proficiencies?.join(', ') || 'Nenhuma';
+                    htmlContent += `
+                        <p class="text-sm text-gray-300 text-left w-full">
+                            Dados de Vida: ${item.hit_dice}<br>
+                            Proficiências: ${proficiencies}
+                        </p>
+                    `;
+                    break;
+                case 'D&D Spell':
+                    const components = item.components?.join(', ') || 'Nenhum';
+                    htmlContent += `
+                        <p class="text-sm text-gray-300 text-left w-full">
+                            Alcance: ${item.range}<br>
+                            Tempo de Conjuração: ${item.casting_time}<br>
+                            Componentes: ${components}
+                        </p>
+                    `;
+                    break;
+                default:
+                    const genericDescription = item.desc || item.description || item.flavor_text || item.summary || item.homeworld || 'Sem descrição.';
+                    htmlContent += `<p class="text-sm text-gray-300">${genericDescription.replace(/\n/g, '<br>')}</p>`;
+            }
+
+            return `<div class="p-4 bg-gray-700 rounded-lg shadow-md hover:shadow-xl transition-all duration-300">${htmlContent}</div>`;
         }
 
         function showError(message) {
@@ -524,3 +549,4 @@
     </script>
 </body>
 </html>
+
