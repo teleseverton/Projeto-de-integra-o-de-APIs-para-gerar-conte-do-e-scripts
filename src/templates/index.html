@@ -350,7 +350,18 @@
                     const pokemonData = await pokemonResponse.json();
                     const randomPokemon = pokemonData.results[Math.floor(Math.random() * pokemonData.results.length)];
                     const detailsResponse = await fetch(randomPokemon.url);
-                    data = await detailsResponse.json();
+                    const pokemonDetails = await detailsResponse.json();
+                    
+                    // Buscar a cadeia de evolução
+                    const speciesResponse = await fetch(pokemonDetails.species.url);
+                    const speciesData = await speciesResponse.json();
+                    const evolutionChainResponse = await fetch(speciesData.evolution_chain.url);
+                    const evolutionChainData = await evolutionChainResponse.json();
+                    
+                    data = {
+                        ...pokemonDetails,
+                        evolutionChain: evolutionChainData.chain
+                    };
                 } else {
                     // Outras APIs ainda usam o servidor Heroku
                     const apiEndpoint = apiEndpoints[apiName];
@@ -394,13 +405,26 @@
             resultContainer.classList.remove('hidden');
         }
 
+        // Função auxiliar para obter a cadeia de evolução
+        function getEvolutions(chain) {
+            let evolutions = [];
+            function traverse(currentEvo) {
+                evolutions.push(currentEvo.species.name);
+                currentEvo.evolves_to.forEach(nextEvo => traverse(nextEvo));
+            }
+            traverse(chain);
+            return evolutions;
+        }
+
         function createItemCard(item, universeName) {
             let htmlContent = '';
             let name = item.displayName || item.name || item.title || item.nome || item.species || item.character || 'Desconhecido';
             let imageUrl = null;
 
             // Lógica mais robusta para encontrar a imagem
-            if (item.image) {
+            if (universeName === "Valorant Agent" && item.fullPortrait) {
+                imageUrl = item.fullPortrait;
+            } else if (item.image) {
                 imageUrl = item.image;
             } else if (item.sprites?.front_default) {
                 imageUrl = item.sprites.front_default;
@@ -438,6 +462,22 @@
                     const pokemonTypes = item.types.map(t => `<span class="bg-indigo-500 text-white text-xs font-semibold mr-2 px-2.5 py-0.5 rounded">${t.type.name}</span>`).join('');
                     const pokemonAbilities = item.abilities.map(a => `<li>${a.ability.name}</li>`).join('');
                     const pokemonMoves = item.moves.slice(0, 5).map(m => `<li>${m.move.name}</li>`).join('');
+
+                    // Lógica para exibir evoluções
+                    let evolutionHtml = '';
+                    if (item.evolutionChain) {
+                        const evolutions = getEvolutions(item.evolutionChain);
+                        if (evolutions.length > 1) {
+                            const evolutionList = evolutions.map(evo => `<li>${evo}</li>`).join('');
+                            evolutionHtml = `
+                                <div class="mt-4 text-left w-full">
+                                    <h5 class="font-bold text-gray-400">Evoluções:</h5>
+                                    <ul class="list-disc list-inside text-sm text-gray-300">${evolutionList}</ul>
+                                </div>
+                            `;
+                        }
+                    }
+
                     htmlContent += `
                         <p class="text-sm text-gray-300">Peso: ${item.weight}hg, Altura: ${item.height}dm</p>
                         <div class="mt-2">
@@ -452,6 +492,7 @@
                             <h5 class="font-bold text-gray-400">Primeiros 5 Moves:</h5>
                             <ul class="list-disc list-inside text-sm text-gray-300">${pokemonMoves}</ul>
                         </div>
+                        ${evolutionHtml}
                     `;
                     break;
                 case 'Valorant Agent':
