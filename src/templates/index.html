@@ -310,24 +310,23 @@
             return evolutions;
         }
 
-        // Função para buscar imagens no Google
+        // Função para buscar imagens no Gemini com o modelo imagen-3.0-generate-002
         async function getImageUrlFromGoogle(query) {
-            const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image-preview:generateContent?key=";
-            const payload = {
-                contents: [{ parts: [{ text: `Generate an image for "${query}"` }] }],
-                generationConfig: {
-                    responseModalities: ['TEXT', 'IMAGE']
-                }
+            const payload = { 
+                instances: { prompt: query }, 
+                parameters: { "sampleCount": 1 } 
             };
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${apiKey}`;
 
             try {
-                const response = await fetch(endpoint, {
+                const response = await fetch(apiUrl, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
                 });
                 const result = await response.json();
-                const base64Data = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData?.data;
+                const base64Data = result?.predictions?.[0]?.bytesBase64Encoded;
                 if (base64Data) {
                     return `data:image/png;base64,${base64Data}`;
                 }
