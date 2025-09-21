@@ -92,13 +92,13 @@
         const VALORANT_API_URL = "https://valorant-api.com";
         const POKEMON_API_URL = "https://pokeapi.co/api/v2";
         const DRAGONBALL_API_URL = "https://web.dragonball-api.com/api";
+        // URL da SWAPI, a ser chamada diretamente para evitar problemas no proxy.
+        const SWAPI_API_URL = "https://swapi.dev/api";
+
 
         // Mapeamento de endpoints para APIs que usam o servidor Heroku
         const apiEndpoints = {
             "Rick and Morty": "/api/rickandmorty/random",
-            "Star Wars Character": "/api/starwars/character",
-            "Star Wars Planet": "/api/starwars/planet",
-            "Star Wars Starship": "/api/starwars/starship",
             "D&D Race": "/api/dnd/random/race",
             "D&D Class": "/api/dnd/random/class",
             "D&D Spell": "/api/dnd/random/spell",
@@ -192,6 +192,29 @@
                     data = characterData.items[Math.floor(Math.random() * characterData.items.length)];
                 } else {
                     throw new Error("Falha ao obter dados da API do Dragon Ball.");
+                }
+            } else if (apiName.startsWith("Star Wars")) {
+                let endpoint = '';
+                if (apiName === "Star Wars Character") {
+                    endpoint = 'people';
+                } else if (apiName === "Star Wars Planet") {
+                    endpoint = 'planets';
+                } else if (apiName === "Star Wars Starship") {
+                    endpoint = 'starships';
+                }
+
+                // Primeiro, buscamos a lista de todos os itens
+                const response = await fetch(`${SWAPI_API_URL}/${endpoint}/`);
+                const listData = await response.json();
+                
+                if (listData.results && listData.results.length > 0) {
+                    // Selecionamos um item aleatório da lista
+                    const randomItem = listData.results[Math.floor(Math.random() * listData.results.length)];
+                    // Usamos a URL do item para obter seus detalhes completos
+                    const detailsResponse = await fetch(randomItem.url);
+                    data = await detailsResponse.json();
+                } else {
+                    throw new Error("Nenhum item de Star Wars encontrado.");
                 }
             } else {
                 const apiEndpoint = apiEndpoints[apiName];
@@ -386,6 +409,34 @@
                         <p><strong>Raça:</strong> ${race}</p>
                         <p><strong>Gênero:</strong> ${gender}</p>
                         <p><strong>Ki:</strong> ${ki}</p>
+                    `;
+                    break;
+                case 'Star Wars Character':
+                    htmlContent += `
+                        <p><strong>Altura:</strong> ${item.height} cm</p>
+                        <p><strong>Peso:</strong> ${item.mass} kg</p>
+                        <p><strong>Cor do Cabelo:</strong> ${item.hair_color}</p>
+                        <p><strong>Cor dos Olhos:</strong> ${item.eye_color}</p>
+                        <p><strong>Ano de Nascimento:</strong> ${item.birth_year}</p>
+                        <p><strong>Gênero:</strong> ${item.gender}</p>
+                    `;
+                    break;
+                case 'Star Wars Planet':
+                    htmlContent += `
+                        <p><strong>Clima:</strong> ${item.climate}</p>
+                        <p><strong>Terreno:</strong> ${item.terrain}</p>
+                        <p><strong>População:</strong> ${item.population}</p>
+                        <p><strong>Gravidade:</strong> ${item.gravity}</p>
+                        <p><strong>Diâmetro:</strong> ${item.diameter} km</p>
+                    `;
+                    break;
+                case 'Star Wars Starship':
+                    htmlContent += `
+                        <p><strong>Modelo:</strong> ${item.model}</p>
+                        <p><strong>Fabricante:</strong> ${item.manufacturer}</p>
+                        <p><strong>Custo:</strong> ${item.cost_in_credits} créditos</p>
+                        <p><strong>Velocidade Atmosférica Máxima:</strong> ${item.max_atmosphering_speed}</p>
+                        <p><strong>Tripulação:</strong> ${item.crew}</p>
                     `;
                     break;
                 case 'Naruto Character':
