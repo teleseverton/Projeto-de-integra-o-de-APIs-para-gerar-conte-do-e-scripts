@@ -6,142 +6,15 @@
     <title>Gerador de Crossover de Universos</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
         body {
-            background-color: #121212;
-            color: #e0e0e0;
             font-family: 'Inter', sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-            min-height: 100vh;
-            padding: 2rem;
-        }
-
-        .container {
-            max-width: 900px;
-            width: 100%;
-            background-color: #1e1e1e;
-            padding: 2rem;
-            border-radius: 12px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
-            margin-top: 2rem;
-        }
-
-        .section-title {
-            font-size: 1.75rem;
-            font-weight: bold;
-            color: #bb86fc;
-            text-align: center;
-            margin-bottom: 1.5rem;
-        }
-
-        .label {
-            color: #b0b0b0;
-            font-size: 1rem;
-            margin-bottom: 0.5rem;
-        }
-
-        .select-container {
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-            margin-bottom: 1.5rem;
-        }
-
-        select {
-            background-color: #333;
-            border: 1px solid #555;
-            color: #fff;
-            padding: 0.75rem 1rem;
-            border-radius: 8px;
-            font-size: 1rem;
-            cursor: pointer;
-            outline: none;
-            transition: border-color 0.3s;
-        }
-
-        select:focus {
-            border-color: #bb86fc;
-        }
-
-        .button {
-            background-color: #bb86fc;
-            color: #1e1e1e;
-            font-weight: bold;
-            padding: 1rem;
-            border-radius: 8px;
-            text-align: center;
-            cursor: pointer;
-            transition: background-color 0.3s, transform 0.2s;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-        }
-
-        .button:hover {
-            background-color: #985de2;
-            transform: translateY(-2px);
-        }
-
-        .result-container {
-            margin-top: 2rem;
-            padding: 1.5rem;
-            background-color: #2a2a2a;
-            border-radius: 8px;
-        }
-
-        .result-title {
-            font-size: 1.5rem;
-            font-weight: bold;
-            color: #bb86fc;
-            text-align: center;
-            margin-bottom: 1rem;
-        }
-
-        .item-card {
-            background-color: #333;
-            border-radius: 8px;
-            padding: 1rem;
-            margin-bottom: 1rem;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-        }
-
-        .item-title {
-            font-size: 1.25rem;
-            font-weight: bold;
-            color: #fff;
-            margin-bottom: 0.5rem;
-        }
-
-        .item-universe {
-            font-size: 0.9rem;
-            color: #a0a0a0;
-            margin-bottom: 0.75rem;
-        }
-
-        .item-image {
-            max-width: 100%;
-            height: auto;
-            border-radius: 8px;
-            margin-bottom: 0.75rem;
-        }
-
-        .item-description {
-            font-size: 1rem;
+            background-color: #0d0d1a;
             color: #e0e0e0;
         }
-
-        .error-message {
-            color: #ff5252;
-            text-align: center;
-            font-size: 1.1rem;
-            margin-top: 1rem;
-        }
-
         #loader {
             border: 4px solid #f3f3f3;
-            border-top: 4px solid #bb86fc;
+            border-top: 4px solid #8B5CF6; /* cor roxa */
             border-radius: 50%;
             width: 40px;
             height: 40px;
@@ -149,84 +22,79 @@
             display: none;
             margin: 2rem auto;
         }
-
         @keyframes spin {
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
         }
-
-        .text-section {
-            background-color: #2a2a2a;
-            padding: 1rem;
-            border-radius: 8px;
-            margin-top: 1rem;
-        }
-        
-        .divider {
-            height: 1px;
-            background-color: #555;
-            margin: 2.5rem 0;
-        }
     </style>
 </head>
-<body class="bg-gray-900 text-gray-100 font-sans">
+<body class="p-4 md:p-8">
 
-    <div class="container">
-        <h1 class="text-3xl md:text-4xl font-bold text-center mb-6">Gerador de Crossover de Universos</h1>
+    <div class="max-w-4xl mx-auto container bg-[#1a1a2e] rounded-3xl shadow-2xl p-6 md:p-10 my-8 border-2 border-indigo-700">
+        <h1 class="text-3xl md:text-5xl font-extrabold text-center text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-indigo-600 mb-8">
+            Gerador de Crossover de Universos
+        </h1>
 
         <!-- Seção do Gerador de Crossover -->
-        <div class="p-6 bg-gray-800 rounded-xl shadow-lg mb-8">
-            <h2 class="text-2xl font-bold text-indigo-400 mb-4 text-center">Misture dois universos</h2>
+        <div class="p-6 bg-indigo-900/50 rounded-2xl shadow-inner mb-8 border border-indigo-700">
+            <h2 class="text-2xl font-bold text-indigo-300 mb-4 text-center">
+                Misture dois universos
+            </h2>
             <div class="flex flex-col md:flex-row md:space-x-4 mb-4">
                 <div class="flex-1 mb-4 md:mb-0">
-                    <label for="universe1" class="block text-sm font-medium text-gray-400 mb-1">Universo 1</label>
-                    <select id="universe1" class="w-full bg-gray-700 border border-gray-600 text-gray-100 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500">
+                    <label for="universe1" class="block text-sm font-medium text-indigo-400 mb-1">Universo 1</label>
+                    <select id="universe1" class="w-full bg-indigo-800 border border-indigo-600 text-gray-100 rounded-lg py-2 px-3 transition duration-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
                         <option value="">Selecione um universo</option>
                     </select>
                 </div>
                 <div class="flex-1">
-                    <label for="universe2" class="block text-sm font-medium text-gray-400 mb-1">Universo 2</label>
-                    <select id="universe2" class="w-full bg-gray-700 border border-gray-600 text-gray-100 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500">
+                    <label for="universe2" class="block text-sm font-medium text-indigo-400 mb-1">Universo 2</label>
+                    <select id="universe2" class="w-full bg-indigo-800 border border-indigo-600 text-gray-100 rounded-lg py-2 px-3 transition duration-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
                         <option value="">Selecione um universo</option>
                     </select>
                 </div>
             </div>
-            <button onclick="gerarCrossover()" class="w-full bg-indigo-500 text-white font-bold py-3 px-4 rounded-lg hover:bg-indigo-600 transition duration-300 ease-in-out transform hover:scale-105">
+            <button onclick="handleCrossover()" class="w-full bg-gradient-to-r from-purple-500 to-indigo-500 text-white font-bold py-3 px-4 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 ease-in-out transform hover:scale-105">
                 Gerar Crossover
             </button>
         </div>
 
+        <div class="my-8 h-[2px] bg-gradient-to-r from-transparent via-indigo-600 to-transparent"></div>
+
         <!-- Nova seção para APIs Individuais -->
-        <div class="p-6 bg-gray-800 rounded-xl shadow-lg">
-            <h2 class="text-2xl font-bold text-green-400 mb-4 text-center">Acessar APIs Individualmente</h2>
+        <div class="p-6 bg-green-900/50 rounded-2xl shadow-inner mb-8 border border-green-700">
+            <h2 class="text-2xl font-bold text-green-300 mb-4 text-center">
+                Acessar APIs Individualmente
+            </h2>
             <div class="flex flex-col md:flex-row md:space-x-4 mb-4 items-center">
                 <div class="flex-1 mb-4 md:mb-0">
-                    <label for="individualApiSelect" class="block text-sm font-medium text-gray-400 mb-1">Selecione uma API</label>
-                    <select id="individualApiSelect" class="w-full bg-gray-700 border border-gray-600 text-gray-100 rounded-lg py-2 px-3 focus:ring-green-500 focus:border-green-500">
+                    <label for="individualApiSelect" class="block text-sm font-medium text-green-400 mb-1">Selecione uma API</label>
+                    <select id="individualApiSelect" class="w-full bg-green-800 border border-green-600 text-gray-100 rounded-lg py-2 px-3 transition duration-300 focus:ring-2 focus:ring-green-500 focus:border-green-500">
                         <option value="">Escolha uma API</option>
                     </select>
                 </div>
-                <button onclick="getIndividualItem()" class="w-full md:w-auto bg-green-500 text-white font-bold py-3 px-4 rounded-lg hover:bg-green-600 transition duration-300 ease-in-out transform hover:scale-105">
+                <button onclick="handleIndividualItem()" class="w-full md:w-auto bg-gradient-to-r from-lime-500 to-green-500 text-white font-bold py-3 px-4 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 ease-in-out transform hover:scale-105">
                     Gerar Item
                 </button>
             </div>
         </div>
 
-        <div id="loader" class="mt-8 mx-auto hidden"></div>
+        <div id="loader"></div>
 
         <!-- Contêiner de Resultados -->
-        <div id="resultContainer" class="mt-8"></div>
-        <div id="errorMessage" class="error-message hidden mt-4"></div>
+        <div id="resultContainer" class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+        <div id="errorMessage" class="text-red-400 text-center font-semibold text-lg mt-4 hidden"></div>
     </div>
 
     <script>
+        // URLs das APIs
         const API_URL = "https://meu-servidor-de-apis-561966030574.herokuapp.com";
         const VALORANT_API_URL = "https://valorant-api.com";
         const POKEMON_API_URL = "https://pokeapi.co/api/v2";
         const DRAGONBALL_API_URL = "https://web.dragonball-api.com/api";
 
+        // Mapeamento de endpoints para APIs que usam o servidor Heroku
         const apiEndpoints = {
-            "Pokemon": "/api/pokemon/random",
             "Rick and Morty": "/api/rickandmorty/random",
             "Star Wars Character": "/api/starwars/character",
             "Star Wars Planet": "/api/starwars/planet",
@@ -251,20 +119,20 @@
         const errorMessageDiv = document.getElementById('errorMessage');
         const loader = document.getElementById('loader');
 
+        // Listas de universos disponíveis
         const crossoverUniverses = [
-            "Pokemon", "Rick and Morty", "Star Wars Character", "Star Wars Planet", "Star Wars Starship",
-            "D&D Race", "D&D Class", "D&D Spell", "Naruto Character",
-            "Studio Ghibli", "Amiibo", "Minecraft Item", "Minecraft Block", "Minecraft Mob", "NASA APOD",
-            "Magic: The Gathering", "Game of Thrones", "Kitsu Anime", "Deck of Cards"
-        ];
-        
-        const allUniverses = [
             "Pokemon", "Rick and Morty", "Star Wars Character", "Star Wars Planet", "Star Wars Starship",
             "D&D Race", "D&D Class", "D&D Spell", "Dragon Ball", "Valorant Agent", "Naruto Character",
             "Studio Ghibli", "Amiibo", "Minecraft Item", "Minecraft Block", "Minecraft Mob", "NASA APOD",
             "Magic: The Gathering", "Game of Thrones", "Kitsu Anime", "Deck of Cards"
         ];
         
+        const allUniverses = [
+            ...crossoverUniverses,
+            // Adicionar outros universos que não são para crossover aqui, se houver
+        ];
+        
+        // Popula os dropdowns com os universos
         function populateUniverses() {
             const select1 = document.getElementById('universe1');
             const select2 = document.getElementById('universe2');
@@ -290,7 +158,55 @@
             });
         }
 
-        async function gerarCrossover() {
+        // Função para buscar dados de uma API específica
+        async function fetchDataForUniverse(apiName) {
+            let data = null;
+            if (apiName === "Valorant Agent") {
+                const response = await fetch(`${VALORANT_API_URL}/v1/agents?isPlayableCharacter=true`);
+                const result = await response.json();
+                if (result.status === 200 && result.data.length > 0) {
+                    data = result.data[Math.floor(Math.random() * result.data.length)];
+                } else {
+                    throw new Error("Falha ao obter dados da API do Valorant.");
+                }
+            } else if (apiName === "Pokemon") {
+                const pokemonResponse = await fetch(`${POKEMON_API_URL}/pokemon?limit=1000`);
+                const pokemonData = await pokemonResponse.json();
+                const randomPokemon = pokemonData.results[Math.floor(Math.random() * pokemonData.results.length)];
+                const detailsResponse = await fetch(randomPokemon.url);
+                const pokemonDetails = await detailsResponse.json();
+                
+                const speciesResponse = await fetch(pokemonDetails.species.url);
+                const speciesData = await speciesResponse.json();
+                const evolutionChainResponse = await fetch(speciesData.evolution_chain.url);
+                const evolutionChainData = await evolutionChainResponse.json();
+                
+                data = {
+                    ...pokemonDetails,
+                    evolutionChain: evolutionChainData.chain
+                };
+            } else if (apiName === "Dragon Ball") {
+                const characterResponse = await fetch(`${DRAGONBALL_API_URL}/characters?limit=100`);
+                const characterData = await characterResponse.json();
+                if (characterData.items && characterData.items.length > 0) {
+                    data = characterData.items[Math.floor(Math.random() * characterData.items.length)];
+                } else {
+                    throw new Error("Falha ao obter dados da API do Dragon Ball.");
+                }
+            } else {
+                const apiEndpoint = apiEndpoints[apiName];
+                const response = await fetch(`${API_URL}${apiEndpoint}`);
+                data = await response.json();
+            }
+
+            if (!data) {
+                throw new Error("Dados não encontrados.");
+            }
+            return data;
+        }
+
+        // Lida com a funcionalidade de crossover
+        async function handleCrossover() {
             const universe1 = document.getElementById('universe1').value;
             const universe2 = document.getElementById('universe2').value;
 
@@ -304,23 +220,34 @@
             }
 
             hideAll();
-            loader.classList.remove('hidden');
+            loader.style.display = 'block';
 
             try {
-                const response = await fetch(`${API_URL}/api/crossover/by-universe/${encodeURIComponent(universe1)}`);
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
-                }
-                const data = await response.json();
-                renderCrossoverResult(data.crossover_data);
+                const [item1, item2] = await Promise.all([
+                    fetchDataForUniverse(universe1),
+                    fetchDataForUniverse(universe2)
+                ]);
+                
+                resultContainer.innerHTML = `
+                    <h3 class="text-2xl md:text-3xl font-bold text-center text-indigo-300 col-span-1 md:col-span-2 mb-4">Seu Crossover: ${universe1} e ${universe2}</h3>
+                    <div class="md:col-span-1">
+                        ${createItemCard(item1, universe1)}
+                    </div>
+                    <div class="md:col-span-1">
+                        ${createItemCard(item2, universe2)}
+                    </div>
+                `;
+                resultContainer.style.display = 'grid';
             } catch (e) {
-                showError("Ocorreu um erro ao gerar o crossover. Por favor, verifique se as APIs estão funcionando e tente novamente.");
+                console.error(e);
+                showError("Ocorreu um erro ao gerar o crossover. Por favor, tente novamente.");
             } finally {
-                loader.classList.add('hidden');
+                loader.style.display = 'none';
             }
         }
         
-        async function getIndividualItem() {
+        // Lida com a funcionalidade de item individual
+        async function handleIndividualItem() {
             const apiName = document.getElementById('individualApiSelect').value;
 
             if (!apiName) {
@@ -329,88 +256,28 @@
             }
             
             hideAll();
-            loader.classList.remove('hidden');
+            loader.style.display = 'block';
 
-            let data = null;
-            let finalName = apiName;
-            
             try {
-                if (apiName === "Valorant Agent") {
-                    const response = await fetch(`${VALORANT_API_URL}/v1/agents?isPlayableCharacter=true`);
-                    const result = await response.json();
-                    if (result.status === 200 && result.data.length > 0) {
-                        data = result.data[Math.floor(Math.random() * result.data.length)];
-                    } else {
-                        throw new Error("Falha ao obter dados da API do Valorant.");
-                    }
-                } else if (apiName === "Pokemon") {
-                    const pokemonResponse = await fetch(`${POKEMON_API_URL}/pokemon?limit=1000`);
-                    const pokemonData = await pokemonResponse.json();
-                    const randomPokemon = pokemonData.results[Math.floor(Math.random() * pokemonData.results.length)];
-                    const detailsResponse = await fetch(randomPokemon.url);
-                    const pokemonDetails = await detailsResponse.json();
-                    
-                    const speciesResponse = await fetch(pokemonDetails.species.url);
-                    const speciesData = await speciesResponse.json();
-                    const evolutionChainResponse = await fetch(speciesData.evolution_chain.url);
-                    const evolutionChainData = await evolutionChainResponse.json();
-                    
-                    data = {
-                        ...pokemonDetails,
-                        evolutionChain: evolutionChainData.chain
-                    };
-                } else if (apiName === "Dragon Ball") {
-                    // Nova lógica para a API do Dragon Ball
-                    const characterResponse = await fetch(`${DRAGONBALL_API_URL}/characters?limit=100`);
-                    const characterData = await characterResponse.json();
-                    if (characterData.items && characterData.items.length > 0) {
-                        data = characterData.items[Math.floor(Math.random() * characterData.items.length)];
-                    } else {
-                        throw new Error("Falha ao obter dados da API do Dragon Ball.");
-                    }
-                } else {
-                    // Outras APIs ainda usam o servidor Heroku
-                    const apiEndpoint = apiEndpoints[apiName];
-                    const response = await fetch(`${API_URL}${apiEndpoint}`);
-                    data = await response.json();
-                }
-
-                if (!data) {
-                    throw new Error("Dados não encontrados.");
-                }
-
-                renderIndividualResult(data, finalName);
+                const data = await fetchDataForUniverse(apiName);
+                
+                resultContainer.innerHTML = `
+                    <h3 class="text-2xl md:text-3xl font-bold text-center text-green-300 col-span-1 md:col-span-2 mb-4">Item da API: ${apiName}</h3>
+                    <div class="col-span-1 md:col-span-2 flex justify-center">
+                        <div class="max-w-xl w-full">
+                            ${createItemCard(data, apiName)}
+                        </div>
+                    </div>
+                `;
+                resultContainer.style.display = 'grid';
             } catch (e) {
-                showError(`Ocorreu um erro ao obter o item da API ${apiName}. Por favor, tente novamente.`);
                 console.error(e);
+                showError(`Ocorreu um erro ao obter o item da API ${apiName}. Por favor, tente novamente.`);
             } finally {
-                loader.classList.add('hidden');
+                loader.style.display = 'none';
             }
         }
         
-        function renderCrossoverResult(data) {
-            const { universe1, universe2, item1, item2 } = data;
-            
-            resultContainer.innerHTML = `
-                <h3 class="text-xl font-bold text-center text-indigo-400 mb-4">Seu Crossover: ${universe1} e ${universe2}</h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    ${createItemCard(item1, universe1)}
-                    ${createItemCard(item2, universe2)}
-                </div>
-            `;
-            resultContainer.classList.remove('hidden');
-        }
-        
-        function renderIndividualResult(data, apiName) {
-            resultContainer.innerHTML = `
-                <h3 class="text-xl font-bold text-center text-green-400 mb-4">Item da API: ${apiName}</h3>
-                <div class="flex justify-center">
-                    ${createItemCard(data, apiName)}
-                </div>
-            `;
-            resultContainer.classList.remove('hidden');
-        }
-
         // Função auxiliar para obter a cadeia de evolução
         function getEvolutions(chain) {
             let evolutions = [];
@@ -422,9 +289,10 @@
             return evolutions;
         }
 
+        // Cria o card de exibição para um item
         function createItemCard(item, universeName) {
             let htmlContent = '';
-            let name = item.displayName || item.name || item.title || item.nome || item.species || item.character || 'Desconhecido';
+            let name = item.displayName || item.name || item.title || item.nome || item.species?.name || item.character || 'Desconhecido';
             let imageUrl = null;
 
             // Lógica mais robusta para encontrar a imagem
@@ -444,8 +312,6 @@
                 imageUrl = item.img;
             } else if (item.artwork_url) {
                 imageUrl = item.artwork_url;
-            } else if (item.url && universeName !== 'NASA APOD') {
-                imageUrl = item.url;
             } else if (universeName === 'NASA APOD' && item.media_type === 'image') {
                 imageUrl = item.url;
             } else if (item.images && item.images.length > 0) {
@@ -456,68 +322,57 @@
 
             // Fallback para placeholder se a URL da imagem não for encontrada
             if (!imageUrl) {
-                imageUrl = `https://placehold.co/200x200/2a2a2a/e0e0e0?text=${encodeURIComponent("Sem Imagem")}`;
+                imageUrl = `https://placehold.co/400x400/1E1E2E/A0A0A0?text=${encodeURIComponent("Sem Imagem")}`;
             }
 
             htmlContent += `
-                <h4 class="text-lg font-bold text-white mb-1">${name}</h4>
-                <p class="text-xs text-gray-400 mb-2">Universo: ${universeName}</p>
-                <img src="${imageUrl}" alt="Imagem de ${name}" class="w-full h-auto max-h-64 object-contain rounded-lg mb-2" onerror="this.onerror=null;this.src='https://placehold.co/200x200/2a2a2a/e0e0e0?text=Falha+Imagem';">
+                <div class="bg-gray-800 rounded-xl shadow-xl p-6 transition-all duration-300 hover:shadow-2xl hover:scale-105">
+                    <div class="flex flex-col items-center text-center">
+                        <h4 class="text-xl md:text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-500 mb-1">${name}</h4>
+                        <p class="text-sm text-gray-400 mb-4">Universo: ${universeName}</p>
+                        <img src="${imageUrl}" alt="Imagem de ${name}" class="w-full h-auto max-h-72 object-contain rounded-lg mb-4 border border-gray-700 shadow-md" onerror="this.onerror=null;this.src='https://placehold.co/400x400/1E1E2E/A0A0A0?text=Falha+Imagem';">
+                        <div class="text-left w-full text-sm text-gray-300 space-y-2">
             `;
 
+            // Adiciona detalhes específicos do universo
             switch (universeName) {
                 case 'Pokemon':
-                    const pokemonTypes = item.types.map(t => `<span class="bg-indigo-500 text-white text-xs font-semibold mr-2 px-2.5 py-0.5 rounded">${t.type.name}</span>`).join('');
-                    const pokemonAbilities = item.abilities.map(a => `<li>${a.ability.name}</li>`).join('');
-                    const pokemonMoves = item.moves.slice(0, 5).map(m => `<li>${m.move.name}</li>`).join('');
-
+                    const pokemonTypes = item.types.map(t => `<span class="bg-indigo-600 text-white text-xs font-semibold mr-2 px-2.5 py-0.5 rounded-full">${t.type.name}</span>`).join('');
                     let evolutionHtml = '';
                     if (item.evolutionChain) {
                         const evolutions = getEvolutions(item.evolutionChain);
                         if (evolutions.length > 1) {
-                            const evolutionList = evolutions.map(evo => `<li>${evo}</li>`).join('');
+                            const evolutionList = evolutions.map(evo => `<li class="ml-4">${evo}</li>`).join('');
                             evolutionHtml = `
-                                <div class="mt-4 text-left w-full">
+                                <div class="mt-4">
                                     <h5 class="font-bold text-gray-400">Evoluções:</h5>
-                                    <ul class="list-disc list-inside text-sm text-gray-300">${evolutionList}</ul>
+                                    <ul class="list-disc text-sm text-gray-300">${evolutionList}</ul>
                                 </div>
                             `;
                         }
                     }
-
                     htmlContent += `
-                        <p class="text-sm text-gray-300">Peso: ${item.weight}hg, Altura: ${item.height}dm</p>
-                        <div class="mt-2">
-                            <h5 class="font-bold text-gray-400">Tipos:</h5>
-                            <div class="flex flex-wrap">${pokemonTypes}</div>
-                        </div>
-                        <div class="mt-2 text-left w-full">
-                            <h5 class="font-bold text-gray-400">Habilidades:</h5>
-                            <ul class="list-disc list-inside text-sm text-gray-300">${pokemonAbilities}</ul>
-                        </div>
-                        <div class="mt-2 text-left w-full">
-                            <h5 class="font-bold text-gray-400">Primeiros 5 Moves:</h5>
-                            <ul class="list-disc list-inside text-sm text-gray-300">${pokemonMoves}</ul>
-                        </div>
+                        <p><strong>Peso:</strong> ${item.weight} hg</p>
+                        <p><strong>Altura:</strong> ${item.height} dm</p>
+                        <p><strong>Tipos:</strong></p>
+                        <div class="flex flex-wrap">${pokemonTypes}</div>
                         ${evolutionHtml}
                     `;
                     break;
                 case 'Valorant Agent':
                     const agentRole = item.role ? item.role.displayName : 'Desconhecido';
                     const agentAbilities = item.abilities.map(ability => `
-                        <div class="mb-2 p-2 bg-gray-600 rounded-lg text-left">
+                        <div class="bg-gray-700 rounded-lg p-3">
                             <p class="font-bold text-gray-200">${ability.displayName}</p>
-                            <p class="text-sm text-gray-400">${ability.description}</p>
+                            <p class="text-xs text-gray-400">${ability.description}</p>
                         </div>
                     `).join('');
                     htmlContent += `
-                        <p class="text-sm text-gray-300 text-left w-full">${item.description.replace(/\n/g, '<br>')}</p>
-                        <div class="mt-2 text-left w-full">
-                            <h5 class="font-bold text-gray-400">Função: ${agentRole}</h5>
-                        </div>
-                        <div class="mt-4 border-t border-gray-500 pt-4 w-full">
+                        <p><strong>Descrição:</strong> ${item.description.replace(/\n/g, '<br>')}</p>
+                        <p><strong>Função:</strong> ${agentRole}</p>
+                        <div class="mt-4">
                             <h5 class="font-bold text-sm text-gray-400 mb-2">Habilidades:</h5>
-                            ${agentAbilities}
+                            <div class="space-y-2">${agentAbilities}</div>
                         </div>
                     `;
                     break;
@@ -527,12 +382,10 @@
                     const ki = item.ki || 'Desconhecido';
                     const description = item.description || 'Sem descrição.';
                     htmlContent += `
-                        <p class="text-sm text-gray-300 text-left w-full">
-                            Descrição: ${description}<br>
-                            Raça: ${race}<br>
-                            Gênero: ${gender}<br>
-                            Ki: ${ki}
-                        </p>
+                        <p><strong>Descrição:</strong> ${description}</p>
+                        <p><strong>Raça:</strong> ${race}</p>
+                        <p><strong>Gênero:</strong> ${gender}</p>
+                        <p><strong>Ki:</strong> ${ki}</p>
                     `;
                     break;
                 case 'Naruto Character':
@@ -540,63 +393,60 @@
                     const tools = item.tools?.join(', ') || 'Nenhuma';
                     const nature_type = item.nature_type?.join(', ') || 'Nenhuma';
                     htmlContent += `
-                        <p class="text-sm text-gray-300 text-left w-full">
-                            Jutsu: ${jutsu}<br>
-                            Ferramentas: ${tools}<br>
-                            Natureza: ${nature_type}
-                        </p>
+                        <p><strong>Jutsu:</strong> ${jutsu}</p>
+                        <p><strong>Ferramentas:</strong> ${tools}</p>
+                        <p><strong>Natureza:</strong> ${nature_type}</p>
                     `;
                     break;
                 case 'D&D Race':
                     htmlContent += `
-                        <p class="text-sm text-gray-300 text-left w-full">
-                            Descrição de Tamanho: ${item.size_description}<br>
-                            Descrição de Idade: ${item.age_description}<br>
-                            Traços: ${item.traits}
-                        </p>
+                        <p><strong>Descrição de Tamanho:</strong> ${item.size_description}</p>
+                        <p><strong>Descrição de Idade:</strong> ${item.age_description}</p>
+                        <p><strong>Traços:</strong> ${item.traits}</p>
                     `;
                     break;
                 case 'D&D Class':
                     const proficiencies = item.proficiencies?.join(', ') || 'Nenhuma';
                     htmlContent += `
-                        <p class="text-sm text-gray-300 text-left w-full">
-                            Dados de Vida: ${item.hit_dice}<br>
-                            Proficiências: ${proficiencies}
-                        </p>
+                        <p><strong>Dados de Vida:</strong> ${item.hit_dice}</p>
+                        <p><strong>Proficiências:</strong> ${proficiencies}</p>
                     `;
                     break;
                 case 'D&D Spell':
                     const components = item.components?.join(', ') || 'Nenhum';
                     htmlContent += `
-                        <p class="text-sm text-gray-300 text-left w-full">
-                            Alcance: ${item.range}<br>
-                            Tempo de Conjuração: ${item.casting_time}<br>
-                            Componentes: ${components}
-                        </p>
+                        <p><strong>Alcance:</strong> ${item.range}</p>
+                        <p><strong>Tempo de Conjuração:</strong> ${item.casting_time}</p>
+                        <p><strong>Componentes:</strong> ${components}</p>
                     `;
                     break;
                 default:
                     const genericDescription = item.desc || item.description || item.flavor_text || item.summary || item.homeworld || 'Sem descrição.';
-                    htmlContent += `<p class="text-sm text-gray-300">${genericDescription.replace(/\n/g, '<br>')}</p>`;
+                    htmlContent += `<p>${genericDescription.replace(/\n/g, '<br>')}</p>`;
             }
-
-            return `<div class="p-4 bg-gray-700 rounded-lg shadow-md hover:shadow-xl transition-all duration-300">${htmlContent}</div>`;
+            htmlContent += `
+                        </div>
+                    </div>
+                </div>
+            `;
+            return htmlContent;
         }
 
+        // Exibe uma mensagem de erro
         function showError(message) {
             errorMessageDiv.textContent = message;
-            errorMessageDiv.classList.remove('hidden');
-            resultContainer.classList.add('hidden');
-            loader.classList.add('hidden');
+            errorMessageDiv.style.display = 'block';
+            resultContainer.style.display = 'none';
+            loader.style.display = 'none';
         }
 
+        // Esconde todos os containers de resultado e erro
         function hideAll() {
-            resultContainer.classList.add('hidden');
-            errorMessageDiv.classList.add('hidden');
+            resultContainer.style.display = 'none';
+            errorMessageDiv.style.display = 'none';
         }
 
         window.onload = populateUniverses;
     </script>
 </body>
 </html>
-
