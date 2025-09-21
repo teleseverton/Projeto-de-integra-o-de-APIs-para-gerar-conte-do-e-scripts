@@ -92,9 +92,7 @@
         const VALORANT_API_URL = "https://valorant-api.com";
         const POKEMON_API_URL = "https://pokeapi.co/api/v2";
         const DRAGONBALL_API_URL = "https://web.dragonball-api.com/api";
-        // URL da SWAPI, a ser chamada diretamente para evitar problemas no proxy.
         const SWAPI_API_URL = "https://swapi.dev/api";
-
 
         // Mapeamento de endpoints para APIs que usam o servidor Heroku
         const apiEndpoints = {
@@ -129,7 +127,6 @@
         
         const allUniverses = [
             ...crossoverUniverses,
-            // Adicionar outros universos que não são para crossover aqui, se houver
         ];
         
         // Popula os dropdowns com os universos
@@ -203,14 +200,11 @@
                     endpoint = 'starships';
                 }
 
-                // Primeiro, buscamos a lista de todos os itens
                 const response = await fetch(`${SWAPI_API_URL}/${endpoint}/`);
                 const listData = await response.json();
                 
                 if (listData.results && listData.results.length > 0) {
-                    // Selecionamos um item aleatório da lista
                     const randomItem = listData.results[Math.floor(Math.random() * listData.results.length)];
-                    // Usamos a URL do item para obter seus detalhes completos
                     const detailsResponse = await fetch(randomItem.url);
                     data = await detailsResponse.json();
                 } else {
@@ -251,13 +245,16 @@
                     fetchDataForUniverse(universe2)
                 ]);
                 
+                const card1 = await createItemCard(item1, universe1);
+                const card2 = await createItemCard(item2, universe2);
+
                 resultContainer.innerHTML = `
                     <h3 class="text-2xl md:text-3xl font-bold text-center text-indigo-300 col-span-1 md:col-span-2 mb-4">Seu Crossover: ${universe1} e ${universe2}</h3>
                     <div class="md:col-span-1">
-                        ${createItemCard(item1, universe1)}
+                        ${card1}
                     </div>
                     <div class="md:col-span-1">
-                        ${createItemCard(item2, universe2)}
+                        ${card2}
                     </div>
                 `;
                 resultContainer.style.display = 'grid';
@@ -283,12 +280,13 @@
 
             try {
                 const data = await fetchDataForUniverse(apiName);
+                const card = await createItemCard(data, apiName);
                 
                 resultContainer.innerHTML = `
                     <h3 class="text-2xl md:text-3xl font-bold text-center text-green-300 col-span-1 md:col-span-2 mb-4">Item da API: ${apiName}</h3>
                     <div class="col-span-1 md:col-span-2 flex justify-center">
                         <div class="max-w-xl w-full">
-                            ${createItemCard(data, apiName)}
+                            ${card}
                         </div>
                     </div>
                 `;
@@ -312,8 +310,35 @@
             return evolutions;
         }
 
+        // Função para buscar imagens no Google
+        async function getImageUrlFromGoogle(query) {
+            const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image-preview:generateContent?key=";
+            const payload = {
+                contents: [{ parts: [{ text: `Generate an image for "${query}"` }] }],
+                generationConfig: {
+                    responseModalities: ['TEXT', 'IMAGE']
+                }
+            };
+
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                const base64Data = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData?.data;
+                if (base64Data) {
+                    return `data:image/png;base64,${base64Data}`;
+                }
+            } catch (error) {
+                console.error("Erro ao buscar imagem no Gemini:", error);
+            }
+            return null;
+        }
+
         // Cria o card de exibição para um item
-        function createItemCard(item, universeName) {
+        async function createItemCard(item, universeName) {
             let htmlContent = '';
             let name = item.displayName || item.name || item.title || item.nome || item.species?.name || item.character || 'Desconhecido';
             let imageUrl = null;
@@ -341,6 +366,10 @@
                 imageUrl = item.images[0];
             } else if (item.image_url) {
                 imageUrl = item.image_url;
+            }
+
+            if (!imageUrl) {
+                imageUrl = await getImageUrlFromGoogle(`${name} ${universeName}`);
             }
 
             // Fallback para placeholder se a URL da imagem não for encontrada
