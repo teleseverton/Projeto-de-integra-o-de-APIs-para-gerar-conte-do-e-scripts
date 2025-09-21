@@ -13,7 +13,7 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(
 # Carrega as variáveis do arquivo .env
 load_dotenv()
 
-# --- Funções de API integradas (agora aqui para maior compatibilidade) ---
+# --- Funções de API integradas ---
 def get_random_valorant_agent():
     """
     Busca um agente aleatório do Valorant com todos os detalhes (descrição, habilidades, etc).
@@ -32,8 +32,14 @@ def get_random_valorant_agent():
         agent_details_response = requests.get(f"https://valorant-api.com/v1/agents/{agent_uuid}?language=pt-BR")
         agent_details_response.raise_for_status()
         agent_details = agent_details_response.json().get('data', {})
+        
+        description = agent_details.get("description", "Sem descrição.")
 
-        return agent_details
+        return {
+            "name": agent_details.get("displayName"),
+            "description": description,
+            "image_url": agent_details.get("fullPortrait"),
+        }
 
     except requests.exceptions.RequestException as e:
         logging.error(f"Erro ao obter dados do Valorant: {e}")
@@ -44,8 +50,6 @@ def get_random_rick_and_morty_character_real():
     Busca um personagem aleatório real da API de Rick and Morty.
     """
     try:
-        # A API permite buscar personagens por ID, então buscamos um ID aleatório
-        # Existem aproximadamente 826 personagens
         random_id = random.randint(1, 826) 
         response = requests.get(f"https://rickandmortyapi.com/api/character/{random_id}")
         response.raise_for_status()
@@ -64,8 +68,6 @@ def get_random_naruto_character_real():
     Busca um personagem aleatório real da API de Naruto.
     """
     try:
-        # A API de Naruto não tem um endpoint para IDs aleatórios,
-        # então vamos listar e escolher um aleatoriamente.
         response = requests.get("https://dattebayo-api.onrender.com/characters")
         response.raise_for_status()
         characters = response.json().get("characters", [])
@@ -73,10 +75,15 @@ def get_random_naruto_character_real():
             return None
             
         random_character = random.choice(characters)
+        clan = ", ".join(random_character.get("clan", [])) if isinstance(random_character.get("clan"), list) else random_character.get("clan", "N/A")
+        affiliation = ", ".join(random_character.get("affiliation", [])) if isinstance(random_character.get("affiliation"), list) else random_character.get("affiliation", "N/A")
+        
+        image_url = random_character.get("images", [None])[0] if random_character.get("images") else None
+
         return {
             "name": random_character.get("name"),
-            "description": f"Clã: {random_character.get('clan', 'N/A')}, Afiliação: {random_character.get('affiliation', 'N/A')}",
-            "image_url": random_character.get("images", [""])[0] if random_character.get("images") else None
+            "description": f"Clã: {clan}, Afiliação: {affiliation}",
+            "image_url": image_url
         }
     except requests.exceptions.RequestException as e:
         logging.error(f"Erro ao obter dados de Naruto: {e}")
@@ -87,8 +94,6 @@ def get_random_dragonball_character_real():
     Busca um personagem aleatório real da API de Dragon Ball.
     """
     try:
-        # A API de Dragon Ball não tem um endpoint para IDs aleatórios,
-        # então vamos listar e escolher um aleatoriamente.
         response = requests.get("https://dragonball-api.com/api/characters")
         response.raise_for_status()
         characters = response.json().get("items", [])
@@ -110,7 +115,6 @@ def get_random_star_wars_people_real():
     Busca uma pessoa aleatória da API de Star Wars.
     """
     try:
-        # SWAPI não tem um endpoint para IDs aleatórios, então vamos listar e escolher um.
         response = requests.get("https://swapi.dev/api/people/")
         response.raise_for_status()
         people_list = response.json().get('results', [])
@@ -120,18 +124,32 @@ def get_random_star_wars_people_real():
         random_person = random.choice(people_list)
         return {
             "name": random_person.get("name"),
-            "description": f"Gênero: {random_person.get('gender')}, Planeta Natal: {random_person.get('homeworld')}"
+            "description": f"Gênero: {random_person.get('gender')}, Planeta Natal: {random_person.get('homeworld')}",
+            "image_url": None
         }
     except requests.exceptions.RequestException as e:
         logging.error(f"Erro ao obter dados de Star Wars People: {e}")
         return None
 
-# --- Outras Funções de API (MOCK) ---
-# As funções mock originais foram substituídas por requisições reais
-# As deixei comentadas para referência
-# def get_dnd_races(): return {"name": "Elfo", "description": "Uma raça graciosa e mágica."}
-# def get_dnd_classes(): return {"name": "Guerreiro", "description": "Especialista em combate com armas."}
-# ...
+def get_random_got_character_real():
+    """
+    Busca um personagem aleatório real da API de Gelo e Fogo.
+    Atenção: Esta API não fornece imagens.
+    """
+    try:
+        random_id = random.randint(1, 2138)
+        response = requests.get(f"https://anapioficeandfire.com/api/characters/{random_id}")
+        response.raise_for_status()
+        character = response.json()
+        
+        return {
+            "name": character.get("name") or "Desconhecido",
+            "description": f"Gênero: {character.get('gender') or 'N/A'}, Causa da Morte: {character.get('died') or 'Vivo'}",
+            "image_url": None
+        }
+    except requests.exceptions.RequestException as e:
+        logging.error(f"Erro ao obter dados de Game of Thrones: {e}")
+        return None
 
 def get_nasa_apod(key): 
     """
@@ -142,7 +160,7 @@ def get_nasa_apod(key):
         response.raise_for_status()
         apod_data = response.json()
         return {
-            "title": apod_data.get("title"),
+            "name": apod_data.get("title"),
             "description": apod_data.get("explanation"),
             "image_url": apod_data.get("url")
         }
@@ -155,7 +173,7 @@ def get_random_pokemon_details():
     Busca um Pokémon aleatório real da PokeAPI.
     """
     try:
-        random_id = random.randint(1, 1010) # 1010 é o número de Pokémon na API atualmente
+        random_id = random.randint(1, 1010)
         response = requests.get(f"https://pokeapi.co/api/v2/pokemon/{random_id}")
         response.raise_for_status()
         pokemon_data = response.json()
@@ -169,32 +187,28 @@ def get_random_pokemon_details():
         logging.error(f"Erro ao obter dados do Pokémon: {e}")
         return None
 
-
-# Funções de API que ainda precisam de implementação de dados reais (mantidas como mock por enquanto)
-# Para um projeto futuro, você pode implementar a lógica de requisição para cada uma delas.
-def get_dnd_races_mock(): return {"name": "Elfo", "description": "Uma raça graciosa e mágica."}
-def get_dnd_classes_mock(): return {"name": "Guerreiro", "description": "Especialista em combate com armas."}
-def get_dnd_spells_mock(): return {"name": "Bola de Fogo", "description": "Uma magia de fogo poderosa."}
-def get_random_star_wars_planets_mock(): return {"name": "Tatooine", "description": "Planeta deserto."}
-def get_random_star_wars_starships_mock(): return {"name": "Millennium Falcon", "description": "A nave mais rápida da galáxia."}
-def get_random_got_character_mock(): return {"name": "Jon Snow", "description": "O Rei do Norte."}
-def get_random_kitsu_anime_mock(): return {"title": "One Punch Man", "description": "Um herói que derrota inimigos com um único soco."}
-def get_random_card_mock(): return {"name": "Rei de Copas", "description": "Carta de baralho."}
-def get_random_mtg_card_mock(): return {"name": "Lightning Bolt", "description": "Magia de dano direto."}
-def get_random_ghibli_film_mock(): return {"title": "A Viagem de Chihiro", "description": "Filme de animação japonês."}
-def get_random_amiibo_mock(): return {"name": "Mario", "description": "Personagem de videogame."}
-def get_random_minecraft_item_mock(): return {"name": "Espada de Diamante", "description": "Uma das armas mais fortes."}
-def get_random_minecraft_block_mock(): return {"name": "Terra", "description": "O bloco mais comum."}
-def get_random_minecraft_mob_mock(): return {"name": "Creeper", "description": "Mob que explode."}
-def get_random_marvel_character_mock(): return {"name": "Homem de Ferro", "description": "O gênio, bilionário, playboy, filantropo."}
-def get_nasa_sentry_data_mock(key): return {"data": "Dados de asteroides potencialmente perigosos."}
-def get_nasa_neows_data_mock(key, start, end): return {"data": "Dados de objetos próximos à Terra."}
-def get_nasa_earth_imagery_mock(key, lat, lon, date): return {"data": "Imagem da Terra."}
+# --- Funções de API mock ---
+def get_dnd_races_mock(): return {"name": "Elfo", "description": "Uma raça graciosa e mágica.", "image_url": None}
+def get_dnd_classes_mock(): return {"name": "Guerreiro", "description": "Especialista em combate com armas.", "image_url": None}
+def get_dnd_spells_mock(): return {"name": "Bola de Fogo", "description": "Uma magia de fogo poderosa.", "image_url": None}
+def get_random_star_wars_planets_mock(): return {"name": "Tatooine", "description": "Planeta deserto.", "image_url": None}
+def get_random_star_wars_starships_mock(): return {"name": "Millennium Falcon", "description": "A nave mais rápida da galáxia.", "image_url": None}
+def get_random_kitsu_anime_mock(): return {"name": "One Punch Man", "description": "Um herói que derrota inimigos com um único soco.", "image_url": None}
+def get_random_card_mock(): return {"name": "Rei de Copas", "description": "Carta de baralho.", "image_url": None}
+def get_random_mtg_card_mock(): return {"name": "Lightning Bolt", "description": "Magia de dano direto.", "image_url": None}
+def get_random_ghibli_film_mock(): return {"name": "A Viagem de Chihiro", "description": "Filme de animação japonês.", "image_url": None}
+def get_random_amiibo_mock(): return {"name": "Mario", "description": "Personagem de videogame.", "image_url": None}
+def get_random_minecraft_item_mock(): return {"name": "Espada de Diamante", "description": "Uma das armas mais fortes.", "image_url": None}
+def get_random_minecraft_block_mock(): return {"name": "Terra", "description": "O bloco mais comum.", "image_url": None}
+def get_random_minecraft_mob_mock(): return {"name": "Creeper", "description": "Mob que explode.", "image_url": None}
+def get_random_marvel_character_mock(): return {"name": "Homem de Ferro", "description": "O gênio, bilionário, playboy, filantropo.", "image_url": None}
+def get_nasa_sentry_data_mock(key): return {"data": "Dados de asteroides potencialmente perigosos.", "image_url": None}
+def get_nasa_neows_data_mock(key, start, end): return {"data": "Dados de objetos próximos à Terra.", "image_url": None}
+def get_nasa_earth_imagery_mock(key, lat, lon, date): return {"data": "Imagem da Terra.", "image_url": None}
 NASA_API_KEY = os.environ.get("NASA_API_KEY")
 
-
 app = Flask(__name__)
-CORS(app) # Habilita CORS para permitir requisições do frontend
+CORS(app)
 
 # Dicionários de API para cada faixa etária
 APIS_LIVRE = {
@@ -220,9 +234,8 @@ APIS_LIVRE = {
 
 APIS_13_ANOS = {
     **APIS_LIVRE,
-    "Game of Thrones": get_random_got_character_mock,
+    "Game of Thrones": get_random_got_character_real,
     "Valorant Agent": get_random_valorant_agent,
-    "Naruto Character": get_random_naruto_character_real,
 }
 
 APIS_18_ANOS = {
@@ -250,7 +263,7 @@ DYNAMIC_API_MAP = {
     "minecraft-mob": get_random_minecraft_mob_mock,
     "nasa-apod": lambda: get_nasa_apod(NASA_API_KEY),
     "magicthegathering": get_random_mtg_card_mock,
-    "got": get_random_got_character_mock,
+    "got": get_random_got_character_real,
     "kitsu": get_random_kitsu_anime_mock,
     "deckofcards": get_random_card_mock,
 }
@@ -282,7 +295,7 @@ def get_random_item_from_api(api_name):
         logging.error(f"Erro ao chamar a API '{api_name}': {e}")
         return jsonify({"error": f"Ocorreu um erro ao obter o item da API {api_name}. Por favor, tente novamente."}), 500
 
-# --- Rotas de Crossover (mantidas e aprimoradas) ---
+# --- Rotas de Crossover ---
 @app.route("/api/crossover/by-universe/<universe_name>", methods=["GET"])
 def get_crossover_by_universe(universe_name):
     """
@@ -373,7 +386,7 @@ def get_random_crossover_by_age(age):
     return jsonify({"error": "Não foi possível obter um crossover após várias tentativas. Algumas APIs podem estar offline."}), 500
 
 
-# --- Rotas da NASA (exemplo de rota que aceita parâmetros) ---
+# --- Rotas da NASA ---
 @app.route("/api/nasa/sentry", methods=["GET"])
 def get_nasa_sentry():
     data = get_nasa_sentry_data_mock(NASA_API_KEY)
