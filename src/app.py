@@ -281,20 +281,33 @@ def get_random_amiibo_real():
 
 def get_random_rawg_game():
     """
-    Busca um jogo aleatório da API RAWG.
+    Busca um jogo aleatório da API RAWG, de forma mais robusta.
     """
     if not RAWG_API_KEY:
         return {"error": "RAWG_API_KEY não está configurada."}
 
     try:
-        response = requests.get(f"https://api.rawg.io/api/games?key={RAWG_API_KEY}")
-        response.raise_for_status()
-        games = response.json().get('results', [])
+        # Etapa 1: Obter o número total de jogos.
+        response_count = requests.get(f"https://api.rawg.io/api/games?key={RAWG_API_KEY}&page_size=1")
+        response_count.raise_for_status()
+        total_games = response_count.json().get('count', 0)
+
+        if total_games == 0:
+            return None
+
+        # Etapa 2: Escolher um offset aleatório.
+        random_offset = random.randint(0, total_games - 1)
+
+        # Etapa 3: Fazer a requisição para o jogo com o offset aleatório.
+        response_game = requests.get(f"https://api.rawg.io/api/games?key={RAWG_API_KEY}&page_size=1&page={random_offset // 20 + 1}")
+        response_game.raise_for_status()
+        
+        games = response_game.json().get('results', [])
         
         if not games:
             return None
         
-        random_game = random.choice(games)
+        random_game = games[0]
         return {
             "name": random_game.get("name"),
             "description": f"Lançamento: {random_game.get('released')}",
