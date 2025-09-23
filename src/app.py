@@ -3,6 +3,8 @@ import requests
 import random
 import base64
 import logging
+import hashlib
+import time
 from dotenv import load_dotenv
 from flask import Flask, jsonify, render_template, request
 from flask_cors import CORS
@@ -12,6 +14,16 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(
 
 # Carrega as variáveis do arquivo .env
 load_dotenv()
+
+# --- Variáveis de Ambiente ---
+NASA_API_KEY = os.environ.get("NASA_API_KEY")
+API_KEY = os.environ.get("GEMINI_API_KEY")
+RAWG_API_KEY = os.environ.get("RAWG_API_KEY")
+MARVEL_PUBLIC_KEY = os.environ.get("MARVEL_PUBLIC_KEY")
+MARVEL_PRIVATE_KEY = os.environ.get("MARVEL_PRIVATE_KEY")
+
+# URL do endpoint da API do Gemini para texto e visão
+GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent"
 
 # --- Funções de API integradas ---
 def get_random_valorant_agent():
@@ -40,7 +52,6 @@ def get_random_valorant_agent():
             "description": description,
             "image_url": agent_details.get("fullPortrait"),
         }
-
     except requests.exceptions.RequestException as e:
         logging.error(f"Erro ao obter dados do Valorant: {e}")
         return None
@@ -50,10 +61,16 @@ def get_random_rick_and_morty_character_real():
     Busca um personagem aleatório real da API de Rick and Morty.
     """
     try:
-        random_id = random.randint(1, 826) 
-        response = requests.get(f"https://rickandmortyapi.com/api/character/{random_id}")
+        response = requests.get("https://rickandmortyapi.com/api/character")
         response.raise_for_status()
-        character = response.json()
+        total_pages = response.json()['info']['pages']
+        random_page = random.randint(1, total_pages)
+        
+        page_response = requests.get(f"https://rickandmortyapi.com/api/character/?page={random_page}")
+        page_response.raise_for_status()
+        characters = page_response.json()['results']
+        
+        character = random.choice(characters)
         return {
             "name": character.get("name"),
             "description": f"Espécie: {character.get('species')}, Status: {character.get('status')}",
@@ -112,16 +129,18 @@ def get_random_dragonball_character_real():
 
 def get_random_star_wars_people_real():
     """
-    Busca uma pessoa aleatória da API de Star Wars.
+    Busca uma pessoa aleatória da API de Star Wars, lidando com paginação.
     """
     try:
         response = requests.get("https://swapi.dev/api/people/")
         response.raise_for_status()
-        people_list = response.json().get('results', [])
-        if not people_list:
-            return None
+        count = response.json().get('count', 0)
+        random_id = random.randint(1, count)
         
-        random_person = random.choice(people_list)
+        person_response = requests.get(f"https://swapi.dev/api/people/{random_id}/")
+        person_response.raise_for_status()
+        random_person = person_response.json()
+        
         return {
             "name": random_person.get("name"),
             "description": f"Gênero: {random_person.get('gender')}, Planeta Natal: {random_person.get('homeworld')}",
@@ -134,13 +153,17 @@ def get_random_star_wars_people_real():
 def get_random_got_character_real():
     """
     Busca um personagem aleatório real da API de Gelo e Fogo.
-    Atenção: Esta API não fornece imagens.
     """
     try:
-        random_id = random.randint(1, 2138)
-        response = requests.get(f"https://anapioficeandfire.com/api/characters/{random_id}")
+        response = requests.get("https://anapioficeandfire.com/api/characters?page=1&pageSize=50")
         response.raise_for_status()
-        character = response.json()
+        
+        # A API não tem um endpoint para contagem total. Usamos um ID aleatório.
+        random_id = random.randint(1, 2138)
+        
+        character_response = requests.get(f"https://anapioficeandfire.com/api/characters/{random_id}")
+        character_response.raise_for_status()
+        character = character_response.json()
         
         return {
             "name": character.get("name") or "Desconhecido",
@@ -173,10 +196,14 @@ def get_random_pokemon_details():
     Busca um Pokémon aleatório real da PokeAPI.
     """
     try:
-        random_id = random.randint(1, 1010)
-        response = requests.get(f"https://pokeapi.co/api/v2/pokemon/{random_id}")
+        response = requests.get("https://pokeapi.co/api/v2/pokemon-species/?limit=0")
         response.raise_for_status()
-        pokemon_data = response.json()
+        total_count = response.json()['count']
+        random_id = random.randint(1, total_count)
+        
+        pokemon_response = requests.get(f"https://pokeapi.co/api/v2/pokemon/{random_id}")
+        pokemon_response.raise_for_status()
+        pokemon_data = pokemon_response.json()
         
         return {
             "name": pokemon_data.get("name").capitalize(),
@@ -187,25 +214,142 @@ def get_random_pokemon_details():
         logging.error(f"Erro ao obter dados do Pokémon: {e}")
         return None
 
-# --- Funções de API mock ---
-def get_dnd_races_mock(): return {"name": "Elfo", "description": "Uma raça graciosa e mágica.", "image_url": None}
-def get_dnd_classes_mock(): return {"name": "Guerreiro", "description": "Especialista em combate com armas.", "image_url": None}
-def get_dnd_spells_mock(): return {"name": "Bola de Fogo", "description": "Uma magia de fogo poderosa.", "image_url": None}
-def get_random_star_wars_planets_mock(): return {"name": "Tatooine", "description": "Planeta deserto.", "image_url": None}
-def get_random_star_wars_starships_mock(): return {"name": "Millennium Falcon", "description": "A nave mais rápida da galáxia.", "image_url": None}
-def get_random_kitsu_anime_mock(): return {"name": "One Punch Man", "description": "Um herói que derrota inimigos com um único soco.", "image_url": None}
-def get_random_card_mock(): return {"name": "Rei de Copas", "description": "Carta de baralho.", "image_url": None}
-def get_random_mtg_card_mock(): return {"name": "Lightning Bolt", "description": "Magia de dano direto.", "image_url": None}
-def get_random_ghibli_film_mock(): return {"name": "A Viagem de Chihiro", "description": "Filme de animação japonês.", "image_url": None}
-def get_random_amiibo_mock(): return {"name": "Mario", "description": "Personagem de videogame.", "image_url": None}
-def get_random_minecraft_item_mock(): return {"name": "Espada de Diamante", "description": "Uma das armas mais fortes.", "image_url": None}
-def get_random_minecraft_block_mock(): return {"name": "Terra", "description": "O bloco mais comum.", "image_url": None}
-def get_random_minecraft_mob_mock(): return {"name": "Creeper", "description": "Mob que explode.", "image_url": None}
-def get_random_marvel_character_mock(): return {"name": "Homem de Ferro", "description": "O gênio, bilionário, playboy, filantropo.", "image_url": None}
-def get_nasa_sentry_data_mock(key): return {"data": "Dados de asteroides potencialmente perigosos.", "image_url": None}
-def get_nasa_neows_data_mock(key, start, end): return {"data": "Dados de objetos próximos à Terra.", "image_url": None}
-def get_nasa_earth_imagery_mock(key, lat, lon, date): return {"data": "Imagem da Terra.", "image_url": None}
-NASA_API_KEY = os.environ.get("NASA_API_KEY")
+def get_dnd_races_real():
+    try:
+        response = requests.get("https://www.dnd5eapi.co/api/races")
+        response.raise_for_status()
+        races = response.json().get("results", [])
+        if not races:
+            return None
+        random_race = random.choice(races)
+        return {"name": random_race['name'], "description": "Uma raça do universo de D&D.", "image_url": None}
+    except requests.exceptions.RequestException as e:
+        logging.error(f"Erro ao obter dados de D&D Races: {e}")
+        return None
+
+def get_dnd_classes_real():
+    try:
+        response = requests.get("https://www.dnd5eapi.co/api/classes")
+        response.raise_for_status()
+        classes = response.json().get("results", [])
+        if not classes:
+            return None
+        random_class = random.choice(classes)
+        return {"name": random_class['name'], "description": "Uma classe do universo de D&D.", "image_url": None}
+    except requests.exceptions.RequestException as e:
+        logging.error(f"Erro ao obter dados de D&D Classes: {e}")
+        return None
+
+def get_dnd_spells_real():
+    try:
+        response = requests.get("https://www.dnd5eapi.co/api/spells")
+        response.raise_for_status()
+        spells = response.json().get("results", [])
+        if not spells:
+            return None
+        random_spell = random.choice(spells)
+        return {"name": random_spell['name'], "description": "Um feitiço do universo de D&D.", "image_url": None}
+    except requests.exceptions.RequestException as e:
+        logging.error(f"Erro ao obter dados de D&D Spells: {e}")
+        return None
+
+def get_random_ghibli_film_real():
+    try:
+        response = requests.get("https://ghibliapi.vercel.app/films")
+        response.raise_for_status()
+        films = response.json()
+        if not films:
+            return None
+        random_film = random.choice(films)
+        return {"name": random_film.get('title'), "description": random_film.get('description'), "image_url": random_film.get("image")}
+    except requests.exceptions.RequestException as e:
+        logging.error(f"Erro ao obter dados de Ghibli Films: {e}")
+        return None
+
+def get_random_amiibo_real():
+    try:
+        response = requests.get("https://www.amiiboapi.com/api/amiibo/")
+        response.raise_for_status()
+        amiibos = response.json().get("amiibo", [])
+        if not amiibos:
+            return None
+        random_amiibo = random.choice(amiibos)
+        return {"name": random_amiibo.get('name'), "description": f"Série de Jogo: {random_amiibo.get('gameSeries')}", "image_url": random_amiibo.get("image")}
+    except requests.exceptions.RequestException as e:
+        logging.error(f"Erro ao obter dados de Amiibo: {e}")
+        return None
+
+def get_random_rawg_game():
+    """
+    Busca um jogo aleatório da API RAWG.
+    """
+    if not RAWG_API_KEY:
+        return {"error": "RAWG_API_KEY não está configurada."}
+
+    try:
+        response = requests.get(f"https://api.rawg.io/api/games?key={RAWG_API_KEY}")
+        response.raise_for_status()
+        games = response.json().get('results', [])
+        
+        if not games:
+            return None
+        
+        random_game = random.choice(games)
+        return {
+            "name": random_game.get("name"),
+            "description": f"Lançamento: {random_game.get('released')}",
+            "image_url": random_game.get("background_image")
+        }
+    except requests.exceptions.RequestException as e:
+        logging.error(f"Erro ao obter dados da RAWG: {e}")
+        return None
+
+def get_random_marvel_character():
+    """
+    Busca um personagem aleatório da API da Marvel.
+    Requer chaves públicas e privadas.
+    """
+    if not MARVEL_PUBLIC_KEY or not MARVEL_PRIVATE_KEY:
+        return {"error": "Chaves da API da Marvel não configuradas."}
+    
+    try:
+        ts = str(time.time())
+        combined_string = ts + MARVEL_PRIVATE_KEY + MARVEL_PUBLIC_KEY
+        hash_string = hashlib.md5(combined_string.encode('utf-8')).hexdigest()
+        
+        # A API não tem um endpoint para contagem total. O limite é de 100 itens por request.
+        # Vamos buscar uma página aleatória e depois um personagem dela.
+        total_characters_response = requests.get(
+            f"https://gateway.marvel.com:443/v1/public/characters?ts={ts}&apikey={MARVEL_PUBLIC_KEY}&hash={hash_string}&limit=1"
+        )
+        total_characters_response.raise_for_status()
+        total_characters = total_characters_response.json().get("data", {}).get("total", 0)
+        
+        if total_characters == 0:
+            return None
+            
+        offset = random.randint(0, total_characters - 1)
+        
+        response = requests.get(
+            f"https://gateway.marvel.com:443/v1/public/characters?ts={ts}&apikey={MARVEL_PUBLIC_KEY}&hash={hash_string}&offset={offset}&limit=1"
+        )
+        response.raise_for_status()
+        character = response.json().get("data", {}).get("results", [None])[0]
+        
+        if not character:
+            return None
+
+        description = character.get("description") or "Sem descrição disponível."
+        image_url = f"{character.get('thumbnail', {}).get('path')}/standard_fantastic.{character.get('thumbnail', {}).get('extension')}"
+
+        return {
+            "name": character.get("name"),
+            "description": description,
+            "image_url": image_url
+        }
+    except requests.exceptions.RequestException as e:
+        logging.error(f"Erro ao obter dados da Marvel: {e}")
+        return None
 
 app = Flask(__name__)
 CORS(app)
@@ -215,21 +359,14 @@ APIS_LIVRE = {
     "Pokemon": get_random_pokemon_details,
     "Rick and Morty": get_random_rick_and_morty_character_real,
     "Star Wars Character": get_random_star_wars_people_real,
-    "Star Wars Planet": get_random_star_wars_planets_mock,
-    "Star Wars Starship": get_random_star_wars_starships_mock,
-    "D&D Race": get_dnd_races_mock,
-    "D&D Class": get_dnd_classes_mock,
-    "D&D Spell": get_dnd_spells_mock,
+    "D&D Race": get_dnd_races_real,
+    "D&D Class": get_dnd_classes_real,
+    "D&D Spell": get_dnd_spells_real,
     "Dragon Ball": get_random_dragonball_character_real,
-    "Kitsu Anime": get_random_kitsu_anime_mock,
-    "Deck of Cards": get_random_card_mock,
-    "Magic: The Gathering": get_random_mtg_card_mock,
-    "Studio Ghibli": get_random_ghibli_film_mock,
-    "Amiibo": get_random_amiibo_mock,
-    "Minecraft Item": get_random_minecraft_item_mock,
-    "Minecraft Block": get_random_minecraft_block_mock,
-    "Minecraft Mob": get_random_minecraft_mob_mock,
+    "Studio Ghibli": get_random_ghibli_film_real,
+    "Amiibo": get_random_amiibo_real,
     "NASA APOD": lambda: get_nasa_apod(NASA_API_KEY),
+    "RAWG Games": get_random_rawg_game,
 }
 
 APIS_13_ANOS = {
@@ -240,7 +377,7 @@ APIS_13_ANOS = {
 
 APIS_18_ANOS = {
     **APIS_13_ANOS,
-    "Marvel Character": get_random_marvel_character_mock,
+    "Marvel Character": get_random_marvel_character,
 }
 
 # Dicionário de rotas dinâmicas
@@ -248,24 +385,18 @@ DYNAMIC_API_MAP = {
     "pokemon": get_random_pokemon_details,
     "rickandmorty": get_random_rick_and_morty_character_real,
     "starwars-character": get_random_star_wars_people_real,
-    "starwars-planet": get_random_star_wars_planets_mock,
-    "starwars-starship": get_random_star_wars_starships_mock,
-    "dnd-race": get_dnd_races_mock,
-    "dnd-class": get_dnd_classes_mock,
-    "dnd-spell": get_dnd_spells_mock,
+    "dnd-race": get_dnd_races_real,
+    "dnd-class": get_dnd_classes_real,
+    "dnd-spell": get_dnd_spells_real,
     "dragonball": get_random_dragonball_character_real,
     "valorant": get_random_valorant_agent,
     "naruto": get_random_naruto_character_real,
-    "ghibli": get_random_ghibli_film_mock,
-    "amiibo": get_random_amiibo_mock,
-    "minecraft-item": get_random_minecraft_item_mock,
-    "minecraft-block": get_random_minecraft_block_mock,
-    "minecraft-mob": get_random_minecraft_mob_mock,
+    "ghibli": get_random_ghibli_film_real,
+    "amiibo": get_random_amiibo_real,
     "nasa-apod": lambda: get_nasa_apod(NASA_API_KEY),
-    "magicthegathering": get_random_mtg_card_mock,
     "got": get_random_got_character_real,
-    "kitsu": get_random_kitsu_anime_mock,
-    "deckofcards": get_random_card_mock,
+    "rawg": get_random_rawg_game,
+    "marvel": get_random_marvel_character,
 }
 
 @app.route('/')
@@ -385,43 +516,6 @@ def get_random_crossover_by_age(age):
 
     return jsonify({"error": "Não foi possível obter um crossover após várias tentativas. Algumas APIs podem estar offline."}), 500
 
-
-# --- Rotas da NASA ---
-@app.route("/api/nasa/sentry", methods=["GET"])
-def get_nasa_sentry():
-    data = get_nasa_sentry_data_mock(NASA_API_KEY)
-    if data:
-        return jsonify(data)
-    return jsonify({"error": "Não foi possível obter dados da API Sentry da NASA."}), 500
-
-@app.route("/api/nasa/neows/<start_date>/<end_date>", methods=["GET"])
-def get_nasa_neows(start_date, end_date):
-    data = get_nasa_neows_data_mock(NASA_API_KEY, start_date, end_date)
-    if data:
-        return jsonify(data)
-    return jsonify({"error": "Não foi possível obter dados da API NeoWs da NASA."}), 500
-
-@app.route("/api/nasa/apod", methods=["GET"]) 
-def get_nasa_apod_route():
-    apod_data = get_nasa_apod(NASA_API_KEY)
-    if apod_data:
-        return jsonify(apod_data)
-    else:
-        return jsonify({"error": "Não foi possível obter a Astronomy Picture of the Day."}), 500
-
-@app.route("/api/nasa/earth-imagery", methods=["GET"])
-def get_nasa_earth_imagery_route():
-    lat = request.args.get('lat', type=float)
-    lon = request.args.get('lon', type=float)
-    date = request.args.get('date')
-    if not lat or not lon or not date:
-        return jsonify({"error": "Parâmetros 'lat', 'lon' e 'date' são obrigatórios."}), 400
-    
-    image_content = get_nasa_earth_imagery_mock(NASA_API_KEY, lat, lon, date)
-    if image_content:
-        return image_content, 200, {'Content-Type': 'image/jpeg'}
-    return jsonify({"error": "Não foi possível obter a imagem da Terra."}), 500
-
 # --- Rota da API de Visão ---
 @app.route('/api/vision', methods=['POST'])
 def handle_vision_request():
@@ -446,23 +540,46 @@ def handle_vision_request():
         return jsonify({"error": "Missing 'prompt' in the request body"}), 400
 
     try:
-        image_bytes = base64.b64decode(base64_image_data)
-        logging.info(f"Successfully decoded image data. Size: {len(image_bytes)} bytes.")
-        logging.info(f"Received prompt: '{prompt_text}'")
-
-        response_data = {
-            "status": "success",
-            "message": "Data received and processed successfully.",
-            "prompt_received": prompt_text,
-            "image_size_bytes": len(image_bytes)
+        payload = {
+            "contents": [
+                {
+                    "role": "user",
+                    "parts": [
+                        {"text": prompt_text},
+                        {
+                            "inlineData": {
+                                "mimeType": "image/png",
+                                "data": base64_image_data
+                            }
+                        }
+                    ]
+                }
+            ],
+            "systemInstruction": {
+                "parts": [{"text": "You are a helpful assistant that describes images."}]
+            }
         }
-        return jsonify(response_data), 200
 
-    except base64.binascii.Error:
-        logging.error("Invalid Base64 string for image data.")
-        return jsonify({"error": "Invalid Base64 string for image data"}), 400
+        headers = {
+            'Content-Type': 'application/json'
+        }
+        
+        # Faz a chamada à API do Gemini
+        response = requests.post(f"{GEMINI_API_URL}?key={API_KEY}", json=payload, headers=headers)
+        response.raise_for_status()
+        
+        result = response.json()
+        
+        # Extrai a resposta do modelo
+        text = result.get('candidates', [{}])[0].get('content', {}).get('parts', [{}])[0].get('text', 'Não foi possível gerar uma descrição.')
+        
+        return jsonify({"description": text}), 200
+
+    except requests.exceptions.RequestException as e:
+        logging.error(f"Erro ao chamar a API do Gemini: {e}")
+        return jsonify({"error": "Erro ao processar a imagem. Verifique a chave da API e a conexão."}), 500
     except Exception as e:
-        logging.error(f"An unexpected error occurred during processing: {e}")
+        logging.error(f"An unexpected error occurred: {e}")
         return jsonify({"error": "An internal server error occurred"}), 500
 
 
