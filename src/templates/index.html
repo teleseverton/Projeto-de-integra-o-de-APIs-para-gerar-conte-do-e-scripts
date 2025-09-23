@@ -137,27 +137,26 @@
     </footer>
 
     <script>
-        // Configuração global completa para todas as APIs.
+        // Configuração global completa para todas as APIs (coerente com o backend mostrado).
         const CONFIG = {
             apiUrl: 'https://meu-servidor-de-apis-561966030574.herokuapp.com',
             universes: {
                 "Pokemon": { icon: "⚡", description: "Capture e treine criaturas místicas", endpoint: "/api/pokemon/random", source: "PokeAPI", color: "from-yellow-400 to-orange-500", hasImage: true, category: "games", powerKey: "stats" },
                 "Rick and Morty": { icon: "🧪", description: "Aventuras interdimensionais insanas", endpoint: "/api/rickandmorty/random", source: "Rick and Morty API", color: "from-green-400 to-blue-500", hasImage: true, category: "tv", powerKey: "id" },
-                "Dragon Ball": { icon: "🐉", description: "Guerreiros poderosos com ki infinito", endpoint: "/api/dragonball/random", source: "Dragon Ball API", color: "from-orange-400 to-red-500", hasImage: true, category: "anime", powerKey: "power_level" },
-                "Valorant Agent": { icon: "🔫", description: "Agentes táticos com habilidades únicas", endpoint: "/api/valorant/random", source: "Valorant API", color: "from-red-400 to-pink-500", hasImage: true, category: "games", powerKey: "ability_power" },
-                "Naruto Character": { icon: "🥷", description: "Ninjas com jutsus extraordinários", endpoint: "/api/naruto/random", source: "Naruto API", color: "from-purple-400 to-indigo-500", hasImage: true, category: "anime", powerKey: "jutsu_count" },
-                "Amiibo": { icon: "🎮", description: "Figuras interativas da Nintendo", endpoint: "/api/amiibo/random", source: "Amiibo API", color: "from-blue-400 to-purple-500", hasImage: true, category: "games", powerKey: "series" },
-                "Deck of Cards": { icon: "🃏", description: "Cartas de baralho tradicionais", endpoint: "/api/deckofcards/random", source: "Deck of Cards API", color: "from-red-400 to-black-500", hasImage: true, category: "games", powerKey: "value" },
-                "Studio Ghibli": { icon: "🐉", description: "Filmes de animação japoneses", endpoint: "/api/ghibli/random", source: "Studio Ghibli API", color: "from-pink-400 to-purple-500", hasImage: true, category: "movies", powerKey: "rt_score" },
-                "Magic: The Gathering": { icon: "✨", description: "Cartas do famoso jogo de estratégia", endpoint: "/api/magicthegathering/random", source: "MTG API", color: "from-purple-400 to-blue-500", hasImage: true, category: "games", powerKey: "power" },
+                "Dragon Ball": { icon: "🐉", description: "Guerreiros poderosos com ki infinito", endpoint: "/api/dragonball/random", source: "Dragon Ball API", color: "from-orange-400 to-red-500", hasImage: true, category: "anime", powerKey: "ki" },
+                "Valorant Agent": { icon: "🔫", description: "Agentes táticos com habilidades únicas", endpoint: "/api/valorant/random", source: "Valorant API", color: "from-red-400 to-pink-500", hasImage: true, category: "games", powerKey: "abilities" },
+                "Naruto Character": { icon: "🥷", description: "Ninjas com jutsus extraordinários", endpoint: "/api/naruto/random", source: "Dattebayo API", color: "from-purple-400 to-indigo-500", hasImage: true, category: "anime", powerKey: "affiliation" },
+                "Amiibo": { icon: "🎮", description: "Figuras interativas da Nintendo", endpoint: "/api/amiibo/random", source: "Amiibo API", color: "from-blue-400 to-purple-500", hasImage: true, category: "games", powerKey: "gameSeries" },
+                "Studio Ghibli": { icon: "🎬", description: "Filmes de animação japoneses", endpoint: "/api/ghibli/random", source: "Studio Ghibli API", color: "from-pink-400 to-purple-500", hasImage: true, category: "movies", powerKey: "rt_score" },
                 "NASA APOD": { icon: "🛰️", description: "Imagem astronômica do dia", endpoint: "/api/nasa-apod/random", source: "NASA API", color: "from-blue-400 to-indigo-500", hasImage: true, category: "science", powerKey: "hdurl" },
+                "RAWG Game": { icon: "🕹️", description: "Jogos do catálogo RAWG", endpoint: "/api/rawg/random", source: "RAWG API", color: "from-gray-700 to-gray-900", hasImage: true, category: "games", powerKey: "rating" },
                 "Star Wars Character": { icon: "⭐", description: "Heróis e vilões de uma galáxia distante", endpoint: "/api/starwars-character/random", source: "SWAPI", color: "from-blue-400 to-purple-500", hasImage: false, category: "movies", powerKey: "mass" },
-                "Game of Thrones": { icon: "👑", description: "Nobres e guerreiros de Westeros", endpoint: "/api/got/random", source: "Game of Thrones API", color: "from-gray-400 to-yellow-500", hasImage: false, category: "tv", powerKey: "house" },
-                "Kitsu Anime": { icon: "🎌", description: "Animes populares do catálogo Kitsu", endpoint: "/api/kitsu/random", source: "Kitsu API", color: "from-pink-400 to-red-500", hasImage: true, category: "anime", powerKey: "average_rating" },
-                "D&D Race": { icon: "🧙", description: "Raças fantásticas de mundos mágicos", endpoint: "/api/dnd-race/random", source: "D&D 5e API", color: "from-indigo-400 to-blue-500", hasImage: false, category: "games", powerKey: "speed" },
-                "Minecraft Item": { icon: "⛏️", description: "Itens do universo Minecraft", endpoint: "/api/minecraft-item/random", source: "Minecraft API", color: "from-green-400 to-gray-500", hasImage: true, category: "games", powerKey: "stack_size" },
-                "Marvel Character": { icon: "🦸", description: "Heróis e vilões do universo Marvel", endpoint: "/api/marvel/random", source: "Marvel API", color: "from-red-400 to-blue-500", hasImage: true, category: "comics", powerKey: "power" },
-                "RAWG Game": { icon: "🕹️", description: "Jogos do catálogo RAWG", endpoint: "/api/rawg/random", source: "RAWG API", color: "from-gray-700 to-gray-900", hasImage: true, category: "games", powerKey: "rating" }
+                "Game of Thrones": { icon: "👑", description: "Nobres e guerreiros de Westeros", endpoint: "/api/got/random", source: "An API of Ice and Fire", color: "from-gray-400 to-yellow-500", hasImage: false, category: "tv", powerKey: "died" },
+                "D&D Race": { icon: "🧝", description: "Raças fantásticas de mundos mágicos", endpoint: "/api/dnd-race/random", source: "D&D 5e API", color: "from-indigo-400 to-blue-500", hasImage: false, category: "games", powerKey: null },
+                "D&D Class": { icon: "⚔️", description: "Classes lendárias do universo de D&D", endpoint: "/api/dnd-class/random", source: "D&D 5e API", color: "from-green-400 to-yellow-500", hasImage: false, category: "games", powerKey: null },
+                "D&D Spell": { icon: "📜", description: "Magias poderosas do universo de D&D", endpoint: "/api/dnd-spell/random", source: "D&D 5e API", color: "from-purple-400 to-pink-500", hasImage: false, category: "games", powerKey: null },
+                "Amiibo": { icon: "🎮", description: "Figuras interativas da Nintendo", endpoint: "/api/amiibo/random", source: "Amiibo API", color: "from-blue-400 to-purple-500", hasImage: true, category: "games", powerKey: "gameSeries" },
+                "Marvel Character": { icon: "🦸", description: "Heróis e vilões do universo Marvel", endpoint: "/api/marvel/random", source: "Marvel API", color: "from-red-400 to-blue-500", hasImage: true, category: "comics", powerKey: null }
             }
         };
 
@@ -185,7 +184,8 @@
                 });
 
                 if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    const text = await response.text().catch(()=>null);
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}${text? ' - ' + text : ''}`);
                 }
                 const data = await response.json();
                 
@@ -198,17 +198,15 @@
 
             } catch (error) {
                 console.error(`❌ Erro ao buscar ${universe}:`, error);
-                AppState.apiStatus[universe] = { status: 'offline', lastUpdate: new Date().toISOString(), error: error.message, source: universeData.source };
+                AppState.apiStatus[universe] = { status: 'offline', lastUpdate: new Date().toISOString(), error: error.message, source: universeData ? universeData.source : 'desconhecido' };
                 throw error;
             }
         }
 
         async function exploreUniverse(universe) {
             const universeData = CONFIG.universes[universe];
-            if (!universeData) {
-                return;
-            }
-            
+            if (!universeData) return;
+
             const loader = document.getElementById(`loader-${universe}`);
             if (loader) loader.classList.remove('hidden');
 
@@ -233,11 +231,11 @@
         }
 
         function standardizeResponse(data, universe) {
-            const universeData = CONFIG.universes[universe];
+            const universeData = CONFIG.universes[universe] || {};
             const standardized = {
-                name: data.name || data.title || data.character || data.game_name || 'Nome não disponível',
-                description: data.description || data.bio || `Item do universo ${universe}`,
-                image_url: data.image_url || data.image || data.thumbnail || data.fullPortrait || data.background_image || null,
+                name: data.name || data.title || data.character || data.game_name || data.title || 'Nome não disponível',
+                description: data.description || data.bio || data.explanation || data.detail || `Item do universo ${universe}`,
+                image_url: data.image_url || data.image || data.thumbnail || data.fullPortrait || data.background_image || data.sprites?.other?.['official-artwork']?.front_default || null,
                 universe: universe,
                 timestamp: new Date().toISOString(),
                 rawData: data
@@ -269,13 +267,14 @@
                 "RAWG Game": { name: "Grand Theft Auto V", description: "Um dos jogos mais populares da história. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/000000/FFFFFF?text=GTA+V", battlePower: 88 },
                 "Pokemon": { name: "Pikachu", description: "Um Pokémon elétrico fofo. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/FFDE00/3B5CA8?text=Pikachu", battlePower: 70 },
             };
-            const fallback = fallbacks[universe] || { name: "Item Exemplo", description: `Item de ${universe}. Dados temporariamente indisponíveis.`, battlePower: Math.floor(Math.random() * 100) + 1 };
+            const fallback = fallbacks[universe] || { name: "Item Exemplo", description: `Item de ${universe}. Dados temporariamente indisponíveis.`, image_url: null, battlePower: Math.floor(Math.random() * 100) + 1 };
             return { ...fallback, universe: universe, source: source, isFallback: true, timestamp: new Date().toISOString() };
         }
 
         function setupCategoryFilters() {
             const categories = ['all', 'games', 'movies', 'tv', 'anime', 'science', 'comics'];
             const filterContainer = document.getElementById('filterContainer');
+            filterContainer.innerHTML = '';
             
             categories.forEach(category => {
                 const button = document.createElement('button');
@@ -306,13 +305,14 @@
             Object.entries(CONFIG.universes)
                 .filter(([universe, data]) => AppState.currentFilter === 'all' || data.category === AppState.currentFilter)
                 .forEach(([universe, data]) => {
+                    const safeId = universe.replace(/\s+/g, '-');
                     const card = document.createElement('div');
                     card.className = 'glass p-6 rounded-lg text-center cursor-pointer flex flex-col items-center justify-between transition-transform transform hover:scale-105';
                     card.innerHTML = `
                         <div class="text-4xl mb-2">${data.icon}</div>
                         <h3 class="text-xl font-bold mb-2">${universe}</h3>
                         <p class="text-gray-300 mb-2 text-sm">${data.description}</p>
-                        <div class="flex justify-between items-center mb-3">
+                        <div class="flex justify-between items-center mb-3 w-full">
                             <span class="text-xs bg-white/10 px-2 py-1 rounded">${data.category}</span>
                             <span class="text-xs ${data.hasImage ? 'text-green-400' : 'text-yellow-400'}">
                                 ${data.hasImage ? '🖼️ Com imagem' : '📝 Sem imagem'}
@@ -333,7 +333,7 @@
             const resultCard = document.createElement('div');
             resultCard.className = 'glass p-6 rounded-lg flex flex-col items-center text-center rounded-xl shadow-lg transition-transform transform hover:scale-105 result-animation';
             
-            const universeData = CONFIG.universes[universe];
+            const universeData = CONFIG.universes[universe] || {};
             const hasImage = result.image_url && universeData.hasImage;
             
             const imageHtml = hasImage ?
@@ -348,19 +348,6 @@
                 ⚡ Adicionar à Batalha
             </button>`;
             
-            let detailsHtml = '';
-            for (const key in result.rawData) {
-                if (key !== 'name' && key !== 'title' && key !== 'character' && key !== 'game_name' && key !== 'description' && key !== 'bio' && key !== 'image' && key !== 'image_url' && key !== 'thumbnail' && key !== 'fullPortrait' && key !== 'background_image') {
-                    let value = result.rawData[key];
-                    if (typeof value === 'object' && value !== null) {
-                        value = JSON.stringify(value, null, 2);
-                    }
-                    if (value) {
-                            detailsHtml += `<p><strong>${key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}:</strong> ${value}</p>`;
-                    }
-                }
-            }
-            
             resultCard.innerHTML = `
                 ${imageHtml}
                 <div class="flex justify-between items-center w-full mb-2">
@@ -372,12 +359,13 @@
                 
                 <div class="flex justify-between items-center mt-4 w-full">
                     <span class="inline-block bg-white/10 px-3 py-1 rounded-full text-sm">${universe}</span>
-                    <span class="text-xs text-gray-400">${universeData.source}</span>
+                    <span class="text-xs text-gray-400">${universeData.source || ''}</span>
                 </div>
                 
                 ${battleBtn}
             `;
             
+            // details can be shown in modal later if needed
             resultsContainer.prepend(resultCard);
         }
 
@@ -450,11 +438,12 @@
             const fighterCard = document.getElementById(`fighter${index}`);
             const clearBtn = document.getElementById(`clearFighter${index}`);
             if (fighter) {
+                const powerDisplay = (typeof fighter.battlePower === 'number') ? fighter.battlePower.toFixed ? fighter.battlePower.toFixed(2) : fighter.battlePower : fighter.battlePower;
                 fighterCard.innerHTML = `
                     ${fighter.image_url ? `<img src="${fighter.image_url}" alt="${fighter.name}" class="w-24 h-24 object-cover rounded-full mx-auto mb-2 shadow-lg ring-2 ring-purple-500">` : `<span class="text-4xl">?</span>`}
                     <h4 class="font-bold text-lg">${fighter.name}</h4>
                     <p class="text-xs text-gray-400">${fighter.universe}</p>
-                    <p class="mt-2 text-xl font-black text-white/90">Poder: ${fighter.battlePower.toFixed(2)}</p>
+                    <p class="mt-2 text-xl font-black text-white/90">Poder: ${powerDisplay}</p>
                 `;
                 clearBtn.classList.remove('hidden');
             } else {
@@ -547,9 +536,14 @@
                 } catch (error) {
                     // Ignora o erro, o status já foi atualizado
                 }
-                await new Promise(resolve => setTimeout(resolve, 500));
+                await new Promise(resolve => setTimeout(resolve, 300));
             }
             updateAPIStatusDisplay();
+        }
+
+        // Modal helpers (opcional)
+        function closeModal() {
+            document.getElementById('detailsModal').classList.add('hidden');
         }
     </script>
 </body>
