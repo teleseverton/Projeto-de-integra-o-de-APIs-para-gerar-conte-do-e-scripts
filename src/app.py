@@ -5,523 +5,425 @@ import base64
 import logging
 import hashlib
 import time
-import re
-from datetime import datetime, timedelta # Adicionado 'timedelta'
 from dotenv import load_dotenv
 from flask import Flask, jsonify, render_template, request
 from flask_cors import CORS
 
-# Configure advanced logging
-logging.basicConfig(
-    level=logging.INFO, 
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
-    handlers=[
-        logging.FileHandler('api_debug.log'),
-        logging.StreamHandler()
-    ]
-)
-
-logger = logging.getLogger(__name__)
+# Configure basic logging
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
 # Carrega as variáveis do arquivo .env
 load_dotenv()
 
 # --- Variáveis de Ambiente ---
 NASA_API_KEY = os.environ.get("NASA_API_KEY")
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
+API_KEY = os.environ.get("GEMINI_API_KEY")
 RAWG_API_KEY = os.environ.get("RAWG_API_KEY")
 MARVEL_PUBLIC_KEY = os.environ.get("MARVEL_PUBLIC_KEY")
 MARVEL_PRIVATE_KEY = os.environ.get("MARVEL_PRIVATE_KEY")
 
+# URL do endpoint da API do Gemini para texto e visão
 GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent"
 
-# --- FUNÇÕES UTILITÁRIAS ---
-def extract_keywords(text, max_words=5):
-    """Extrai palavras-chave de um texto"""
-    if not text:
-        return []
-    words = re.findall(r'\b[a-zA-Z]{4,}\b', text.lower())
-    word_freq = {}
-    for word in words:
-        word_freq[word] = word_freq.get(word, 0) + 1
-    return sorted(word_freq, key=word_freq.get, reverse=True)[:max_words]
-
-def calculate_comprehensive_power(data, universe):
-    """Calcula poder de batalha baseado no universo e dados"""
-    power_rules = {
-        'Pokemon': lambda d: sum(d.get('detailed_info', {}).get('stats', {}).values()) if d.get('detailed_info', {}).get('stats') else 500,
-        'Rick and Morty': lambda d: d.get('detailed_info', {}).get('episode_count', 0) * 15 + (150 if 'Alive' in str(d.get('detailed_info', {}).get('status')) else 75),
-        'Dragon Ball': lambda d: d.get('detailed_info', {}).get('max_ki', 0) or d.get('detailed_info', {}).get('ki', 0) or 8000,
-        'Valorant Agent': lambda d: len(d.get('detailed_info', {}).get('abilities', [])) * 30 + 200,
-        'Naruto Character': lambda d: len(d.get('detailed_info', {}).get('jutsu', [])) * 25 + len(d.get('detailed_info', {}).get('affiliations', [])) * 20,
-        'Marvel Character': lambda d: d.get('detailed_info', {}).get('comics_available', 0) * 3 + d.get('detailed_info', {}).get('series_available', 0) * 4,
-        'Star Wars Character': lambda d: (int(d.get('detailed_info', {}).get('mass', 0)) if str(d.get('detailed_info', {}).get('mass', '0')).isdigit() else 70) * 10,
-        'NASA APOD': lambda d: len(d.get('description', '').split()) * 2,
-        'RAWG Game': lambda d: (d.get('detailed_info', {}).get('rating', 0) * 25) + (d.get('detailed_info', {}).get('metacritic', 0) or 0),
-        'Studio Ghibli': lambda d: int(d.get('detailed_info', {}).get('rt_score', 0)) * 2,
-    }
-    
-    calculator = power_rules.get(universe, lambda d: random.randint(50, 1000))
-    return min(calculator(data), 10000)  # Cap at 10000
-
-# --- FUNÇÕES DE API MELHORADAS ---
-
-def get_random_pokemon_enhanced():
-    """Pokémon com stats completos, tipos, habilidades, etc."""
+# --- Funções de API integradas ---
+def get_random_valorant_agent():
+    """
+    Busca um agente aleatório do Valorant com todos os detalhes (descrição, habilidades, etc).
+    """
     try:
-        total_pokemon = 1025
-        random_id = random.randint(1, total_pokemon)
-        
-        response = requests.get(f"https://pokeapi.co/api/v2/pokemon/{random_id}", timeout=10)
-        response.raise_for_status()
-        pokemon_data = response.json()
-        
-        # Busca espécie para descrição
-        species_response = requests.get(f"https://pokeapi.co/api/v2/pokemon-species/{random_id}", timeout=10)
-        species_data = species_response.json() if species_response.ok else {}
-        
-        # Descrição em português
-        description_pt = next((flavor['flavor_text'].replace('\n', ' ') 
-                               for flavor in species_data.get('flavor_text_entries', []) 
-                               if flavor['language']['name'] == 'pt'), None)
-        
-        # Processa stats
-        stats = {stat['stat']['name']: stat['base_stat'] for stat in pokemon_data['stats']}
-        types = [t['type']['name'] for t in pokemon_data['types']]
-        abilities = [a['ability']['name'] for a in pokemon_data['abilities']]
-        
-        return {
-            "name": pokemon_data['name'].capitalize(),
-            "description": description_pt or f"Pokémon {', '.join(types)} tipo. #{random_id}",
-            "image_url": pokemon_data['sprites']['other']['official-artwork']['front_default'],
-            "detailed_info": {
-                "id": random_id,
-                "types": types,
-                "abilities": abilities,
-                "stats": stats,
-                "height": f"{pokemon_data['height'] / 10}m",
-                "weight": f"{pokemon_data['weight'] / 10}kg",
-                "base_experience": pokemon_data.get('base_experience', 'N/A'),
-                "moves_available": len(pokemon_data.get('moves', [])),
-                "official_artwork": pokemon_data['sprites']['other']['official-artwork']['front_default']
-            },
-            "source": "PokeAPI",
-            "universe": "Pokemon"
-        }
-    except Exception as e:
-        logger.error(f"Erro PokeAPI: {e}")
-        return None
-
-def get_random_rick_and_morty_enhanced():
-    """Rick and Morty com localização, episódios, etc."""
-    try:
-        # Primeiro busca o total de personagens
-        response = requests.get("https://rickandmortyapi.com/api/character", timeout=10)
-        response.raise_for_status()
-        total_characters = response.json()['info']['count']
-        
-        # Busca personagem aleatório diretamente por ID
-        random_id = random.randint(1, total_characters)
-        char_response = requests.get(f"https://rickandmortyapi.com/api/character/{random_id}", timeout=10)
-        char_response.raise_for_status()
-        character = char_response.json()
-        
-        return {
-            "name": character['name'],
-            "description": f"{character['species']} - {character['status']} | Origem: {character['origin']['name']}",
-            "image_url": character['image'],
-            "detailed_info": {
-                "id": character['id'],
-                "species": character['species'],
-                "status": character['status'],
-                "gender": character['gender'],
-                "origin": character['origin']['name'],
-                "location": character['location']['name'],
-                "episode_count": len(character['episode']),
-                "first_seen": f"Episódio {character['episode'][0].split('/')[-1]}" if character['episode'] else 'N/A',
-                "dimension": "Desconhecida"  # API não fornece diretamente
-            },
-            "source": "Rick and Morty API",
-            "universe": "Rick and Morty"
-        }
-    except Exception as e:
-        logger.error(f"Erro Rick and Morty API: {e}")
-        return None
-
-def get_random_dragonball_enhanced():
-    """Dragon Ball com transformações, técnicas, etc."""
-    try:
-        response = requests.get("https://dragonball-api.com/api/characters?limit=100", timeout=10)
-        response.raise_for_status()
-        data = response.json()
-        characters = data.get('items', []) if 'items' in data else data
-        
-        if not characters:
-            return None
-            
-        character = random.choice(characters)
-        char_id = character.get('id')
-        
-        # Busca detalhes específicos se possível
-        details = {}
-        if char_id:
-            try:
-                details_response = requests.get(f"https://dragonball-api.com/api/characters/{char_id}", timeout=10)
-                if details_response.ok:
-                    details = details_response.json()
-            except:
-                pass  # Ignora erro nos detalhes
-        
-        return {
-            "name": character.get('name', 'Unknown'),
-            "description": f"Raça: {character.get('race', 'N/A')} | Ki: {character.get('ki', 'N/A')}",
-            "image_url": character.get('image'),
-            "detailed_info": {
-                "id": char_id,
-                "race": character.get('race'),
-                "gender": character.get('gender'),
-                "ki": character.get('ki'),
-                "max_ki": character.get('maxKi'),
-                "affiliation": character.get('affiliation'),
-                "description": character.get('description'),
-                "transformations": details.get('transformations', []),
-                "techniques": details.get('techniques', [])
-            },
-            "source": "Dragon Ball API",
-            "universe": "Dragon Ball"
-        }
-    except Exception as e:
-        logger.error(f"Erro Dragon Ball API: {e}")
-        return None
-
-def get_random_valorant_agent_enhanced():
-    """Valorant com habilidades detalhadas, role, etc."""
-    try:
-        response = requests.get("https://valorant-api.com/v1/agents?isPlayableCharacter=true", timeout=10)
+        response = requests.get("https://valorant-api.com/v1/agents?isPlayableCharacter=true")
         response.raise_for_status()
         agents = response.json().get('data', [])
-        
+
         if not agents:
             return None
 
-        agent = random.choice(agents)
+        random_agent_data = random.choice(agents)
+        agent_uuid = random_agent_data['uuid']
+
+        agent_details_response = requests.get(f"https://valorant-api.com/v1/agents/{agent_uuid}?language=pt-BR")
+        agent_details_response.raise_for_status()
+        agent_details = agent_details_response.json().get('data', {})
         
-        # Processa habilidades
-        abilities = []
-        for ability in agent.get('abilities', []):
-            if ability.get('displayIcon'):
-                abilities.append({
-                    'name': ability['displayName'],
-                    'description': ability.get('description', ''),
-                    'icon': ability['displayIcon']
-                })
-        
+        description = agent_details.get("description", "Sem descrição.")
+
         return {
-            "name": agent['displayName'],
-            "description": agent.get('description', 'Agente tático de Valorant'),
-            "image_url": agent.get('fullPortrait'),
-            "detailed_info": {
-                "id": agent.get('uuid'),
-                "role": agent.get('role', {}).get('displayName', 'N/A'),
-                "abilities": abilities,
-                "role_icon": agent.get('role', {}).get('displayIcon'),
-                "background": agent.get('background'),
-                "is_playable": agent.get('isPlayableCharacter', True),
-                "ability_count": len(abilities)
-            },
-            "source": "Valorant API",
-            "universe": "Valorant Agent"
+            "name": agent_details.get("displayName"),
+            "description": description,
+            "image_url": agent_details.get("fullPortrait"),
         }
-    except Exception as e:
-        logger.error(f"Erro Valorant API: {e}")
+    except requests.exceptions.RequestException as e:
+        logging.error(f"Erro ao obter dados do Valorant: {e}")
         return None
 
-def get_random_naruto_character_enhanced():
-    """Naruto com jutsus, afiliações, etc."""
+def get_random_rick_and_morty_character_real():
+    """
+    Busca um personagem aleatório real da API de Rick and Morty.
+    """
     try:
-        response = requests.get("https://dattebayo-api.onrender.com/characters", timeout=10)
+        response = requests.get("https://rickandmortyapi.com/api/character")
         response.raise_for_status()
-        data = response.json()
-        characters = data.get("characters", [])
+        total_pages = response.json()['info']['pages']
+        random_page = random.randint(1, total_pages)
         
+        page_response = requests.get(f"https://rickandmortyapi.com/api/character/?page={random_page}")
+        page_response.raise_for_status()
+        characters = page_response.json()['results']
+        
+        character = random.choice(characters)
+        return {
+            "name": character.get("name"),
+            "description": f"Espécie: {character.get('species')}, Status: {character.get('status')}",
+            "image_url": character.get("image")
+        }
+    except requests.exceptions.RequestException as e:
+        logging.error(f"Erro ao obter dados de Rick and Morty: {e}")
+        return None
+
+def get_random_naruto_character_real():
+    """
+    Busca um personagem aleatório real da API de Naruto.
+    """
+    try:
+        response = requests.get("https://dattebayo-api.onrender.com/characters")
+        response.raise_for_status()
+        characters = response.json().get("characters", [])
         if not characters:
             return None
             
-        character = random.choice(characters)
+        random_character = random.choice(characters)
+        clan = ", ".join(random_character.get("clan", [])) if isinstance(random_character.get("clan"), list) else random_character.get("clan", "N/A")
+        affiliation = ", ".join(random_character.get("affiliation", [])) if isinstance(random_character.get("affiliation"), list) else random_character.get("affiliation", "N/A")
         
-        # Processa dados do personagem
-        clan = ", ".join(character.get("clan", [])) if isinstance(character.get("clan"), list) else character.get("clan", "N/A")
-        affiliation = ", ".join(character.get("affiliation", [])) if isinstance(character.get("affiliation"), list) else character.get("affiliation", "N/A")
-        jutsus = character.get("jutsu", [])[:5] if character.get("jutsu") else []
-        
+        image_url = random_character.get("images", [None])[0] if random_character.get("images") else None
+
         return {
-            "name": character.get("name", "Unknown"),
-            "description": f"Clã: {clan} | Afiliação: {affiliation}",
-            "image_url": character.get("images", [None])[0] if character.get("images") else None,
-            "detailed_info": {
-                "id": character.get("id"),
-                "clan": clan,
-                "affiliations": character.get("affiliation", []),
-                "classification": character.get("classification", "N/A"),
-                "team": character.get("team", "N/A"),
-                "birthdate": character.get("birthdate", "N/A"),
-                "sex": character.get("sex", "N/A"),
-                "jutsu": jutsus,
-                "nature_types": character.get("natureType", [])
-            },
-            "source": "Dattebayo API",
-            "universe": "Naruto Character"
+            "name": random_character.get("name"),
+            "description": f"Clã: {clan}, Afiliação: {affiliation}",
+            "image_url": image_url
         }
-    except Exception as e:
-        logger.error(f"Erro Naruto API: {e}")
+    except requests.exceptions.RequestException as e:
+        logging.error(f"Erro ao obter dados de Naruto: {e}")
         return None
 
-def get_random_marvel_character_enhanced():
-    """Marvel com comics, séries, histórias completas."""
+def get_random_dragonball_character_real():
+    """
+    Busca um personagem aleatório real da API de Dragon Ball.
+    """
+    try:
+        response = requests.get("https://dragonball-api.com/api/characters")
+        response.raise_for_status()
+        characters = response.json().get("items", [])
+        if not characters:
+            return None
+            
+        random_character = random.choice(characters)
+        return {
+            "name": random_character.get("name"),
+            "description": f"Raça: {random_character.get('race')}, Ki: {random_character.get('ki')}",
+            "image_url": random_character.get("image")
+        }
+    except requests.exceptions.RequestException as e:
+        logging.error(f"Erro ao obter dados de Dragon Ball: {e}")
+        return None
+
+def get_random_star_wars_people_real():
+    """
+    Busca uma pessoa aleatória da API de Star Wars, lidando com paginação.
+    """
+    try:
+        response = requests.get("https://swapi.dev/api/people/")
+        response.raise_for_status()
+        count = response.json().get('count', 0)
+        random_id = random.randint(1, count)
+        
+        person_response = requests.get(f"https://swapi.dev/api/people/{random_id}/")
+        person_response.raise_for_status()
+        random_person = person_response.json()
+        
+        return {
+            "name": random_person.get("name"),
+            "description": f"Gênero: {random_person.get('gender')}, Planeta Natal: {random_person.get('homeworld')}",
+            "image_url": None
+        }
+    except requests.exceptions.RequestException as e:
+        logging.error(f"Erro ao obter dados de Star Wars People: {e}")
+        return None
+
+def get_random_got_character_real():
+    """
+    Busca um personagem aleatório real da API de Gelo e Fogo.
+    """
+    try:
+        response = requests.get("https://anapioficeandfire.com/api/characters?page=1&pageSize=50")
+        response.raise_for_status()
+        
+        # A API não tem um endpoint para contagem total. Usamos um ID aleatório.
+        random_id = random.randint(1, 2138)
+        
+        character_response = requests.get(f"https://anapioficeandfire.com/api/characters/{random_id}")
+        character_response.raise_for_status()
+        character = character_response.json()
+        
+        return {
+            "name": character.get("name") or "Desconhecido",
+            "description": f"Gênero: {character.get('gender') or 'N/A'}, Causa da Morte: {character.get('died') or 'Vivo'}",
+            "image_url": None
+        }
+    except requests.exceptions.RequestException as e:
+        logging.error(f"Erro ao obter dados de Game of Thrones: {e}")
+        return None
+
+def get_nasa_apod(key): 
+    """
+    Busca a Imagem Astronômica do Dia da NASA.
+    """
+    try:
+        response = requests.get(f"https://api.nasa.gov/planetary/apod?api_key={key}")
+        response.raise_for_status()
+        apod_data = response.json()
+        return {
+            "name": apod_data.get("title"),
+            "description": apod_data.get("explanation"),
+            "image_url": apod_data.get("url")
+        }
+    except requests.exceptions.RequestException as e:
+        logging.error(f"Erro ao obter dados do NASA APOD: {e}")
+        return None
+        
+def get_random_pokemon_details():
+    """
+    Busca um Pokémon aleatório real da PokeAPI.
+    """
+    try:
+        response = requests.get("https://pokeapi.co/api/v2/pokemon-species/?limit=0")
+        response.raise_for_status()
+        total_count = response.json()['count']
+        random_id = random.randint(1, total_count)
+        
+        pokemon_response = requests.get(f"https://pokeapi.co/api/v2/pokemon/{random_id}")
+        pokemon_response.raise_for_status()
+        pokemon_data = pokemon_response.json()
+        
+        return {
+            "name": pokemon_data.get("name").capitalize(),
+            "description": f"Peso: {pokemon_data.get('weight')}hg, Altura: {pokemon_data.get('height')}dm",
+            "image_url": pokemon_data.get("sprites", {}).get("other", {}).get("official-artwork", {}).get("front_default")
+        }
+    except requests.exceptions.RequestException as e:
+        logging.error(f"Erro ao obter dados do Pokémon: {e}")
+        return None
+
+def get_dnd_races_real():
+    try:
+        response = requests.get("https://www.dnd5eapi.co/api/races")
+        response.raise_for_status()
+        races = response.json().get("results", [])
+        if not races:
+            return None
+        random_race = random.choice(races)
+        return {"name": random_race['name'], "description": "Uma raça do universo de D&D.", "image_url": None}
+    except requests.exceptions.RequestException as e:
+        logging.error(f"Erro ao obter dados de D&D Races: {e}")
+        return None
+
+def get_dnd_classes_real():
+    try:
+        response = requests.get("https://www.dnd5eapi.co/api/classes")
+        response.raise_for_status()
+        classes = response.json().get("results", [])
+        if not classes:
+            return None
+        random_class = random.choice(classes)
+        return {"name": random_class['name'], "description": "Uma classe do universo de D&D.", "image_url": None}
+    except requests.exceptions.RequestException as e:
+        logging.error(f"Erro ao obter dados de D&D Classes: {e}")
+        return None
+
+def get_dnd_spells_real():
+    try:
+        response = requests.get("https://www.dnd5eapi.co/api/spells")
+        response.raise_for_status()
+        spells = response.json().get("results", [])
+        if not spells:
+            return None
+        random_spell = random.choice(spells)
+        return {"name": random_spell['name'], "description": "Um feitiço do universo de D&D.", "image_url": None}
+    except requests.exceptions.RequestException as e:
+        logging.error(f"Erro ao obter dados de D&D Spells: {e}")
+        return None
+
+def get_random_ghibli_film_real():
+    try:
+        response = requests.get("https://ghibliapi.vercel.app/films")
+        response.raise_for_status()
+        films = response.json()
+        if not films:
+            return None
+        random_film = random.choice(films)
+        return {"name": random_film.get('title'), "description": random_film.get('description'), "image_url": random_film.get("image")}
+    except requests.exceptions.RequestException as e:
+        logging.error(f"Erro ao obter dados de Ghibli Films: {e}")
+        return None
+
+def get_random_amiibo_real():
+    try:
+        response = requests.get("https://www.amiiboapi.com/api/amiibo/")
+        response.raise_for_status()
+        amiibos = response.json().get("amiibo", [])
+        if not amiibos:
+            return None
+        random_amiibo = random.choice(amiibos)
+        return {"name": random_amiibo.get('name'), "description": f"Série de Jogo: {random_amiibo.get('gameSeries')}", "image_url": random_amiibo.get("image")}
+    except requests.exceptions.RequestException as e:
+        logging.error(f"Erro ao obter dados de Amiibo: {e}")
+        return None
+
+def get_random_rawg_game():
+    """
+    Busca um jogo aleatório da API RAWG, de forma mais robusta.
+    """
+    if not RAWG_API_KEY:
+        return {"error": "RAWG_API_KEY não está configurada."}
+
+    try:
+        # Etapa 1: Obter o número total de jogos.
+        response_count = requests.get(f"https://api.rawg.io/api/games?key={RAWG_API_KEY}&page_size=1")
+        response_count.raise_for_status()
+        total_games = response_count.json().get('count', 0)
+
+        if total_games == 0:
+            return None
+
+        # Etapa 2: Escolher um offset aleatório.
+        random_offset = random.randint(0, total_games - 1)
+
+        # Etapa 3: Fazer a requisição para o jogo com o offset aleatório.
+        response_game = requests.get(f"https://api.rawg.io/api/games?key={RAWG_API_KEY}&page_size=1&page={random_offset // 20 + 1}")
+        response_game.raise_for_status()
+        
+        games = response_game.json().get('results', [])
+        
+        if not games:
+            return None
+        
+        random_game = games[0]
+        return {
+            "name": random_game.get("name"),
+            "description": f"Lançamento: {random_game.get('released')}",
+            "image_url": random_game.get("background_image")
+        }
+    except requests.exceptions.RequestException as e:
+        logging.error(f"Erro ao obter dados da RAWG: {e}")
+        return None
+
+def get_random_marvel_character():
+    """
+    Busca um personagem aleatório da API da Marvel.
+    Requer chaves públicas e privadas.
+    """
     if not MARVEL_PUBLIC_KEY or not MARVEL_PRIVATE_KEY:
         return {"error": "Chaves da API da Marvel não configuradas."}
     
     try:
         ts = str(time.time())
-        hash_string = hashlib.md5((ts + MARVEL_PRIVATE_KEY + MARVEL_PUBLIC_KEY).encode()).hexdigest()
+        combined_string = ts + MARVEL_PRIVATE_KEY + MARVEL_PUBLIC_KEY
+        hash_string = hashlib.md5(combined_string.encode('utf-8')).hexdigest()
         
-        # Busca personagem aleatório
-        offset = random.randint(0, 1500)
-        response = requests.get(
-            "https://gateway.marvel.com:443/v1/public/characters",
-            params={
-                'ts': ts,
-                'apikey': MARVEL_PUBLIC_KEY,
-                'hash': hash_string,
-                'limit': 1,
-                'offset': offset
-            },
-            timeout=10
+        # A API não tem um endpoint para contagem total. O limite é de 100 itens por request.
+        # Vamos buscar uma página aleatória e depois um personagem dela.
+        total_characters_response = requests.get(
+            f"https://gateway.marvel.com:443/v1/public/characters?ts={ts}&apikey={MARVEL_PUBLIC_KEY}&hash={hash_string}&limit=1"
         )
-        response.raise_for_status()
-        data = response.json()
-        character = data['data']['results'][0]
+        total_characters_response.raise_for_status()
+        total_characters = total_characters_response.json().get("data", {}).get("total", 0)
         
-        return {
-            "name": character['name'],
-            "description": character.get('description', 'Personagem do Universo Marvel'),
-            "image_url": f"{character['thumbnail']['path']}/portrait_uncanny.{character['thumbnail']['extension']}",
-            "detailed_info": {
-                "id": character['id'],
-                "comics_available": character['comics']['available'],
-                "series_available": character['series']['available'],
-                "stories_available": character['stories']['available'],
-                "events_available": character['events']['available'],
-                "modified": character['modified'],
-                "resource_uri": character['resourceURI'],
-                "urls": character.get('urls', [])
-            },
-            "source": "Marvel API",
-            "universe": "Marvel Character"
-        }
-    except Exception as e:
-        logger.error(f"Erro Marvel API: {e}")
-        return None
-
-def get_nasa_apod_enhanced():
-    """NASA APOD com dados astronômicos detalhados."""
-    if not NASA_API_KEY:
-        return {"error": "NASA_API_KEY não configurada."}
-    
-    try:
-        # Tenta buscar APOD de data aleatória (últimos 5 anos)
-        days_back = random.randint(0, 1825)  # 5 anos
-        random_date = (datetime.now() - timedelta(days=days_back)).strftime('%Y-%m-%d')
-        
-        response = requests.get(
-            f"https://api.nasa.gov/planetary/apod",
-            params={'api_key': NASA_API_KEY, 'date': random_date, 'thumbs': True},
-            timeout=10
-        )
-        
-        if response.status_code == 400:
-            # Se data inválida, usa APOD atual
-            response = requests.get(
-                f"https://api.nasa.gov/planetary/apod",
-                params={'api_key': NASA_API_KEY, 'thumbs': True},
-                timeout=10
-            )
-        
-        response.raise_for_status()
-        apod_data = response.json()
-        
-        # Processa URL da mídia
-        image_url = apod_data.get('url')
-        if apod_data.get('media_type') == 'video':
-            image_url = apod_data.get('thumbnail_url', image_url)
-        
-        return {
-            "name": apod_data['title'],
-            "description": apod_data['explanation'][:250] + "..." if len(apod_data['explanation']) > 250 else apod_data['explanation'],
-            "image_url": image_url,
-            "detailed_info": {
-                "date": apod_data['date'],
-                "media_type": apod_data.get('media_type', 'image'),
-                "hd_url": apod_data.get('hdurl'),
-                "copyright": apod_data.get('copyright', 'NASA'),
-                "keywords": extract_keywords(apod_data['explanation']),
-                "concepts": extract_keywords(apod_data['explanation'], 8)
-            },
-            "source": "NASA API",
-            "universe": "NASA APOD"
-        }
-    except Exception as e:
-        logger.error(f"Erro NASA APOD: {e}")
-        return None
-
-def get_random_rawg_game_enhanced():
-    """RAWG Game com informações completas do jogo."""
-    if not RAWG_API_KEY:
-        return {"error": "RAWG_API_KEY não configurada."}
-    
-    try:
-        # Busca jogos populares
-        response = requests.get(
-            "https://api.rawg.io/api/games",
-            params={
-                'key': RAWG_API_KEY,
-                'page_size': 40,
-                'ordering': '-added',
-                'metacritic': '50,100'
-            },
-            timeout=10
-        )
-        response.raise_for_status()
-        games = response.json()['results']
-        
-        if not games:
+        if total_characters == 0:
             return None
             
-        game = random.choice(games)
+        offset = random.randint(0, total_characters - 1)
         
-        # Busca detalhes adicionais
-        details_response = requests.get(
-            f"https://api.rawg.io/api/games/{game['id']}",
-            params={'key': RAWG_API_KEY},
-            timeout=10
+        response = requests.get(
+            f"https://gateway.marvel.com:443/v1/public/characters?ts={ts}&apikey={MARVEL_PUBLIC_KEY}&hash={hash_string}&offset={offset}&limit=1"
         )
-        details = details_response.json() if details_response.ok else {}
-        
-        return {
-            "name": game['name'],
-            "description": game.get('description_raw', 'Jogo de vídeo game')[:200] + "...",
-            "image_url": game['background_image'],
-            "detailed_info": {
-                "id": game['id'],
-                "released": game.get('released'),
-                "rating": game.get('rating'),
-                "metacritic": game.get('metacritic'),
-                "playtime": game.get('playtime'),
-                "genres": [genre['name'] for genre in game.get('genres', [])],
-                "platforms": [platform['platform']['name'] for platform in game.get('platforms', [])],
-                "developers": [dev['name'] for dev in details.get('developers', [])],
-                "publishers": [pub['name'] for pub in details.get('publishers', [])],
-                "website": details.get('website')
-            },
-            "source": "RAWG API",
-            "universe": "RAWG Game"
-        }
-    except Exception as e:
-        logger.error(f"Erro RAWG API: {e}")
-        return None
-
-def get_random_ghibli_film_enhanced():
-    """Studio Ghibli com informações completas do filme."""
-    try:
-        response = requests.get("https://ghibliapi.vercel.app/films", timeout=10)
         response.raise_for_status()
-        films = response.json()
+        character = response.json().get("data", {}).get("results", [None])[0]
         
-        if not films:
+        if not character:
             return None
-            
-        film = random.choice(films)
-        
+
+        description = character.get("description") or "Sem descrição disponível."
+        image_url = f"{character.get('thumbnail', {}).get('path')}/standard_fantastic.{character.get('thumbnail', {}).get('extension')}"
+
         return {
-            "name": film.get('title', 'Unknown'),
-            "description": film.get('description', 'Filme do Studio Ghibli')[:200] + "...",
-            "image_url": film.get('image'),
-            "detailed_info": {
-                "id": film.get('id'),
-                "original_title": film.get('original_title'),
-                "original_title_romanised": film.get('original_title_romanised'),
-                "director": film.get('director'),
-                "producer": film.get('producer'),
-                "release_date": film.get('release_date'),
-                "running_time": film.get('running_time'),
-                "rt_score": film.get('rt_score'),
-                "locations": film.get('locations', []),
-                "vehicles": film.get('vehicles', [])
-            },
-            "source": "Studio Ghibli API",
-            "universe": "Studio Ghibli"
+            "name": character.get("name"),
+            "description": description,
+            "image_url": image_url
         }
-    except Exception as e:
-        logger.error(f"Erro Studio Ghibli API: {e}")
+    except requests.exceptions.RequestException as e:
+        logging.error(f"Erro ao obter dados da Marvel: {e}")
         return None
-
-def get_random_amiibo_enhanced():
-    """Amiibo com informações completas."""
-    try:
-        response = requests.get("https://www.amiiboapi.com/api/amiibo/", timeout=10)
-        response.raise_for_status()
-        amiibos = response.json().get("amiibo", [])
-        
-        if not amiibos:
-            return None
-            
-        amiibo = random.choice(amiibos)
-        
-        return {
-            "name": amiibo.get('name', 'Unknown'),
-            "description": f"Série: {amiibo.get('gameSeries', 'N/A')} | Personagem: {amiibo.get('character', 'N/A')}",
-            "image_url": amiibo.get('image'),
-            "detailed_info": {
-                "head": amiibo.get('head'),
-                "tail": amiibo.get('tail'),
-                "type": amiibo.get('type'),
-                "game_series": amiibo.get('gameSeries'),
-                "amiibo_series": amiibo.get('amiiboSeries'),
-                "character": amiibo.get('character'),
-                "release_na": amiibo.get('release', {}).get('na'),
-                "release_jp": amiibo.get('release', {}).get('jp'),
-                "release_eu": amiibo.get('release', {}).get('eu')
-            },
-            "source": "Amiibo API",
-            "universe": "Amiibo"
-        }
-    except Exception as e:
-        logger.error(f"Erro Amiibo API: {e}")
-        return None
-
-# ... (continuam as outras APIs: Star Wars, Game of Thrones, D&D, etc.)
-
-# DICIONÁRIO ATUALIZADO DE APIS
-DYNAMIC_API_MAP = {
-    "pokemon": get_random_pokemon_enhanced,
-    "rickandmorty": get_random_rick_and_morty_enhanced,
-    "dragonball": get_random_dragonball_enhanced,
-    "valorant": get_random_valorant_agent_enhanced,
-    "naruto": get_random_naruto_character_enhanced,
-    "marvel": get_random_marvel_character_enhanced,
-    "nasa-apod": get_nasa_apod_enhanced,
-    "rawg": get_random_rawg_game_enhanced,
-    "ghibli": get_random_ghibli_film_enhanced,
-    "amiibo": get_random_amiibo_enhanced,
-    # ... (outras APIs)
-}
 
 app = Flask(__name__)
 CORS(app)
 
+# Dicionários de API para cada faixa etária
+APIS_LIVRE = {
+    "Pokemon": get_random_pokemon_details,
+    "Rick and Morty": get_random_rick_and_morty_character_real,
+    "Star Wars Character": get_random_star_wars_people_real,
+    "D&D Race": get_dnd_races_real,
+    "D&D Class": get_dnd_classes_real,
+    "D&D Spell": get_dnd_spells_real,
+    "Dragon Ball": get_random_dragonball_character_real,
+    "Studio Ghibli": get_random_ghibli_film_real,
+    "Amiibo": get_random_amiibo_real,
+    "NASA APOD": lambda: get_nasa_apod(NASA_API_KEY),
+    "RAWG Games": get_random_rawg_game,
+}
+
+APIS_13_ANOS = {
+    **APIS_LIVRE,
+    "Game of Thrones": get_random_got_character_real,
+    "Valorant Agent": get_random_valorant_agent,
+}
+
+APIS_18_ANOS = {
+    **APIS_13_ANOS,
+    "Marvel Character": get_random_marvel_character,
+}
+
+# Dicionário de rotas dinâmicas
+DYNAMIC_API_MAP = {
+    "pokemon": get_random_pokemon_details,
+    "rickandmorty": get_random_rick_and_morty_character_real,
+    "starwars-character": get_random_star_wars_people_real,
+    "dnd-race": get_dnd_races_real,
+    "dnd-class": get_dnd_classes_real,
+    "dnd-spell": get_dnd_spells_real,
+    "dragonball": get_random_dragonball_character_real,
+    "valorant": get_random_valorant_agent,
+    "naruto": get_random_naruto_character_real,
+    "ghibli": get_random_ghibli_film_real,
+    "amiibo": get_random_amiibo_real,
+    "nasa-apod": lambda: get_nasa_apod(NASA_API_KEY),
+    "got": get_random_got_character_real,
+    "rawg": get_random_rawg_game,
+    "marvel": get_random_marvel_character,
+}
+
+@app.route('/')
+def home():
+    """Renderiza a página inicial do gerador de crossover."""
+    return render_template('index.html')
+
+# --- Nova rota dinâmica para qualquer API individual ---
 @app.route("/api/<api_name>/random", methods=["GET"])
 def get_random_item_from_api(api_name):
-    """Endpoint dinâmico melhorado"""
+    """
+    Endpoint dinâmico para buscar um item aleatório de qualquer API.
+    A API é determinada pelo parâmetro na URL.
+    """
     api_func = DYNAMIC_API_MAP.get(api_name)
 
     if not api_func:
@@ -530,17 +432,169 @@ def get_random_item_from_api(api_name):
     try:
         item = api_func()
         if item:
-            # Calcula poder de batalha
-            universe_name = item.get('universe', api_name)
-            item['battle_power'] = calculate_comprehensive_power(item, universe_name)
-            item['timestamp'] = datetime.now().isoformat()
-            
             return jsonify(item)
         else:
             return jsonify({"error": f"Não foi possível obter um item da API {api_name}."}), 500
     except Exception as e:
-        logger.error(f"Erro ao chamar a API '{api_name}': {e}")
-        return jsonify({"error": f"Ocorreu um erro ao obter o item da API {api_name}."}), 500
+        logging.error(f"Erro ao chamar a API '{api_name}': {e}")
+        return jsonify({"error": f"Ocorreu um erro ao obter o item da API {api_name}. Por favor, tente novamente."}), 500
+
+# --- Rotas de Crossover ---
+@app.route("/api/crossover/by-universe/<universe_name>", methods=["GET"])
+def get_crossover_by_universe(universe_name):
+    """
+    Endpoint para buscar um crossover entre um universo fixo e um universo aleatório.
+    """
+    apis_map = {**APIS_LIVRE, **APIS_13_ANOS, **APIS_18_ANOS}
+    universe_name = requests.utils.unquote(universe_name)
+    
+    if universe_name not in apis_map:
+        return jsonify({"error": f"Universo '{universe_name}' não encontrado."}), 404
+
+    api1_func = apis_map[universe_name]
+    api_list = list(apis_map.keys())
+    
+    api2_name = random.choice(api_list)
+    while api2_name == universe_name:
+        api2_name = random.choice(api_list)
+    api2_func = apis_map[api2_name]
+
+    try:
+        item1 = api1_func()
+        item2 = api2_func()
+
+        if item1 and item2:
+            return jsonify({
+                "crossover_data": {
+                    "universe1": universe_name,
+                    "universe2": api2_name,
+                    "item1": item1,
+                    "item2": item2
+                }
+            })
+    except Exception as e:
+        logging.error(f"Erro ao gerar crossover entre '{universe_name}' e '{api2_name}': {e}")
+        return jsonify({"error": "Não foi possível gerar um crossover. Algumas APIs podem estar offline."}), 500
+
+    return jsonify({"error": "Não foi possível gerar um crossover. Os itens não foram encontrados."}), 500
+
+# --- Rotas de Faixa Etária ---
+@app.route("/api/crossover/random", methods=["GET"])
+def get_random_crossover_default():
+    return get_random_crossover_by_age(18)
+
+@app.route("/api/crossover/random/<int:age>", methods=["GET"])
+def get_random_crossover_by_age(age):
+    api_list = {}
+    if age < 13:
+        api_list = APIS_LIVRE
+    elif 13 <= age < 18:
+        api_list = APIS_13_ANOS
+    else:
+        api_list = APIS_18_ANOS
+
+    if not api_list:
+        return jsonify({"error": "Nenhuma API disponível para esta faixa etária."}), 404
+
+    api_names = list(api_list.keys())
+    if len(api_names) < 2:
+        return jsonify({"error": "Não há APIs suficientes para um crossover nesta faixa etária."}), 500
+        
+    MAX_ATTEMPTS = 5
+    for attempt in range(MAX_ATTEMPTS):
+        try:
+            api1_name = random.choice(api_names)
+            api2_name = random.choice(api_names)
+            while api1_name == api2_name:
+                api2_name = random.choice(api_names)
+
+            api1_func = api_list[api1_name]
+            api2_func = api_list[api2_name]
+
+            item1 = api1_func()
+            item2 = api2_func()
+
+            if item1 and item2:
+                return jsonify({
+                    "crossover_data": {
+                        "universe1": api1_name,
+                        "universe2": api2_name,
+                        "item1": item1,
+                        "item2": item2
+                    }
+                })
+        except Exception as e:
+            logging.error(f"Tentativa {attempt + 1}/{MAX_ATTEMPTS} falhou para o crossover entre {api1_name} e {api2_name}. Erro: {e}")
+            continue
+
+    return jsonify({"error": "Não foi possível obter um crossover após várias tentativas. Algumas APIs podem estar offline."}), 500
+
+# --- Rota da API de Visão ---
+@app.route('/api/vision', methods=['POST'])
+def handle_vision_request():
+    logging.info("Received a POST request at /api/vision")
+    try:
+        data = request.get_json()
+        if not data:
+            logging.error("Request body is empty or not a valid JSON.")
+            return jsonify({"error": "Request body cannot be empty"}), 400
+    except Exception as e:
+        logging.error(f"Failed to parse JSON: {e}")
+        return jsonify({"error": "Invalid JSON format"}), 400
+
+    base64_image_data = data.get('base64ImageData')
+    prompt_text = data.get('prompt')
+
+    if not base64_image_data:
+        logging.error("Missing 'base64ImageData' field.")
+        return jsonify({"error": "Missing 'base64ImageData' in the request body"}), 400
+    if not prompt_text:
+        logging.error("Missing 'prompt' field.")
+        return jsonify({"error": "Missing 'prompt' in the request body"}), 400
+
+    try:
+        payload = {
+            "contents": [
+                {
+                    "role": "user",
+                    "parts": [
+                        {"text": prompt_text},
+                        {
+                            "inlineData": {
+                                "mimeType": "image/png",
+                                "data": base64_image_data
+                            }
+                        }
+                    ]
+                }
+            ],
+            "systemInstruction": {
+                "parts": [{"text": "You are a helpful assistant that describes images."}]
+            }
+        }
+
+        headers = {
+            'Content-Type': 'application/json'
+        }
+        
+        # Faz a chamada à API do Gemini
+        response = requests.post(f"{GEMINI_API_URL}?key={API_KEY}", json=payload, headers=headers)
+        response.raise_for_status()
+        
+        result = response.json()
+        
+        # Extrai a resposta do modelo
+        text = result.get('candidates', [{}])[0].get('content', {}).get('parts', [{}])[0].get('text', 'Não foi possível gerar uma descrição.')
+        
+        return jsonify({"description": text}), 200
+
+    except requests.exceptions.RequestException as e:
+        logging.error(f"Erro ao chamar a API do Gemini: {e}")
+        return jsonify({"error": "Erro ao processar a imagem. Verifique a chave da API e a conexão."}), 500
+    except Exception as e:
+        logging.error(f"An unexpected error occurred: {e}")
+        return jsonify({"error": "An internal server error occurred"}), 500
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
