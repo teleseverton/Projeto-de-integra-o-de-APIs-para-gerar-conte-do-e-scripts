@@ -121,15 +121,6 @@
                 <!-- Status das APIs serão renderizados aqui -->
             </div>
         </section>
-
-        <!-- Modal de Detalhes -->
-        <div id="detailsModal" class="fixed inset-0 bg-gray-900 bg-opacity-75 z-50 flex items-center justify-center p-4 hidden">
-            <div class="bg-[#171717] bg-gradient-to-b from-white/5 to-white/5 glass p-6 rounded-lg max-w-2xl w-full transition-all duration-300 ease-in-out">
-                <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white text-2xl">&times;</button>
-                <h3 id="modalTitle" class="text-3xl font-bold mb-4"></h3>
-                <div id="modalContent" class="modal-content-scroll overflow-y-auto max-h-[80vh] pr-4"></div>
-            </div>
-        </div>
     </main>
 
     <footer class="py-4 text-center text-gray-400 text-sm">
@@ -137,7 +128,7 @@
     </footer>
 
     <script>
-        // Configuração global completa para todas as APIs (coerente com o backend mostrado).
+        // Configuração global para todas as APIs
         const CONFIG = {
             apiUrl: 'https://meu-servidor-de-apis-561966030574.herokuapp.com',
             universes: {
@@ -146,7 +137,6 @@
                 "Dragon Ball": { icon: "🐉", description: "Guerreiros poderosos com ki infinito", endpoint: "/api/dragonball/random", source: "Dragon Ball API", color: "from-orange-400 to-red-500", hasImage: true, category: "anime", powerKey: "ki" },
                 "Valorant Agent": { icon: "🔫", description: "Agentes táticos com habilidades únicas", endpoint: "/api/valorant/random", source: "Valorant API", color: "from-red-400 to-pink-500", hasImage: true, category: "games", powerKey: "abilities" },
                 "Naruto Character": { icon: "🥷", description: "Ninjas com jutsus extraordinários", endpoint: "/api/naruto/random", source: "Dattebayo API", color: "from-purple-400 to-indigo-500", hasImage: true, category: "anime", powerKey: "affiliation" },
-                "Amiibo": { icon: "🎮", description: "Figuras interativas da Nintendo", endpoint: "/api/amiibo/random", source: "Amiibo API", color: "from-blue-400 to-purple-500", hasImage: true, category: "games", powerKey: "gameSeries" },
                 "Studio Ghibli": { icon: "🎬", description: "Filmes de animação japoneses", endpoint: "/api/ghibli/random", source: "Studio Ghibli API", color: "from-pink-400 to-purple-500", hasImage: true, category: "movies", powerKey: "rt_score" },
                 "NASA APOD": { icon: "🛰️", description: "Imagem astronômica do dia", endpoint: "/api/nasa-apod/random", source: "NASA API", color: "from-blue-400 to-indigo-500", hasImage: true, category: "science", powerKey: "hdurl" },
                 "RAWG Game": { icon: "🕹️", description: "Jogos do catálogo RAWG", endpoint: "/api/rawg/random", source: "RAWG API", color: "from-gray-700 to-gray-900", hasImage: true, category: "games", powerKey: "rating" },
@@ -164,10 +154,10 @@
         const AppState = {
             totalGenerated: 0,
             universesExplored: new Set(),
-            favorites: [],
             apiStatus: {},
             currentFilter: 'all',
-            selectedForBattle: [null, null]
+            selectedForBattle: [null, null],
+            generatedItems: [] // Novo array para armazenar os itens gerados
         };
 
         // Funções de utilidade e lógica
@@ -218,13 +208,15 @@
                     
                     AppState.universesExplored.add(universe);
                     AppState.totalGenerated++;
+                    AppState.generatedItems.push(standardizedResult); // Armazena o item gerado
                     
                     updateStats();
-                    renderResult(standardizedResult, universe);
+                    renderResult(standardizedResult, AppState.generatedItems.length - 1); // Passa o índice do item
                 }
             } catch (error) {
                 const fallbackResult = generateIntelligentFallback(universe, universeData.source);
-                renderResult(fallbackResult, universe);
+                AppState.generatedItems.push(fallbackResult); // Armazena o fallback
+                renderResult(fallbackResult, AppState.generatedItems.length - 1); // Passa o índice do item
             } finally {
                 if (loader) loader.classList.add('hidden');
             }
@@ -327,24 +319,24 @@
                 });
         }
 
-        function renderResult(result, universe) {
+        function renderResult(result, index) {
             const resultsContainer = document.getElementById('resultsContainer');
             
             const resultCard = document.createElement('div');
             resultCard.className = 'glass p-6 rounded-lg flex flex-col items-center text-center rounded-xl shadow-lg transition-transform transform hover:scale-105 result-animation';
             
-            const universeData = CONFIG.universes[universe] || {};
+            const universeData = CONFIG.universes[result.universe] || {};
             const hasImage = result.image_url && universeData.hasImage;
             
             const imageHtml = hasImage ?
                 `<img src="${result.image_url}" alt="${result.name}"
-                     class="w-32 h-32 object-cover rounded-full mx-auto mb-4 shadow-lg ring-2 ring-indigo-500"
-                     onerror="this.style.display='none'">` : '';
+                        class="w-32 h-32 object-cover rounded-full mx-auto mb-4 shadow-lg ring-2 ring-indigo-500"
+                        onerror="this.style.display='none'">` : '';
             
             const statusBadge = result.isFallback ? '⚠️ Exemplo' : '✅ Real';
             const statusColor = result.isFallback ? 'bg-yellow-500' : 'bg-green-500';
 
-            const battleBtn = `<button onclick="addToBattle(${JSON.stringify(result).replace(/"/g, '&quot;')})" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-2 px-6 rounded-full transition-all duration-300 transform hover:scale-105 w-full mt-4">
+            const battleBtn = `<button onclick="addToBattle(${index})" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-2 px-6 rounded-full transition-all duration-300 transform hover:scale-105 w-full mt-4">
                 ⚡ Adicionar à Batalha
             </button>`;
             
@@ -358,14 +350,13 @@
                 <p class="text-gray-300 mb-3 text-center">${result.description}</p>
                 
                 <div class="flex justify-between items-center mt-4 w-full">
-                    <span class="inline-block bg-white/10 px-3 py-1 rounded-full text-sm">${universe}</span>
+                    <span class="inline-block bg-white/10 px-3 py-1 rounded-full text-sm">${result.universe}</span>
                     <span class="text-xs text-gray-400">${universeData.source || ''}</span>
                 </div>
                 
                 ${battleBtn}
             `;
             
-            // details can be shown in modal later if needed
             resultsContainer.prepend(resultCard);
         }
 
@@ -413,7 +404,10 @@
             document.getElementById('apiStatusDisplay').textContent = onlineCount;
         }
 
-        function addToBattle(item) {
+        function addToBattle(index) {
+            const item = AppState.generatedItems[index];
+            if (!item) return;
+
             const battleArena = document.getElementById('battleArena');
             battleArena.classList.remove('hidden');
 
@@ -541,10 +535,6 @@
             updateAPIStatusDisplay();
         }
 
-        // Modal helpers (opcional)
-        function closeModal() {
-            document.getElementById('detailsModal').classList.add('hidden');
-        }
     </script>
 </body>
 </html>
