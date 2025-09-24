@@ -146,7 +146,8 @@
                 "D&D Class": { icon: "⚔️", description: "Classes lendárias do universo de D&D", endpoint: "/api/dnd-class/random", source: "D&D 5e API", color: "from-green-400 to-yellow-500", hasImage: false, category: "games", powerKey: null },
                 "D&D Spell": { icon: "📜", description: "Magias poderosas do universo de D&D", endpoint: "/api/dnd-spell/random", source: "D&D 5e API", color: "from-purple-400 to-pink-500", hasImage: false, category: "games", powerKey: null },
                 "Amiibo": { icon: "🎮", description: "Figuras interativas da Nintendo", endpoint: "/api/amiibo/random", source: "Amiibo API", color: "from-blue-400 to-purple-500", hasImage: true, category: "games", powerKey: "gameSeries" },
-                "Marvel Character": { icon: "🦸", description: "Heróis e vilões do universo Marvel", endpoint: "/api/marvel/random", source: "Marvel API", color: "from-red-400 to-blue-500", hasImage: true, category: "comics", powerKey: null }
+                "Marvel Character": { icon: "🦸", description: "Heróis e vilões do universo Marvel", endpoint: "/api/marvel/random", source: "Marvel API", color: "from-red-400 to-blue-500", hasImage: true, category: "comics", powerKey: null },
+                "Digimon": { icon: "🦖", description: "Monstros digitais evoluindo para a batalha", endpoint: "/api/digimon/random", source: "Digimon API", color: "from-blue-500 to-indigo-700", hasImage: true, category: "anime", powerKey: "level" }
             }
         };
 
@@ -258,6 +259,7 @@
                 "Marvel Character": { name: "Homem de Ferro", description: "Gênio, bilionário, playboy, filantropo. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/FF0000/FFFFFF?text=Iron+Man", battlePower: 95 },
                 "RAWG Game": { name: "Grand Theft Auto V", description: "Um dos jogos mais populares da história. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/000000/FFFFFF?text=GTA+V", battlePower: 88 },
                 "Pokemon": { name: "Pikachu", description: "Um Pokémon elétrico fofo. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/FFDE00/3B5CA8?text=Pikachu", battlePower: 70 },
+                "Digimon": { name: "Agumon", description: "O dinossauro digital de fogo. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/FF5733/FFFFFF?text=Agumon", battlePower: 60 }
             };
             const fallback = fallbacks[universe] || { name: "Item Exemplo", description: `Item de ${universe}. Dados temporariamente indisponíveis.`, image_url: null, battlePower: Math.floor(Math.random() * 100) + 1 };
             return { ...fallback, universe: universe, source: source, isFallback: true, timestamp: new Date().toISOString() };
