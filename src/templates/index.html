@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nexus Battle Arena</title>
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,532 +20,292 @@
             backdrop-filter: blur(10px);
             border: 1px solid rgba(255, 255, 255, 0.1);
         }
-        .loader {
-            border-top-color: #3498db;
-            -webkit-animation: spinner 1.5s linear infinite;
-            animation: spinner 1.5s linear infinite;
-        }
-        @-webkit-keyframes spinner {
-            0% { -webkit-transform: rotate(0deg); }
-            100% { -webkit-transform: rotate(360deg); }
-        }
-        @keyframes spinner {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-        .result-animation {
-            animation: fadeIn 0.5s ease-in-out;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
     </style>
 </head>
-<body class="flex flex-col min-h-screen bg-gray-900 text-gray-100">
-    <header class="py-10 text-center">
-        <h1 class="text-5xl font-extrabold text-white mb-4">
-            <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-600">
-                Nexus Battle Arena
-            </span>
-        </h1>
-        <p class="text-xl text-gray-400">
-            Explore, Encontre e Lute!
-        </p>
-    </header>
-
-    <main class="mx-auto p-4 md:p-8 flex-grow max-w-7xl">
-        <!-- Seção de Estatísticas -->
-        <section id="stats" class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-            <div class="glass p-4 rounded-lg flex flex-col items-center">
-                <span id="totalGenerated" class="text-4xl font-bold text-blue-400">0</span>
-                <span class="text-sm text-gray-400">Itens Gerados</span>
-            </div>
-            <div class="glass p-4 rounded-lg flex flex-col items-center">
-                <span id="universesExplored" class="text-4xl font-bold text-green-400">0</span>
-                <span class="text-sm text-gray-400">Universos Explorados</span>
-            </div>
-            <div class="glass p-4 rounded-lg flex flex-col items-center">
-                <span id="apiStatusDisplay" class="text-4xl font-bold text-yellow-400">?</span>
-                <span class="text-sm text-gray-400">APIs Conectadas</span>
-            </div>
-        </section>
-
-        <!-- Seção de Exploração -->
-        <section id="explorer" class="glass p-6 md:p-10 mb-8 rounded-xl shadow-lg">
-            <h2 class="text-3xl font-bold mb-6 text-center">Encontre seu Campeão</h2>
-            <div class="flex justify-center mb-6">
-                <input type="text" id="searchInput" placeholder="Pesquisar universo..."
-                        class="w-full max-w-lg p-3 rounded-full text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all">
-            </div>
-            <div id="filterContainer" class="flex flex-wrap justify-center gap-2 mb-6"></div>
-            <div id="universesGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                <!-- Cards de universos serão renderizados aqui -->
-            </div>
-        </section>
-
-        <!-- Seção de Resultados -->
-        <section id="results" class="mb-8">
-            <h2 class="text-3xl font-bold mb-6 text-center">Campeões Recentes</h2>
-            <div id="resultsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <!-- Cards de resultados serão renderizados aqui -->
-            </div>
-        </section>
-        
-        <!-- Seção de Batalha -->
-        <section id="battleArena" class="glass p-6 md:p-10 mb-8 hidden rounded-xl shadow-lg">
-            <h2 class="text-3xl font-bold mb-6 text-center">Arena de Batalha</h2>
-            <div id="battleResult" class="text-center text-2xl font-bold mb-4 min-h-[4rem]"></div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-                <div id="fighter1" class="glass p-6 rounded-lg text-center flex flex-col items-center justify-center min-h-[250px] relative">
-                    <span class="text-4xl text-gray-500">?</span>
-                    <p class="text-gray-400 mt-2">Lutador 1</p>
-                    <button id="clearFighter1" onclick="clearFighter(1)" class="absolute top-2 right-2 text-red-500 hidden">&times;</button>
-                </div>
-                <div id="fighter2" class="glass p-6 rounded-lg text-center flex flex-col items-center justify-center min-h-[250px] relative">
-                    <span class="text-4xl text-gray-500">?</span>
-                    <p class="text-gray-400 mt-2">Lutador 2</p>
-                    <button id="clearFighter2" onclick="clearFighter(2)" class="absolute top-2 right-2 text-red-500 hidden">&times;</button>
-                </div>
-            </div>
-            <div class="flex justify-center mt-6">
-                <button id="startBattleBtn" onclick="startBattle()" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-2 px-6 rounded-full transition-all duration-300 transform hover:scale-105 w-full max-w-xs disabled:opacity-50" disabled>
-                    ⚡ Lutar! ⚡
-                </button>
-            </div>
-        </section>
-
-        <!-- Seção de Status das APIs -->
-        <section id="apiStatusSection" class="glass p-6 md:p-10 rounded-xl shadow-lg">
-            <h2 class="text-3xl font-bold mb-6 text-center">Status das APIs Conectadas</h2>
-            <div id="apiStatusGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                <!-- Status das APIs serão renderizados aqui -->
-            </div>
-        </section>
-
-        <!-- Modal de Detalhes -->
-        <div id="detailsModal" class="fixed inset-0 bg-gray-900 bg-opacity-75 z-50 flex items-center justify-center p-4 hidden">
-            <div class="bg-[#171717] bg-gradient-to-b from-white/5 to-white/5 glass p-6 rounded-lg max-w-2xl w-full transition-all duration-300 ease-in-out">
-                <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white text-2xl">&times;</button>
-                <h3 id="modalTitle" class="text-3xl font-bold mb-4"></h3>
-                <div id="modalContent" class="modal-content-scroll overflow-y-auto max-h-[80vh] pr-4"></div>
-            </div>
-        </div>
-    </main>
-
-    <footer class="py-4 text-center text-gray-400 text-sm">
-        &copy; 2024 Nexus Battle Arena. Todos os direitos reservados.
-    </footer>
+<body class="text-white p-4">
 
     <script>
-        // Configuração global completa para todas as APIs (coerente com o backend mostrado).
         const CONFIG = {
-            apiUrl: 'https://meu-servidor-de-apis-561966030574.herokuapp.com',
+            default_universe: "pokemon",
             universes: {
-                "Pokemon": { icon: "⚡", description: "Capture e treine criaturas místicas", endpoint: "/api/pokemon/random", source: "PokeAPI", color: "from-yellow-400 to-orange-500", hasImage: true, category: "games", powerKey: "stats" },
-                "Rick and Morty": { icon: "🧪", description: "Aventuras interdimensionais insanas", endpoint: "/api/rickandmorty/random", source: "Rick and Morty API", color: "from-green-400 to-blue-500", hasImage: true, category: "tv", powerKey: "id" },
-                "Dragon Ball": { icon: "🐉", description: "Guerreiros poderosos com ki infinito", endpoint: "/api/dragonball/random", source: "Dragon Ball API", color: "from-orange-400 to-red-500", hasImage: true, category: "anime", powerKey: "ki" },
-                "Valorant Agent": { icon: "🔫", description: "Agentes táticos com habilidades únicas", endpoint: "/api/valorant/random", source: "Valorant API", color: "from-red-400 to-pink-500", hasImage: true, category: "games", powerKey: "abilities" },
-                "Naruto Character": { icon: "🥷", description: "Ninjas com jutsus extraordinários", endpoint: "/api/naruto/random", source: "Dattebayo API", color: "from-purple-400 to-indigo-500", hasImage: true, category: "anime", powerKey: "affiliation" },
-                "Amiibo": { icon: "🎮", description: "Figuras interativas da Nintendo", endpoint: "/api/amiibo/random", source: "Amiibo API", color: "from-blue-400 to-purple-500", hasImage: true, category: "games", powerKey: "gameSeries" },
-                "Studio Ghibli": { icon: "🎬", description: "Filmes de animação japoneses", endpoint: "/api/ghibli/random", source: "Studio Ghibli API", color: "from-pink-400 to-purple-500", hasImage: true, category: "movies", powerKey: "rt_score" },
-                "NASA APOD": { icon: "🛰️", description: "Imagem astronômica do dia", endpoint: "/api/nasa-apod/random", source: "NASA API", color: "from-blue-400 to-indigo-500", hasImage: true, category: "science", powerKey: "hdurl" },
-                "RAWG Game": { icon: "🕹️", description: "Jogos do catálogo RAWG", endpoint: "/api/rawg/random", source: "RAWG API", color: "from-gray-700 to-gray-900", hasImage: true, category: "games", powerKey: "rating" },
-                "Star Wars Character": { icon: "⭐", description: "Heróis e vilões de uma galáxia distante", endpoint: "/api/starwars-character/random", source: "SWAPI", color: "from-blue-400 to-purple-500", hasImage: false, category: "movies", powerKey: "mass" },
-                "Game of Thrones": { icon: "👑", description: "Nobres e guerreiros de Westeros", endpoint: "/api/got/random", source: "An API of Ice and Fire", color: "from-gray-400 to-yellow-500", hasImage: false, category: "tv", powerKey: "died" },
-                "D&D Race": { icon: "🧝", description: "Raças fantásticas de mundos mágicos", endpoint: "/api/dnd-race/random", source: "D&D 5e API", color: "from-indigo-400 to-blue-500", hasImage: false, category: "games", powerKey: null },
-                "D&D Class": { icon: "⚔️", description: "Classes lendárias do universo de D&D", endpoint: "/api/dnd-class/random", source: "D&D 5e API", color: "from-green-400 to-yellow-500", hasImage: false, category: "games", powerKey: null },
-                "D&D Spell": { icon: "📜", description: "Magias poderosas do universo de D&D", endpoint: "/api/dnd-spell/random", source: "D&D 5e API", color: "from-purple-400 to-pink-500", hasImage: false, category: "games", powerKey: null },
-                "Amiibo": { icon: "🎮", description: "Figuras interativas da Nintendo", endpoint: "/api/amiibo/random", source: "Amiibo API", color: "from-blue-400 to-purple-500", hasImage: true, category: "games", powerKey: "gameSeries" },
-                "Marvel Character": { icon: "🦸", description: "Heróis e vilões do universo Marvel", endpoint: "/api/marvel/random", source: "Marvel API", color: "from-red-400 to-blue-500", hasImage: true, category: "comics", powerKey: null }
+                // 7 APIs com lógica de integração REAL 
+                pokemon: { name: "Pokémon", color: "red-500", endpoint: "/api/get_random_pokemon_details", api_name: "PokéAPI (Real)", power_key: "HP", icon: "fas fa-bolt" },
+                rick_and_morty: { name: "Rick and Morty", color: "green-500", endpoint: "/api/get_random_rick_and_morty_character", api_name: "R&M API (Real)", power_key: "Status", icon: "fas fa-user-astronaut" },
+                valorant: { name: "Valorant", color: "red-700", endpoint: "/api/get_random_valorant_agent", api_name: "Valorant API (Real)", power_key: "Role", icon: "fas fa-crosshairs" },
+                digimon: { name: "Digimon", color: "yellow-500", endpoint: "/api/get_random_digimon_details", api_name: "Digimon API (Real)", power_key: "Level", icon: "fas fa-paw" },
+                marvel: { name: "Marvel", color: "blue-700", endpoint: "/api/get_random_marvel_character", api_name: "Marvel API (Real)", power_key: "Comics", icon: "fas fa-mask" },
+                nasa: { name: "NASA (APOD)", color: "blue-900", endpoint: "/api/get_random_nasa_apod", api_name: "NASA API (Real)", power_key: "Data", icon: "fas fa-rocket" },
+                rawg: { name: "RAWG (Games)", color: "gray-700", endpoint: "/api/get_random_rawg_game", api_name: "RAWG API (Real)", power_key: "Rating", icon: "fas fa-gamepad" },
+                
+                // 12 APIs ATIVAS (Rotas prontas, mas com placeholder no back-end para sua integração real)
+                dc: { name: "DC Universe", color: "blue-400", endpoint: "/api/get_random_dc_character", api_name: "DC API (PENDENTE)", power_key: "Resistência", icon: "fas fa-shield-alt" },
+                star_wars: { name: "Star Wars", color: "yellow-300", endpoint: "/api/get_random_star_wars_character", api_name: "SWAPI (PENDENTE)", power_key: "Midi-chlorians", icon: "fab fa-jedi-order" },
+                final_fantasy: { name: "Final Fantasy", color: "purple-500", endpoint: "/api/get_random_final_fantasy_character", api_name: "FF API (PENDENTE)", power_key: "Magia", icon: "fas fa-book-sparkles" },
+                dragon_ball: { name: "Dragon Ball", color: "orange-600", endpoint: "/api/get_random_dragon_ball_character", api_name: "DB API (PENDENTE)", power_key: "Ki", icon: "fas fa-fire-alt" },
+                league: { name: "League of Legends", color: "cyan-500", endpoint: "/api/get_random_league_character", api_name: "Riot API (PENDENTE)", power_key: "AD/AP", icon: "fas fa-sword" },
+                overwatch: { name: "Overwatch", color: "orange-400", endpoint: "/api/get_random_overwatch_character", api_name: "OW API (PENDENTE)", power_key: "Life", icon: "fas fa-robot" },
+                genshin: { name: "Genshin Impact", color: "teal-400", endpoint: "/api/get_random_genshin_character", api_name: "GI API (PENDENTE)", power_key: "Elemento", icon: "fas fa-feather" },
+                minecraft: { name: "Minecraft", color: "lime-500", endpoint: "/api/get_random_minecraft_character", api_name: "MC API (PENDENTE)", power_key: "Defesa", icon: "fas fa-cube" },
+                fortnite: { name: "Fortnite", color: "pink-500", endpoint: "/api/get_random_fortnite_character", api_name: "Fortnite API (PENDENTE)", power_key: "Raridade", icon: "fas fa-gun" },
+                harry_potter: { name: "Harry Potter", color: "red-800", endpoint: "/api/get_random_harry_potter_character", api_name: "HP API (PENDENTE)", power_key: "Feitiços", icon: "fas fa-hat-wizard" },
+                game_of_thrones: { name: "Game of Thrones", color: "gray-500", endpoint: "/api/get_random_got_character", api_name: "GoT API (PENDENTE)", power_key: "Título", icon: "fas fa-crown" },
+                roblox: { name: "Roblox", color: "black", endpoint: "/api/get_random_roblox_asset", api_name: "Roblox API (PENDENTE)", power_key: "Asset ID", icon: "fas fa-person" },
             }
         };
 
-        // Estado global da aplicação
-        const AppState = {
-            totalGenerated: 0,
-            universesExplored: new Set(),
-            favorites: [],
-            apiStatus: {},
-            currentFilter: 'all',
-            selectedForBattle: [null, null]
-        };
+        let currentUniverse = CONFIG.default_universe;
 
-        // Funções de utilidade e lógica
-        async function fetchFromFlaskAPI(universe) {
-            const universeData = CONFIG.universes[universe];
-            if (!universeData || !universeData.endpoint) {
-                throw new Error(`Universo ${universe} não configurado.`);
-            }
+        // Função para atualizar a cor do tema
+        function updateThemeColor(universe) {
+            const colorClass = `bg-${universe.color}`;
+            const buttonColorClass = `hover:bg-${universe.color.replace('500', '600').replace('700', '800').replace('900', '950')}`;
+            
+            const primaryButton = document.getElementById('fetch-button');
+            const classesToRemove = primaryButton.className.split(' ').filter(c => c.startsWith('bg-') || c.startsWith('hover:bg-'));
+            primaryButton.classList.remove(...classesToRemove);
 
-            try {
-                const response = await fetch(`${CONFIG.apiUrl}${universeData.endpoint}`, {
-                    method: 'GET',
-                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }
-                });
+            primaryButton.classList.add(colorClass);
+            primaryButton.classList.add(buttonColorClass);
 
-                if (!response.ok) {
-                    const text = await response.text().catch(()=>null);
-                    throw new Error(`HTTP ${response.status}: ${response.statusText}${text? ' - ' + text : ''}`);
+            primaryButton.innerHTML = `<i class="${universe.icon} mr-2"></i> Buscar ${universe.name}`;
+
+            document.getElementById('main-title').innerText = `Nexus Battle Arena - ${universe.name}`;
+        }
+
+        // Função para gerar o HTML dos botões de universo
+        function renderUniverseButtons() {
+            const container = document.getElementById('universe-buttons-container');
+            container.innerHTML = Object.keys(CONFIG.universes).map(key => {
+                const uni = CONFIG.universes[key];
+                const status = uni.api_name.includes('(Real)') ? '' : 'text-gray-500 italic';
+                return `<button id="btn-${key}" onclick="changeUniverse('${key}')" class="text-sm font-medium py-1 px-3 glass transition duration-150 ease-in-out hover:text-white hover:bg-gray-800 border-b-2 border-transparent ${status}">
+                            <i class="${uni.icon} mr-1"></i> ${uni.name}
+                        </button>`;
+            }).join('');
+        }
+
+        // Função para mudar o universo
+        function changeUniverse(newUniverse) {
+            currentUniverse = newUniverse;
+            const universeData = CONFIG.universes[newUniverse];
+            
+            Object.keys(CONFIG.universes).forEach(key => {
+                const btn = document.getElementById(`btn-${key}`);
+                const uni = CONFIG.universes[key];
+
+                btn.classList.remove('border-white', `border-${uni.color}`, `text-${uni.color}`, 'hover:bg-gray-800', 'text-gray-400');
+                btn.classList.add('hover:bg-gray-800', 'border-transparent');
+
+                if (uni.api_name.includes('(PENDENTE)')) {
+                    btn.classList.add('text-gray-500', 'italic');
+                } else {
+                    btn.classList.add('text-gray-400');
                 }
-                const data = await response.json();
-                
-                if (data.error) {
-                    throw new Error(data.error);
+
+                if (key === newUniverse) {
+                    btn.classList.add(`border-${universeData.color}`);
+                    btn.classList.add(`text-${universeData.color}`);
+                    btn.classList.remove('text-gray-500', 'italic', 'hover:text-white');
                 }
-                
-                AppState.apiStatus[universe] = { status: 'online', lastUpdate: new Date().toISOString(), source: universeData.source };
-                return data;
-
-            } catch (error) {
-                console.error(`❌ Erro ao buscar ${universe}:`, error);
-                AppState.apiStatus[universe] = { status: 'offline', lastUpdate: new Date().toISOString(), error: error.message, source: universeData ? universeData.source : 'desconhecido' };
-                throw error;
-            }
-        }
-
-        async function exploreUniverse(universe) {
-            const universeData = CONFIG.universes[universe];
-            if (!universeData) return;
-
-            const loader = document.getElementById(`loader-${universe}`);
-            if (loader) loader.classList.remove('hidden');
-
-            try {
-                const result = await fetchFromFlaskAPI(universe);
-                
-                if (result) {
-                    const standardizedResult = standardizeResponse(result, universe);
-                    
-                    AppState.universesExplored.add(universe);
-                    AppState.totalGenerated++;
-                    
-                    updateStats();
-                    renderResult(standardizedResult, universe);
-                }
-            } catch (error) {
-                const fallbackResult = generateIntelligentFallback(universe, universeData.source);
-                renderResult(fallbackResult, universe);
-            } finally {
-                if (loader) loader.classList.add('hidden');
-            }
-        }
-
-        function standardizeResponse(data, universe) {
-            const universeData = CONFIG.universes[universe] || {};
-            const standardized = {
-                name: data.name || data.title || data.character || data.game_name || data.title || 'Nome não disponível',
-                description: data.description || data.bio || data.explanation || data.detail || `Item do universo ${universe}`,
-                image_url: data.image_url || data.image || data.thumbnail || data.fullPortrait || data.background_image || data.sprites?.other?.['official-artwork']?.front_default || null,
-                universe: universe,
-                timestamp: new Date().toISOString(),
-                rawData: data
-            };
-            
-            // Adiciona campos específicos para batalha
-            standardized.battlePower = calculateBattlePower(data, universeData.powerKey);
-            
-            return standardized;
-        }
-
-        function calculateBattlePower(data, key) {
-            if (!key) return Math.floor(Math.random() * 100) + 1;
-            
-            const value = data[key];
-            if (typeof value === 'number') return value;
-            if (typeof value === 'string') {
-                const num = parseFloat(value);
-                if (!isNaN(num)) return num;
-            }
-            if (Array.isArray(value)) return value.length;
-            
-            return Math.floor(Math.random() * 100) + 1; // Fallback aleatório
-        }
-
-        function generateIntelligentFallback(universe, source) {
-            const fallbacks = {
-                "Marvel Character": { name: "Homem de Ferro", description: "Gênio, bilionário, playboy, filantropo. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/FF0000/FFFFFF?text=Iron+Man", battlePower: 95 },
-                "RAWG Game": { name: "Grand Theft Auto V", description: "Um dos jogos mais populares da história. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/000000/FFFFFF?text=GTA+V", battlePower: 88 },
-                "Pokemon": { name: "Pikachu", description: "Um Pokémon elétrico fofo. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/FFDE00/3B5CA8?text=Pikachu", battlePower: 70 },
-            };
-            const fallback = fallbacks[universe] || { name: "Item Exemplo", description: `Item de ${universe}. Dados temporariamente indisponíveis.`, image_url: null, battlePower: Math.floor(Math.random() * 100) + 1 };
-            return { ...fallback, universe: universe, source: source, isFallback: true, timestamp: new Date().toISOString() };
-        }
-
-        function setupCategoryFilters() {
-            const categories = ['all', 'games', 'movies', 'tv', 'anime', 'science', 'comics'];
-            const filterContainer = document.getElementById('filterContainer');
-            filterContainer.innerHTML = '';
-            
-            categories.forEach(category => {
-                const button = document.createElement('button');
-                button.className = `px-4 py-2 rounded-full text-sm font-medium transition-all ${AppState.currentFilter === category ? 'bg-blue-500 text-white' : 'bg-white/10 text-gray-300 hover:bg-white/20'}`;
-                button.textContent = category === 'all' ? '🌌 Todos' : getCategoryIcon(category) + ' ' + category.charAt(0).toUpperCase() + category.slice(1);
-                button.onclick = () => {
-                    AppState.currentFilter = category;
-                    renderUniversesGrid();
-                    const allButtons = filterContainer.querySelectorAll('button');
-                    allButtons.forEach(btn => btn.classList.remove('bg-blue-500', 'text-white'));
-                    allButtons.forEach(btn => btn.classList.add('bg-white/10', 'text-gray-300'));
-                    button.classList.add('bg-blue-500', 'text-white');
-                    button.classList.remove('bg-white/10', 'text-gray-300');
-                };
-                filterContainer.appendChild(button);
             });
+
+            updateThemeColor(universeData);
+            clearResult();
+            document.getElementById('image-upload-container').classList.add('hidden');
+        }
+        
+        // Função para limpar a área de resultados
+        function clearResult() {
+            document.getElementById('result-container').innerHTML = '';
+            document.getElementById('description-container').innerHTML = '';
+            document.getElementById('image-description-container').classList.add('hidden');
         }
 
-        function getCategoryIcon(category) {
-            const icons = { 'games': '🎮', 'movies': '🎬', 'tv': '📺', 'anime': '🎌', 'science': '🔬', 'comics': '📚' };
-            return icons[category] || '🔹';
-        }
+        // Função principal para buscar dados da API
+        async function fetchData() {
+            const fetchButton = document.getElementById('fetch-button');
+            const resultContainer = document.getElementById('result-container');
+            const universeData = CONFIG.universes[currentUniverse];
 
-        function renderUniversesGrid() {
-            const universesGrid = document.getElementById('universesGrid');
-            universesGrid.innerHTML = '';
-            
-            Object.entries(CONFIG.universes)
-                .filter(([universe, data]) => AppState.currentFilter === 'all' || data.category === AppState.currentFilter)
-                .forEach(([universe, data]) => {
-                    const safeId = universe.replace(/\s+/g, '-');
-                    const card = document.createElement('div');
-                    card.className = 'glass p-6 rounded-lg text-center cursor-pointer flex flex-col items-center justify-between transition-transform transform hover:scale-105';
-                    card.innerHTML = `
-                        <div class="text-4xl mb-2">${data.icon}</div>
-                        <h3 class="text-xl font-bold mb-2">${universe}</h3>
-                        <p class="text-gray-300 mb-2 text-sm">${data.description}</p>
-                        <div class="flex justify-between items-center mb-3 w-full">
-                            <span class="text-xs bg-white/10 px-2 py-1 rounded">${data.category}</span>
-                            <span class="text-xs ${data.hasImage ? 'text-green-400' : 'text-yellow-400'}">
-                                ${data.hasImage ? '🖼️ Com imagem' : '📝 Sem imagem'}
-                            </span>
+            fetchButton.disabled = true;
+            fetchButton.innerHTML = `<i class="fas fa-spinner fa-spin mr-2"></i> Buscando...`;
+            resultContainer.innerHTML = '';
+            document.getElementById('image-description-container').classList.add('hidden');
+
+
+            try {
+                const response = await fetch(universeData.endpoint);
+                const data = await response.json();
+
+                if (response.ok) {
+                    renderResult(data, universeData);
+                } else {
+                    // Lida com o erro 503 (PENDENTE) e outros erros
+                    const errorName = data.name || data.error_name || universeData.name;
+                    const errorDesc = data.description || data.error || 'Erro desconhecido. Verifique o console do servidor.';
+                    const errorPower = data.powerKey ? `${data.powerKey}: ${data.powerValue}` : data.error || 'Erro';
+
+                    resultContainer.innerHTML = `
+                        <div class="glass p-6 rounded-xl shadow-lg flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-6 border-2 border-red-700">
+                            <img src="${data.image_url || 'https://via.placeholder.com/150/881337/FFFFFF?text=ERRO+API'}" alt="${errorName}" class="w-40 h-40 object-cover rounded-lg border-4 border-gray-700/50">
+                            <div class="flex-grow text-center md:text-left">
+                                <h2 class="text-3xl font-black text-red-500 mb-2">${errorName} - ${response.status} ${universeData.api_name}</h2>
+                                <p class="text-gray-300 mb-4 italic">${errorDesc}</p>
+                                <div class="inline-block px-4 py-2 rounded-full font-bold bg-red-700 shadow-md">
+                                    ${errorPower}
+                                </div>
+                            </div>
                         </div>
-                        <button onclick="exploreUniverse('${universe}')" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-2 px-4 rounded-full transition-all duration-300 transform hover:scale-105 w-full text-sm relative">
-                            <span id="loader-${universe}" class="hidden absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 border-4 border-white border-solid rounded-full loader"></span>
-                            <span>🔍 Explorar</span>
-                        </button>
                     `;
-                    universesGrid.appendChild(card);
+                }
+
+            } catch (error) {
+                resultContainer.innerHTML = `<div class="p-4 bg-red-800/50 rounded-lg"><p class="font-bold">Erro de Rede/Conexão:</p><p>Não foi possível conectar ao servidor (Backend/Flask). Verifique se o app.py está rodando.</p></div>`;
+                console.error('Erro na requisição:', error);
+            } finally {
+                fetchButton.disabled = false;
+                fetchButton.innerHTML = `<i class="${universeData.icon} mr-2"></i> Buscar ${universeData.name}`;
+            }
+        }
+        
+        // Função para processar a imagem (via Gemini API)
+        async function processImage(base64Image) {
+            const processButton = document.getElementById('process-image-button');
+            const descriptionContainer = document.getElementById('description-container');
+            
+            processButton.disabled = true;
+            processButton.innerHTML = `<i class="fas fa-spinner fa-spin mr-2"></i> Gerando Descrição...`;
+            descriptionContainer.innerHTML = '';
+
+            try {
+                const response = await fetch('/api/process_image', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ image_data: base64Image })
                 });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    descriptionContainer.innerHTML = `<p class="text-gray-300">**Descrição Gerada por IA:** ${data.description}</p>`;
+                } else {
+                    descriptionContainer.innerHTML = `<p class="text-red-400">**Erro de IA:** ${data.error || 'Erro desconhecido ao gerar descrição. Verifique a chave da API Gemini.'}</p>`;
+                }
+            } catch (error) {
+                descriptionContainer.innerHTML = `<p class="text-red-400">**Erro de Rede:** Falha ao conectar com o serviço de IA.</p>`;
+                console.error('Erro na requisição Gemini:', error);
+            } finally {
+                processButton.disabled = false;
+                processButton.innerHTML = `<i class="fas fa-robot mr-2"></i> Gerar Descrição (Gemini)`;
+            }
         }
 
-        function renderResult(result, universe) {
-            const resultsContainer = document.getElementById('resultsContainer');
-            
-            const resultCard = document.createElement('div');
-            resultCard.className = 'glass p-6 rounded-lg flex flex-col items-center text-center rounded-xl shadow-lg transition-transform transform hover:scale-105 result-animation';
-            
-            const universeData = CONFIG.universes[universe] || {};
-            const hasImage = result.image_url && universeData.hasImage;
-            
-            const imageHtml = hasImage ?
-                `<img src="${result.image_url}" alt="${result.name}"
-                     class="w-32 h-32 object-cover rounded-full mx-auto mb-4 shadow-lg ring-2 ring-indigo-500"
-                     onerror="this.style.display='none'">` : '';
-            
-            const statusBadge = result.isFallback ? '⚠️ Exemplo' : '✅ Real';
-            const statusColor = result.isFallback ? 'bg-yellow-500' : 'bg-green-500';
+        // Renderiza o resultado
+        function renderResult(data, universeData) {
+            const resultContainer = document.getElementById('result-container');
+            const titleColor = `text-${universeData.color}`;
+            const powerColor = `bg-${universeData.color.replace('500', '600').replace('700', '800').replace('900', '950')}`;
 
-            const battleBtn = `<button onclick="addToBattle(${JSON.stringify(result).replace(/"/g, '&quot;')})" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-2 px-6 rounded-full transition-all duration-300 transform hover:scale-105 w-full mt-4">
-                ⚡ Adicionar à Batalha
-            </button>`;
-            
-            resultCard.innerHTML = `
-                ${imageHtml}
-                <div class="flex justify-between items-center w-full mb-2">
-                    <h3 class="text-2xl font-bold">${result.name}</h3>
-                    <span class="text-xs px-2 py-1 rounded-full ${statusColor}">${statusBadge}</span>
+            const imageUrl = data.image_url;
+            let base64Image = null;
+
+            if (data.base64_image) {
+                base64Image = data.base64_image;
+            } else if (imageUrl) {
+                fetch(imageUrl)
+                    .then(res => res.blob())
+                    .then(blob => {
+                        const reader = new FileReader();
+                        reader.onloadend = function() {
+                            let mimeType = blob.type;
+                            if (mimeType.includes('image/')) {
+                                base64Image = reader.result.split(',')[1];
+                                setupImageProcessing(base64Image);
+                            } else {
+                                document.getElementById('image-description-container').classList.add('hidden');
+                            }
+                        }
+                        reader.readAsDataURL(blob);
+                    })
+                    .catch(err => {
+                        document.getElementById('image-description-container').classList.add('hidden');
+                    });
+            }
+
+
+            resultContainer.innerHTML = `
+                <div class="glass p-6 rounded-xl shadow-lg flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-6">
+                    <img src="${imageUrl}" alt="${data.name}" class="w-40 h-40 object-cover rounded-lg border-4 border-gray-700/50">
+                    <div class="flex-grow text-center md:text-left">
+                        <h2 class="text-3xl font-black ${titleColor} mb-2">${data.name}</h2>
+                        <p class="text-gray-300 mb-4 italic">${data.description}</p>
+                        <div class="inline-block px-4 py-2 rounded-full font-bold ${powerColor} shadow-md">
+                            ${universeData.power_key}: ${data.powerValue}
+                        </div>
+                    </div>
                 </div>
-                
-                <p class="text-gray-300 mb-3 text-center">${result.description}</p>
-                
-                <div class="flex justify-between items-center mt-4 w-full">
-                    <span class="inline-block bg-white/10 px-3 py-1 rounded-full text-sm">${universe}</span>
-                    <span class="text-xs text-gray-400">${universeData.source || ''}</span>
-                </div>
-                
-                ${battleBtn}
             `;
             
-            // details can be shown in modal later if needed
-            resultsContainer.prepend(resultCard);
+            if (base64Image || imageUrl) {
+                setupImageProcessing(base64Image);
+            } else {
+                document.getElementById('image-description-container').classList.add('hidden');
+            }
         }
-
-        function updateStats() {
-            document.getElementById('totalGenerated').textContent = AppState.totalGenerated;
-            document.getElementById('universesExplored').textContent = AppState.universesExplored.size;
-            updateAPIStatusDisplay();
-        }
-
-        function updateAPIStatusDisplay() {
-            const statusGrid = document.getElementById('apiStatusGrid');
-            if (!statusGrid) return;
+        
+        // Configura o botão de processamento de imagem
+        function setupImageProcessing(base64Image) {
+            const imageDescContainer = document.getElementById('image-description-container');
+            const processButton = document.getElementById('process-image-button');
+            const descriptionContainer = document.getElementById('description-container');
             
-            statusGrid.innerHTML = '';
-            let onlineCount = 0;
+            imageDescContainer.classList.remove('hidden');
+            processButton.onclick = () => processImage(base64Image);
+            descriptionContainer.innerHTML = '';
             
-            Object.entries(CONFIG.universes).forEach(([universe, data]) => {
-                const status = AppState.apiStatus[universe] || { status: 'unknown' };
-                const statusIcon = status.status === 'online' ? '🟢' : status.status === 'offline' ? '🔴' : '🟡';
-                const statusText = status.status === 'online' ? 'Online' : status.status === 'offline' ? 'Offline' : 'Desconhecido';
-                const statusColor = status.status === 'online' ? 'text-green-400' : 'text-red-400';
-                
-                if (status.status === 'online') {
-                    onlineCount++;
-                }
-                
-                const statusItem = document.createElement('div');
-                statusItem.className = 'flex items-center justify-between p-2 bg-white/5 rounded-lg';
-                statusItem.innerHTML = `
-                    <div class="flex items-center space-x-2">
-                        <span class="text-lg">${data.icon}</span>
-                        <div>
-                            <div class="font-medium text-sm">${universe}</div>
-                            <div class="text-xs text-gray-400">${data.source}</div>
-                        </div>
-                    </div>
-                    <div class="flex items-center space-x-2">
-                        <span class="text-sm">${statusIcon}</span>
-                        <span class="text-xs ${statusColor}">${statusText}</span>
-                    </div>
-                `;
-                statusGrid.appendChild(statusItem);
-            });
-
-            document.getElementById('apiStatusDisplay').textContent = onlineCount;
+            processButton.disabled = false;
+            processButton.innerHTML = `<i class="fas fa-robot mr-2"></i> Gerar Descrição (Gemini)`;
         }
 
-        function addToBattle(item) {
-            const battleArena = document.getElementById('battleArena');
-            battleArena.classList.remove('hidden');
 
-            if (AppState.selectedForBattle[0] === null) {
-                AppState.selectedForBattle[0] = item;
-                renderFighter(item, 1);
-            } else if (AppState.selectedForBattle[1] === null) {
-                AppState.selectedForBattle[1] = item;
-                renderFighter(item, 2);
-            } else {
-                // Se ambos estiverem ocupados, substitui o primeiro
-                AppState.selectedForBattle[0] = item;
-                AppState.selectedForBattle[1] = null;
-                renderFighter(item, 1);
-                renderFighter(null, 2);
-            }
-
-            checkBattleReadiness();
-        }
-
-        function renderFighter(fighter, index) {
-            const fighterCard = document.getElementById(`fighter${index}`);
-            const clearBtn = document.getElementById(`clearFighter${index}`);
-            if (fighter) {
-                const powerDisplay = (typeof fighter.battlePower === 'number') ? fighter.battlePower.toFixed ? fighter.battlePower.toFixed(2) : fighter.battlePower : fighter.battlePower;
-                fighterCard.innerHTML = `
-                    ${fighter.image_url ? `<img src="${fighter.image_url}" alt="${fighter.name}" class="w-24 h-24 object-cover rounded-full mx-auto mb-2 shadow-lg ring-2 ring-purple-500">` : `<span class="text-4xl">?</span>`}
-                    <h4 class="font-bold text-lg">${fighter.name}</h4>
-                    <p class="text-xs text-gray-400">${fighter.universe}</p>
-                    <p class="mt-2 text-xl font-black text-white/90">Poder: ${powerDisplay}</p>
-                `;
-                clearBtn.classList.remove('hidden');
-            } else {
-                fighterCard.innerHTML = `<span class="text-4xl text-gray-500">?</span><p class="text-gray-400 mt-2">Lutador ${index}</p>`;
-                clearBtn.classList.add('hidden');
-            }
-            fighterCard.appendChild(clearBtn);
-        }
-
-        function clearFighter(index) {
-            AppState.selectedForBattle[index - 1] = null;
-            renderFighter(null, index);
-            checkBattleReadiness();
-            document.getElementById('battleResult').textContent = '';
-        }
-
-        function checkBattleReadiness() {
-            const startBtn = document.getElementById('startBattleBtn');
-            if (AppState.selectedForBattle[0] && AppState.selectedForBattle[1]) {
-                startBtn.disabled = false;
-            } else {
-                startBtn.disabled = true;
-            }
-        }
-
-        function startBattle() {
-            const [fighter1, fighter2] = AppState.selectedForBattle;
-            if (!fighter1 || !fighter2) return;
-
-            const battleResultElement = document.getElementById('battleResult');
-            battleResultElement.textContent = 'Calculando...';
-
-            let winner = null;
-            let loser = null;
-            let resultText = '';
-
-            if (fighter1.battlePower > fighter2.battlePower) {
-                winner = fighter1;
-                loser = fighter2;
-            } else if (fighter2.battlePower > fighter1.battlePower) {
-                winner = fighter2;
-                loser = fighter1;
-            } else {
-                resultText = 'Empate!';
-            }
-
-            if (winner) {
-                const diff = Math.abs(fighter1.battlePower - fighter2.battlePower);
-                const isCloseFight = diff < 10;
-                
-                if (isCloseFight) {
-                    resultText = `Foi uma batalha acirrada! ${winner.name} vence por pouco.`;
-                } else {
-                    resultText = `${winner.name} esmaga ${loser.name} em uma vitória dominante!`;
-                }
-            }
-
-            setTimeout(() => {
-                battleResultElement.textContent = resultText;
-            }, 1500);
-        }
-
-        // Inicialização completa
-        document.addEventListener('DOMContentLoaded', function() {
-            setupCategoryFilters();
-            renderUniversesGrid();
-            updateStats();
-            testAPIStatus();
-            document.getElementById('searchInput').addEventListener('input', (event) => {
-                const searchTerm = event.target.value.toLowerCase();
-                const universesGrid = document.getElementById('universesGrid');
-                const universeCards = universesGrid.getElementsByClassName('glass');
-
-                Array.from(universeCards).forEach(card => {
-                    const universeName = card.querySelector('h3').textContent.toLowerCase();
-                    if (universeName.includes(searchTerm)) {
-                        card.style.display = 'flex';
-                    } else {
-                        card.style.display = 'none';
-                    }
-                });
-            });
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', () => {
+            renderUniverseButtons();
+            changeUniverse(CONFIG.default_universe);
+            document.getElementById('fetch-button').addEventListener('click', fetchData);
         });
 
-        async function testAPIStatus() {
-            const testUniverses = Object.keys(CONFIG.universes);
-            for (const universe of testUniverses) {
-                try {
-                    await fetchFromFlaskAPI(universe);
-                } catch (error) {
-                    // Ignora o erro, o status já foi atualizado
-                }
-                await new Promise(resolve => setTimeout(resolve, 300));
-            }
-            updateAPIStatusDisplay();
-        }
-
-        // Modal helpers (opcional)
-        function closeModal() {
-            document.getElementById('detailsModal').classList.add('hidden');
-        }
     </script>
+    
+    <div class="max-w-6xl mx-auto py-12">
+        <h1 id="main-title" class="text-5xl font-extrabold text-center mb-6">Nexus Battle Arena</h1>
+        <p class="text-center text-gray-400 mb-8 italic">Todas as 19 APIs listadas estão com as rotas ativas. As 7 primeiras têm integração real. As demais estão prontas para a sua integração.</p>
+
+        <div id="universe-buttons-container" class="flex flex-wrap justify-center gap-3 mb-8 p-4 glass rounded-xl">
+            </div>
+
+        <div class="text-center mb-8">
+            <button id="fetch-button" class="px-8 py-3 rounded-full font-bold text-white transition duration-150 ease-in-out shadow-lg">
+                <i class="fas fa-bolt mr-2"></i> Buscar Personagem
+            </button>
+        </div>
+
+        <div id="result-container" class="mb-8">
+            </div>
+        
+        <div id="image-description-container" class="hidden glass p-6 rounded-xl shadow-lg mt-8">
+            <h3 class="text-xl font-bold mb-4">Análise de Imagem (Gemini API)</h3>
+            <div class="text-center mb-4">
+                <button id="process-image-button" class="px-6 py-2 rounded-full font-bold text-white bg-blue-600 hover:bg-blue-700 transition duration-150 ease-in-out">
+                    <i class="fas fa-robot mr-2"></i> Gerar Descrição (Gemini)
+                </button>
+            </div>
+            <div id="description-container" class="p-4 bg-gray-900/50 rounded-lg">
+                </div>
+        </div>
+
+    </div>
 </body>
 </html>
