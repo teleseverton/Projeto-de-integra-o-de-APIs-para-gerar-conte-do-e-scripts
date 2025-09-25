@@ -147,7 +147,8 @@
                 "D&D Spell": { icon: "📜", description: "Magias poderosas do universo de D&D", endpoint: "/api/dnd-spell/random", source: "D&D 5e API", color: "from-purple-400 to-pink-500", hasImage: false, category: "games", powerKey: null },
                 "Amiibo": { icon: "🎮", description: "Figuras interativas da Nintendo", endpoint: "/api/amiibo/random", source: "Amiibo API", color: "from-blue-400 to-purple-500", hasImage: true, category: "games", powerKey: "gameSeries" },
                 "Marvel Character": { icon: "🦸", description: "Heróis e vilões do universo Marvel", endpoint: "/api/marvel/random", source: "Marvel API", color: "from-red-400 to-blue-500", hasImage: true, category: "comics", powerKey: null },
-                "Digimon": { icon: "🦖", description: "Monstros digitais evoluindo para a batalha", endpoint: "/api/digimon/random", source: "Digimon API", color: "from-blue-500 to-indigo-700", hasImage: true, category: "anime", powerKey: "level" }
+                "Digimon": { icon: "🦖", description: "Monstros digitais evoluindo para a batalha", endpoint: "/api/digimon/random", source: "Digimon API", color: "from-blue-500 to-indigo-700", hasImage: true, category: "anime", powerKey: "level" },
+                "Superhero": { icon: "🦸‍♂️", description: "Heróis e vilões com superpoderes", endpoint: "/api/superhero/random", source: "Superhero API", color: "from-red-500 to-blue-600", hasImage: true, category: "comics", powerKey: "powerstats" }
             }
         };
 
@@ -330,7 +331,8 @@
                 "NASA APOD": { name: "Imagem Astronômica", description: "Imagem do espaço. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/000080/FFFFFF?text=NASA", battlePower: 50 },
                 "Valorant Agent": { name: "Jett", description: "Ágil e letal. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/8B0000/FFFFFF?text=Jett", battlePower: 75 },
                 "Naruto Character": { name: "Naruto Uzumaki", description: "O ninja mais imprevisível. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/FF8C00/FFFFFF?text=Naruto", battlePower: 85 },
-                "Dragon Ball": { name: "Goku", description: "O guerreiro Saiyajin mais forte. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/FFD700/000000?text=Goku", battlePower: 95 }
+                "Dragon Ball": { name: "Goku", description: "O guerreiro Saiyajin mais forte. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/FFD700/000000?text=Goku", battlePower: 95 },
+                "Superhero": { name: "Superman", description: "O homem de aço da DC Comics. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/0000FF/FFFFFF?text=Superman", battlePower: 90 }
             };
             const fallback = fallbacks[universe] || { name: "Item Exemplo", description: `Item de ${universe}. Dados temporariamente indisponíveis.`, image_url: null, battlePower: Math.floor(Math.random() * 100) + 1 };
             return { ...fallback, universe: universe, source: source, isFallback: true, timestamp: new Date().toISOString() };

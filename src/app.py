@@ -23,6 +23,7 @@ API_KEY = os.environ.get("GEMINI_API_KEY")
 RAWG_API_KEY = os.environ.get("RAWG_API_KEY")
 MARVEL_PUBLIC_KEY = os.environ.get("MARVEL_PUBLIC_KEY")
 MARVEL_PRIVATE_KEY = os.environ.get("MARVEL_PRIVATE_KEY")
+SUPERHERO_API_KEY = os.environ.get("SUPERHERO_API_KEY")
 
 # URL do endpoint da API do Gemini para texto e visão
 GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent"
@@ -620,6 +621,66 @@ def get_random_marvel_character():
         logging.error(f"Erro ao obter dados da Marvel: {e}")
         return {"error": f"Erro na API Marvel: {str(e)}"}
 
+def get_random_superhero():
+    """
+    Busca um super-herói aleatório da Superhero API - NOVA FUNÇÃO
+    """
+    if not SUPERHERO_API_KEY:
+        return {"error": "SUPERHERO_API_KEY não configurada."}
+    
+    try:
+        # A API tem cerca de 700 personagens, vamos gerar um ID aleatório
+        random_id = random.randint(1, 700)
+        
+        response = safe_get(f"https://superheroapi.com/api/{SUPERHERO_API_KEY}/{random_id}")
+        
+        if not response:
+            return {"error": "Não foi possível conectar à Superhero API"}
+            
+        if response.get("response") == "error":
+            return {"error": f"Erro na Superhero API: {response.get('error')}"}
+        
+        # Extrair informações do herói
+        hero = response
+        name = hero.get("name", "Super-herói desconhecido")
+        biography = hero.get("biography", {})
+        powerstats = hero.get("powerstats", {})
+        image = hero.get("image", {}).get("url")
+        
+        # Calcular battle power baseado nas estatísticas
+        intelligence = int(powerstats.get("intelligence", 0))
+        strength = int(powerstats.get("strength", 0))
+        speed = int(powerstats.get("speed", 0))
+        durability = int(powerstats.get("durability", 0))
+        power = int(powerstats.get("power", 0))
+        combat = int(powerstats.get("combat", 0))
+        
+        # Battle power é a média das estatísticas
+        bp = (intelligence + strength + speed + durability + power + combat) // 6
+        
+        # Descrição baseada na biografia
+        full_name = biography.get("full-name", "Nome desconhecido")
+        publisher = biography.get("publisher", "Editora desconhecida")
+        alignment = biography.get("alignment", "Alinhamento desconhecido")
+        
+        description = f"{full_name} | {publisher} | {alignment}"
+        
+        return {
+            "name": name,
+            "description": description,
+            "image_url": image,
+            "powerstats": powerstats,
+            "biography": biography,
+            "publisher": publisher,
+            "alignment": alignment,
+            "battle_power": bp if bp > 0 else random.randint(40, 90),
+            "raw": hero
+        }
+        
+    except Exception as e:
+        logging.error(f"Erro ao obter dados da Superhero API: {e}")
+        return {"error": f"Erro na Superhero API: {str(e)}"}
+
 def get_random_digimon_real():
     """
     Busca um Digimon aleatório real da Digi-API.
@@ -702,6 +763,7 @@ APIS_LIVRE = {
     "NASA APOD": lambda: get_nasa_apod(NASA_API_KEY),
     "RAWG Games": get_random_rawg_game,
     "Digimon": get_random_digimon_real,
+    "Superhero": get_random_superhero,  # NOVA API
 }
 
 APIS_13_ANOS = {
@@ -734,6 +796,7 @@ DYNAMIC_API_MAP = {
     "rawg": get_random_rawg_game,
     "marvel": get_random_marvel_character,
     "digimon": get_random_digimon_real,
+    "superhero": get_random_superhero,  # NOVA ROTA
 }
 
 # --- Rotas da aplicação ---
