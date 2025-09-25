@@ -52,7 +52,7 @@ def sum_stats_dict(stats_dict):
     except Exception:
         return None
 
-# --- Funções de API integradas (enriquecidas) ---
+# --- Funções de API integradas (corrigidas) ---
 
 def get_random_valorant_agent():
     """
@@ -282,7 +282,7 @@ def get_random_got_character_real():
 
 def get_nasa_apod(key):
     """
-    Busca a Imagem Astronômica do Dia da NASA.
+    Busca a Imagem Astronômica do Dia da NASA. (Já funciona corretamente)
     """
     try:
         if not key:
@@ -486,89 +486,126 @@ def get_random_amiibo_real():
 
 def get_random_rawg_game():
     """
-    Busca um jogo aleatório da API RAWG. CORREÇÃO: usa ?key=RAWG_API_KEY na query string.
+    Busca um jogo aleatório da API RAWG - CORRIGIDA
     """
     if not RAWG_API_KEY:
         return {"error": "RAWG_API_KEY não está configurada."}
+    
     try:
-        # Pegar contagem total (page_size=1 para performance mínima)
-        resp_count = safe_get(f"https://api.rawg.io/api/games?key={RAWG_API_KEY}&page_size=1")
-        if not resp_count:
+        # Buscar jogos com data de lançamento (para ter imagens)
+        params = {
+            "key": RAWG_API_KEY,
+            "page_size": 40,  # Pegar uma página com vários jogos
+            "page": random.randint(1, 100),  # Página aleatória
+            "ordering": "-added"  # Jogos populares
+        }
+        
+        resp = safe_get("https://api.rawg.io/api/games", params=params)
+        if not resp:
             return None
-        total_games = resp_count.get('count', 0) or 0
-        if total_games == 0:
-            return None
-
-        # Para evitar requests com páginas gigantes, vamos usar page_size=1 e page=random_index+1
-        random_index = random.randint(0, max(0, total_games - 1))
-        page = random_index + 1
-        resp_game = safe_get(f"https://api.rawg.io/api/games?key={RAWG_API_KEY}&page_size=1&page={page}")
-        if not resp_game:
-            return None
-        results = resp_game.get('results', []) or []
+            
+        results = resp.get('results', [])
         if not results:
             return None
-        game = results[0]
-
-        genres = [g.get("name") for g in game.get("genres", [])]
-        platforms = [p.get("platform", {}).get("name") for p in game.get("platforms", []) if p.get("platform")]
+            
+        # Escolher um jogo aleatório da página
+        game = random.choice(results)
+        
+        # Extrair informações
+        name = game.get("name", "Jogo desconhecido")
+        released = game.get("released", "Data desconhecida")
+        background_image = game.get("background_image")
+        
+        genres = [genre.get("name") for genre in game.get("genres", [])]
+        platforms = [platform.get("platform", {}).get("name") 
+                    for platform in game.get("platforms", []) 
+                    if platform.get("platform")]
+        
         metacritic = game.get("metacritic")
         rating = game.get("rating")
-        tags = [t.get("name") for t in game.get("tags", [])][:6]
-
+        
+        # Calcular battle power
         bp = None
         if metacritic:
-            try:
-                bp = int(metacritic)
-            except Exception:
-                bp = None
-        if not bp and rating:
-            try:
-                bp = float(rating) * 20
-            except Exception:
-                bp = random.randint(20, 90)
-        if not bp:
-            bp = random.randint(20, 90)
-
+            bp = metacritic
+        elif rating:
+            bp = rating * 20
+        else:
+            bp = random.randint(40, 95)
+        
         return {
-            "name": game.get("name"),
-            "description": f"Lançamento: {game.get('released')}",
-            "image_url": game.get("background_image"),
+            "name": name,
+            "description": f"Lançamento: {released} | Gêneros: {', '.join(genres[:3])}",
+            "image_url": background_image,
             "genres": genres,
             "platforms": platforms,
             "metacritic": metacritic,
             "rating": rating,
-            "tags": tags,
+            "released": released,
             "battle_power": bp,
             "raw": game
         }
+        
     except Exception as e:
         logging.error(f"Erro ao obter dados da RAWG: {e}")
         return None
 
 def get_random_marvel_character():
     """
-    Busca um personagem aleatório da API da Marvel usando chaves públicas/privadas.
+    Busca um personagem aleatório da API da Marvel - CORRIGIDA
     """
     if not MARVEL_PUBLIC_KEY or not MARVEL_PRIVATE_KEY:
         return {"error": "Chaves da API da Marvel não configuradas."}
+    
     try:
         ts = str(int(time.time()))
         hash_string = hashlib.md5((ts + MARVEL_PRIVATE_KEY + MARVEL_PUBLIC_KEY).encode("utf-8")).hexdigest()
-
-        total_resp = safe_get(f"https://gateway.marvel.com:443/v1/public/characters?ts={ts}&apikey={MARVEL_PUBLIC_KEY}&hash={hash_string}&limit=1")
+        
+        # Primeiro, obtemos o total de personagens disponíveis
+        total_resp = safe_get(
+            f"https://gateway.marvel.com:443/v1/public/characters",
+            params={
+                "ts": ts,
+                "apikey": MARVEL_PUBLIC_KEY,
+                "hash": hash_string,
+                "limit": 1
+            }
+        )
+        
         if not total_resp:
             return None
-        total = total_resp.get("data", {}).get("total", 0) or 0
-        offset = random.randint(0, max(0, total - 1))
-        resp = safe_get(f"https://gateway.marvel.com:443/v1/public/characters?ts={ts}&apikey={MARVEL_PUBLIC_KEY}&hash={hash_string}&offset={offset}&limit=1")
+            
+        total = total_resp.get("data", {}).get("total", 0)
+        if total == 0:
+            return None
+            
+        # Escolhe um offset aleatório (a API da Marvel tem limite de 1000 resultados)
+        max_offset = min(total - 1, 1000)  # Limite da API
+        offset = random.randint(0, max_offset)
+        
+        # Busca o personagem no offset aleatório
+        resp = safe_get(
+            f"https://gateway.marvel.com:443/v1/public/characters",
+            params={
+                "ts": ts,
+                "apikey": MARVEL_PUBLIC_KEY,
+                "hash": hash_string,
+                "offset": offset,
+                "limit": 1
+            }
+        )
+        
         if not resp:
             return None
-        char = resp.get("data", {}).get("results", [None])[0]
-        if not char:
+            
+        characters = resp.get("data", {}).get("results", [])
+        if not characters:
             return None
-
+            
+        char = characters[0]
         description = char.get("description") or "Sem descrição disponível."
+        
+        # Construir URL da imagem
         thumbnail = char.get("thumbnail", {})
         image_url = None
         if thumbnail:
@@ -576,22 +613,22 @@ def get_random_marvel_character():
             ext = thumbnail.get("extension")
             if path and ext:
                 image_url = f"{path}/standard_fantastic.{ext}"
-
+        
+        # Calcular battle power baseado nos quadrinhos
         comics_count = char.get("comics", {}).get("available", 0)
         series_count = char.get("series", {}).get("available", 0)
-        events_count = char.get("events", {}).get("available", 0)
-        bp = comics_count or (series_count * 5) or 10
-
+        bp = comics_count * 5 + series_count * 2
+        
         return {
             "name": char.get("name"),
             "description": description,
             "image_url": image_url,
             "comics_available": comics_count,
             "series_available": series_count,
-            "events_available": events_count,
-            "battle_power": bp,
+            "battle_power": bp if bp > 0 else random.randint(30, 80),
             "raw": char
         }
+        
     except Exception as e:
         logging.error(f"Erro ao obter dados da Marvel: {e}")
         return None
@@ -617,6 +654,14 @@ def get_random_digimon_real():
         attribute = ", ".join([attr.get("attribute", "") for attr in digimon_details.get("attributes", [])]) or "N/A"
         images = digimon_details.get("images", []) or []
         image_url = images[0].get("href") if images and isinstance(images[0], dict) else None
+        
+        # Calcular battle power baseado no nível
+        level_power = {
+            "Fresh": 10, "In-Training": 20, "Rookie": 40, 
+            "Champion": 60, "Ultimate": 80, "Mega": 100
+        }
+        bp = max([level_power.get(lvl, 0) for lvl in levels]) if levels else 30
+        
         return {
             "name": name,
             "description": f"Nível: {level}, Tipo: {type_info}, Atributo: {attribute}",
@@ -624,6 +669,7 @@ def get_random_digimon_real():
             "levels": levels,
             "type": type_info,
             "attribute": attribute,
+            "battle_power": bp,
             "raw": digimon_details
         }
     except Exception as e:
@@ -652,7 +698,7 @@ def get_digimon_details(digimon_id):
         logging.error(f"Erro ao obter detalhes do Digimon {digimon_id}: {e}")
         return None
 
-# --- Organização das APIs por faixa etária (mantido + adições) ---
+# --- Organização das APIs por faixa etária (atualizado) ---
 app = Flask(__name__)
 CORS(app)
 
@@ -666,8 +712,8 @@ APIS_LIVRE = {
     "Dragon Ball": get_random_dragonball_character_real,
     "Studio Ghibli": get_random_ghibli_film_real,
     "Amiibo": get_random_amiibo_real,
-    "NASA APOD": lambda: get_nasa_apod(NASA_API_KEY),
-    "RAWG Games": get_random_rawg_game,
+    "NASA APOD": lambda: get_nasa_apod(NASA_API_KEY),  # Já funcionava
+    "RAWG Games": get_random_rawg_game,  # Corrigida
     "Digimon": get_random_digimon_real,
 }
 
@@ -680,7 +726,7 @@ APIS_13_ANOS = {
 
 APIS_18_ANOS = {
     **APIS_13_ANOS,
-    "Marvel Character": get_random_marvel_character,
+    "Marvel Character": get_random_marvel_character,  # Corrigida
 }
 
 # Dicionário de rotas dinâmicas com chaves amigáveis para frontend
@@ -698,8 +744,8 @@ DYNAMIC_API_MAP = {
     "amiibo": get_random_amiibo_real,
     "nasa-apod": lambda: get_nasa_apod(NASA_API_KEY),
     "got": get_random_got_character_real,
-    "rawg": get_random_rawg_game,
-    "marvel": get_random_marvel_character,
+    "rawg": get_random_rawg_game,  # Corrigida
+    "marvel": get_random_marvel_character,  # Corrigida
     "digimon": get_random_digimon_real,
 }
 
