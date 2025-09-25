@@ -170,7 +170,7 @@
 
             try {
                 const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 segundos timeout
+                const timeoutId = setTimeout(() => controller.abort(), 15000); // 15 segundos timeout
 
                 const response = await fetch(`${CONFIG.apiUrl}${universeData.endpoint}`, {
                     method: 'GET',
@@ -189,8 +189,14 @@
                 
                 const data = await response.json();
                 
+                // CORREÇÃO: Verificar se a API retornou um erro
                 if (data && data.error) {
-                    throw new Error(data.error);
+                    throw new Error(`API Error: ${data.error}`);
+                }
+                
+                // CORREÇÃO: Verificar se retornou dados válidos
+                if (!data || (typeof data === 'object' && Object.keys(data).length === 0)) {
+                    throw new Error('API retornou dados vazios');
                 }
                 
                 // Marcar como online apenas se obteve dados válidos
@@ -261,7 +267,8 @@
             try {
                 const result = await fetchFromFlaskAPI(universe);
                 
-                if (result) {
+                // CORREÇÃO: Verificar se o resultado é válido antes de processar
+                if (result && !result.error) {
                     const standardizedResult = standardizeResponse(result, universe);
                     
                     AppState.universesExplored.add(universe);
@@ -270,6 +277,8 @@
                     
                     updateStats();
                     renderResult(standardizedResult, AppState.generatedItems.length - 1);
+                } else {
+                    throw new Error(result?.error || 'Dados inválidos da API');
                 }
             } catch (error) {
                 console.error(`Falha ao explorar ${universe}:`, error);
@@ -318,7 +327,10 @@
                 "RAWG Game": { name: "Grand Theft Auto V", description: "Um dos jogos mais populares da história. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/000000/FFFFFF?text=GTA+V", battlePower: 88 },
                 "Pokemon": { name: "Pikachu", description: "Um Pokémon elétrico fofo. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/FFDE00/3B5CA8?text=Pikachu", battlePower: 70 },
                 "Digimon": { name: "Agumon", description: "O dinossauro digital de fogo. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/FF5733/FFFFFF?text=Agumon", battlePower: 60 },
-                "NASA APOD": { name: "Imagem Astronômica", description: "Imagem do espaço. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/000080/FFFFFF?text=NASA", battlePower: 50 }
+                "NASA APOD": { name: "Imagem Astronômica", description: "Imagem do espaço. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/000080/FFFFFF?text=NASA", battlePower: 50 },
+                "Valorant Agent": { name: "Jett", description: "Ágil e letal. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/8B0000/FFFFFF?text=Jett", battlePower: 75 },
+                "Naruto Character": { name: "Naruto Uzumaki", description: "O ninja mais imprevisível. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/FF8C00/FFFFFF?text=Naruto", battlePower: 85 },
+                "Dragon Ball": { name: "Goku", description: "O guerreiro Saiyajin mais forte. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/FFD700/000000?text=Goku", battlePower: 95 }
             };
             const fallback = fallbacks[universe] || { name: "Item Exemplo", description: `Item de ${universe}. Dados temporariamente indisponíveis.`, image_url: null, battlePower: Math.floor(Math.random() * 100) + 1 };
             return { ...fallback, universe: universe, source: source, isFallback: true, timestamp: new Date().toISOString() };
