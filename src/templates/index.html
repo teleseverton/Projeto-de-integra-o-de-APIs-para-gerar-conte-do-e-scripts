@@ -158,10 +158,10 @@
             apiStatus: {},
             currentFilter: 'all',
             selectedForBattle: [null, null],
-            generatedItems: [] // Novo array para armazenar os itens gerados
+            generatedItems: []
         };
 
-        // Funções de utilidade e lógica
+        // Funções de utilidade e lógica - CORRIGIDAS
         async function fetchFromFlaskAPI(universe) {
             const universeData = CONFIG.universes[universe];
             if (!universeData || !universeData.endpoint) {
@@ -169,28 +169,85 @@
             }
 
             try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 segundos timeout
+
                 const response = await fetch(`${CONFIG.apiUrl}${universeData.endpoint}`, {
                     method: 'GET',
-                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }
+                    headers: { 
+                        'Content-Type': 'application/json', 
+                        'Accept': 'application/json' 
+                    },
+                    signal: controller.signal
                 });
 
+                clearTimeout(timeoutId);
+
                 if (!response.ok) {
-                    const text = await response.text().catch(()=>null);
-                    throw new Error(`HTTP ${response.status}: ${response.statusText}${text? ' - ' + text : ''}`);
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
                 }
+                
                 const data = await response.json();
                 
-                if (data.error) {
+                if (data && data.error) {
                     throw new Error(data.error);
                 }
                 
-                AppState.apiStatus[universe] = { status: 'online', lastUpdate: new Date().toISOString(), source: universeData.source };
+                // Marcar como online apenas se obteve dados válidos
+                AppState.apiStatus[universe] = { 
+                    status: 'online', 
+                    lastUpdate: new Date().toISOString(), 
+                    source: universeData.source 
+                };
                 return data;
 
             } catch (error) {
                 console.error(`❌ Erro ao buscar ${universe}:`, error);
-                AppState.apiStatus[universe] = { status: 'offline', lastUpdate: new Date().toISOString(), error: error.message, source: universeData ? universeData.source : 'desconhecido' };
+                AppState.apiStatus[universe] = { 
+                    status: 'offline', 
+                    lastUpdate: new Date().toISOString(), 
+                    error: error.message, 
+                    source: universeData.source 
+                };
                 throw error;
+            }
+        }
+
+        // CORREÇÃO: Nova função para testar apenas a conectividade da API
+        async function testAPIEndpoint(universe) {
+            const universeData = CONFIG.universes[universe];
+            if (!universeData) return false;
+
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 segundos para teste rápido
+
+                const response = await fetch(`${CONFIG.apiUrl}${universeData.endpoint}`, {
+                    method: 'HEAD', // Usar HEAD para teste mais rápido
+                    signal: controller.signal
+                });
+
+                clearTimeout(timeoutId);
+                return response.ok;
+                
+            } catch (error) {
+                console.log(`Teste rápido falhou para ${universe}, tentando GET...`);
+                
+                // Se HEAD falhar, tentar GET rápido
+                try {
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 5000);
+
+                    const response = await fetch(`${CONFIG.apiUrl}${universeData.endpoint}`, {
+                        method: 'GET',
+                        signal: controller.signal
+                    });
+
+                    clearTimeout(timeoutId);
+                    return response.ok;
+                } catch (error2) {
+                    return false;
+                }
             }
         }
 
@@ -209,15 +266,16 @@
                     
                     AppState.universesExplored.add(universe);
                     AppState.totalGenerated++;
-                    AppState.generatedItems.push(standardizedResult); // Armazena o item gerado
+                    AppState.generatedItems.push(standardizedResult);
                     
                     updateStats();
-                    renderResult(standardizedResult, AppState.generatedItems.length - 1); // Passa o índice do item
+                    renderResult(standardizedResult, AppState.generatedItems.length - 1);
                 }
             } catch (error) {
+                console.error(`Falha ao explorar ${universe}:`, error);
                 const fallbackResult = generateIntelligentFallback(universe, universeData.source);
-                AppState.generatedItems.push(fallbackResult); // Armazena o fallback
-                renderResult(fallbackResult, AppState.generatedItems.length - 1); // Passa o índice do item
+                AppState.generatedItems.push(fallbackResult);
+                renderResult(fallbackResult, AppState.generatedItems.length - 1);
             } finally {
                 if (loader) loader.classList.add('hidden');
             }
@@ -251,7 +309,7 @@
             }
             if (Array.isArray(value)) return value.length;
             
-            return Math.floor(Math.random() * 100) + 1; // Fallback aleatório
+            return Math.floor(Math.random() * 100) + 1;
         }
 
         function generateIntelligentFallback(universe, source) {
@@ -259,7 +317,8 @@
                 "Marvel Character": { name: "Homem de Ferro", description: "Gênio, bilionário, playboy, filantropo. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/FF0000/FFFFFF?text=Iron+Man", battlePower: 95 },
                 "RAWG Game": { name: "Grand Theft Auto V", description: "Um dos jogos mais populares da história. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/000000/FFFFFF?text=GTA+V", battlePower: 88 },
                 "Pokemon": { name: "Pikachu", description: "Um Pokémon elétrico fofo. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/FFDE00/3B5CA8?text=Pikachu", battlePower: 70 },
-                "Digimon": { name: "Agumon", description: "O dinossauro digital de fogo. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/FF5733/FFFFFF?text=Agumon", battlePower: 60 }
+                "Digimon": { name: "Agumon", description: "O dinossauro digital de fogo. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/FF5733/FFFFFF?text=Agumon", battlePower: 60 },
+                "NASA APOD": { name: "Imagem Astronômica", description: "Imagem do espaço. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/000080/FFFFFF?text=NASA", battlePower: 50 }
             };
             const fallback = fallbacks[universe] || { name: "Item Exemplo", description: `Item de ${universe}. Dados temporariamente indisponíveis.`, image_url: null, battlePower: Math.floor(Math.random() * 100) + 1 };
             return { ...fallback, universe: universe, source: source, isFallback: true, timestamp: new Date().toISOString() };
@@ -300,8 +359,11 @@
                 .filter(([universe, data]) => AppState.currentFilter === 'all' || data.category === AppState.currentFilter)
                 .forEach(([universe, data]) => {
                     const safeId = universe.replace(/\s+/g, '-');
+                    const status = AppState.apiStatus[universe] || { status: 'unknown' };
+                    const statusColor = status.status === 'online' ? 'border-green-500' : status.status === 'offline' ? 'border-red-500' : 'border-yellow-500';
+                    
                     const card = document.createElement('div');
-                    card.className = 'glass p-6 rounded-lg text-center cursor-pointer flex flex-col items-center justify-between transition-transform transform hover:scale-105';
+                    card.className = `glass p-6 rounded-lg text-center cursor-pointer flex flex-col items-center justify-between transition-transform transform hover:scale-105 border-2 ${statusColor}`;
                     card.innerHTML = `
                         <div class="text-4xl mb-2">${data.icon}</div>
                         <h3 class="text-xl font-bold mb-2">${universe}</h3>
@@ -310,6 +372,11 @@
                             <span class="text-xs bg-white/10 px-2 py-1 rounded">${data.category}</span>
                             <span class="text-xs ${data.hasImage ? 'text-green-400' : 'text-yellow-400'}">
                                 ${data.hasImage ? '🖼️ Com imagem' : '📝 Sem imagem'}
+                            </span>
+                        </div>
+                        <div class="mb-2">
+                            <span class="text-xs ${status.status === 'online' ? 'text-green-400' : status.status === 'offline' ? 'text-red-400' : 'text-yellow-400'}">
+                                ${status.status === 'online' ? '🟢 Online' : status.status === 'offline' ? '🔴 Offline' : '🟡 Testando...'}
                             </span>
                         </div>
                         <button onclick="exploreUniverse('${universe}')" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-2 px-4 rounded-full transition-all duration-300 transform hover:scale-105 w-full text-sm relative">
@@ -379,7 +446,7 @@
                 const status = AppState.apiStatus[universe] || { status: 'unknown' };
                 const statusIcon = status.status === 'online' ? '🟢' : status.status === 'offline' ? '🔴' : '🟡';
                 const statusText = status.status === 'online' ? 'Online' : status.status === 'offline' ? 'Offline' : 'Desconhecido';
-                const statusColor = status.status === 'online' ? 'text-green-400' : 'text-red-400';
+                const statusColor = status.status === 'online' ? 'text-green-400' : status.status === 'offline' ? 'text-red-400' : 'text-yellow-400';
                 
                 if (status.status === 'online') {
                     onlineCount++;
@@ -406,6 +473,53 @@
             document.getElementById('apiStatusDisplay').textContent = onlineCount;
         }
 
+        // CORREÇÃO: Função de teste de API melhorada
+        async function testAPIStatus() {
+            const testUniverses = Object.keys(CONFIG.universes);
+            
+            // Inicializar todos como testing
+            testUniverses.forEach(universe => {
+                AppState.apiStatus[universe] = { 
+                    status: 'testing', 
+                    lastUpdate: new Date().toISOString(),
+                    source: CONFIG.universes[universe].source
+                };
+            });
+            
+            updateAPIStatusDisplay();
+            renderUniversesGrid();
+
+            // Testar APIs em paralelo com batches
+            const BATCH_SIZE = 4;
+            for (let i = 0; i < testUniverses.length; i += BATCH_SIZE) {
+                const batch = testUniverses.slice(i, i + BATCH_SIZE);
+                
+                await Promise.allSettled(
+                    batch.map(async (universe) => {
+                        try {
+                            const isOnline = await testAPIEndpoint(universe);
+                            AppState.apiStatus[universe] = {
+                                status: isOnline ? 'online' : 'offline',
+                                lastUpdate: new Date().toISOString(),
+                                source: CONFIG.universes[universe].source
+                            };
+                        } catch (error) {
+                            AppState.apiStatus[universe] = {
+                                status: 'offline',
+                                lastUpdate: new Date().toISOString(),
+                                source: CONFIG.universes[universe].source,
+                                error: error.message
+                            };
+                        }
+                    })
+                );
+                
+                updateAPIStatusDisplay();
+                renderUniversesGrid();
+                await new Promise(resolve => setTimeout(resolve, 500));
+            }
+        }
+
         function addToBattle(index) {
             const item = AppState.generatedItems[index];
             if (!item) return;
@@ -420,7 +534,6 @@
                 AppState.selectedForBattle[1] = item;
                 renderFighter(item, 2);
             } else {
-                // Se ambos estiverem ocupados, substitui o primeiro
                 AppState.selectedForBattle[0] = item;
                 AppState.selectedForBattle[1] = null;
                 renderFighter(item, 1);
@@ -508,6 +621,7 @@
             renderUniversesGrid();
             updateStats();
             testAPIStatus();
+            
             document.getElementById('searchInput').addEventListener('input', (event) => {
                 const searchTerm = event.target.value.toLowerCase();
                 const universesGrid = document.getElementById('universesGrid');
@@ -523,19 +637,6 @@
                 });
             });
         });
-
-        async function testAPIStatus() {
-            const testUniverses = Object.keys(CONFIG.universes);
-            for (const universe of testUniverses) {
-                try {
-                    await fetchFromFlaskAPI(universe);
-                } catch (error) {
-                    // Ignora o erro, o status já foi atualizado
-                }
-                await new Promise(resolve => setTimeout(resolve, 300));
-            }
-            updateAPIStatusDisplay();
-        }
 
     </script>
 </body>
