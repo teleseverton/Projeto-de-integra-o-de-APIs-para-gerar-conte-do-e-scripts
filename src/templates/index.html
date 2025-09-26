@@ -39,6 +39,21 @@
             from { opacity: 0; transform: translateY(20px); }
             to { opacity: 1; transform: translateY(0); }
         }
+        .animate-fadeIn {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Melhorar a aparência das imagens */
+        img {
+            transition: all 0.3s ease;
+        }
+        img:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(139, 92, 246, 0.3);
+        }
     </style>
 </head>
 <body class="flex flex-col min-h-screen bg-gray-900 text-gray-100">
@@ -407,21 +422,41 @@
             
             const resultCard = document.createElement('div');
             resultCard.className = 'glass p-6 rounded-lg flex flex-col items-center text-center rounded-xl shadow-lg transition-transform transform hover:scale-105 result-animation';
+            resultCard.id = `result-${index}`;
             
             const universeData = CONFIG.universes[result.universe] || {};
             const hasImage = result.image_url && universeData.hasImage;
             
+            // Imagem maior e de melhor qualidade
             const imageHtml = hasImage ?
                 `<img src="${result.image_url}" alt="${result.name}"
-                        class="w-32 h-32 object-cover rounded-full mx-auto mb-4 shadow-lg ring-2 ring-indigo-500"
-                        onerror="this.style.display='none'">` : '';
+                        class="w-40 h-40 object-cover rounded-full mx-auto mb-4 shadow-lg ring-2 ring-indigo-500 hover:ring-4 hover:ring-purple-500 transition-all duration-300"
+                        onerror="this.style.display='none'">` : 
+                `<div class="w-40 h-40 bg-gradient-to-br from-gray-700 to-gray-900 rounded-full flex items-center justify-center mb-4">
+                    <span class="text-6xl">${universeData.icon || '🎯'}</span>
+                </div>`;
             
             const statusBadge = result.isFallback ? '⚠️ Exemplo' : '✅ Real';
             const statusColor = result.isFallback ? 'bg-yellow-500' : 'bg-green-500';
 
-            const battleBtn = `<button onclick="addToBattle(${index})" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-2 px-6 rounded-full transition-all duration-300 transform hover:scale-105 w-full mt-4">
+            // Botão para expandir detalhes
+            const expandBtn = `<button onclick="toggleDetails(${index})" class="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-bold py-2 px-4 rounded-full transition-all duration-300 transform hover:scale-105 mt-2 text-sm">
+                📊 Ver Detalhes
+            </button>`;
+
+            const battleBtn = `<button onclick="addToBattle(${index})" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-2 px-6 rounded-full transition-all duration-300 transform hover:scale-105 w-full mt-3">
                 ⚡ Adicionar à Batalha
             </button>`;
+            
+            // Seção de detalhes expandidos (inicialmente oculta)
+            const detailsHtml = `
+                <div id="details-${index}" class="hidden mt-4 w-full text-left bg-white/5 rounded-lg p-4">
+                    <h4 class="font-bold mb-3 text-center">📋 Detalhes Completos</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                        ${renderDetailedInfo(result)}
+                    </div>
+                </div>
+            `;
             
             resultCard.innerHTML = `
                 ${imageHtml}
@@ -430,17 +465,140 @@
                     <span class="text-xs px-2 py-1 rounded-full ${statusColor}">${statusBadge}</span>
                 </div>
                 
-                <p class="text-gray-300 mb-3 text-center">${result.description}</p>
+                <p class="text-gray-300 mb-3 text-center leading-relaxed">${result.description}</p>
                 
-                <div class="flex justify-between items-center mt-4 w-full">
+                <div class="flex justify-between items-center w-full mb-3">
                     <span class="inline-block bg-white/10 px-3 py-1 rounded-full text-sm">${result.universe}</span>
-                    <span class="text-xs text-gray-400">${universeData.source || ''}</span>
+                    <span class="text-lg">${universeData.icon}</span>
                 </div>
                 
+                <div class="w-full flex space-x-2">
+                    ${expandBtn}
+                </div>
+                
+                ${detailsHtml}
+                
                 ${battleBtn}
+                
+                <div class="text-xs text-gray-400 mt-2">
+                    Poder: <span class="font-bold text-yellow-400">${result.battlePower}</span>
+                </div>
             `;
             
             resultsContainer.prepend(resultCard);
+        }
+
+        // Nova função para renderizar informações detalhadas
+        function renderDetailedInfo(result) {
+            let details = '';
+            
+            // Informações básicas
+            details += `
+                <div class="space-y-2">
+                    <h5 class="font-semibold text-blue-400">📝 Informações Básicas</h5>
+                    <div><span class="text-gray-400">Nome:</span> ${result.name}</div>
+                    <div><span class="text-gray-400">Universo:</span> ${result.universe}</div>
+                    <div><span class="text-gray-400">Poder:</span> <strong>${result.battlePower}</strong></div>
+                </div>
+            `;
+            
+            // Dados específicos baseados no tipo de conteúdo
+            if (result.rawData) {
+                if (result.rawData.powerstats) {
+                    // Para super-heróis
+                    details += `
+                        <div class="space-y-2">
+                            <h5 class="font-semibold text-green-400">💪 Estatísticas de Poder</h5>
+                            ${Object.entries(result.rawData.powerstats).map(([stat, value]) => 
+                                `<div class="flex justify-between">
+                                    <span class="capitalize">${stat}:</span>
+                                    <span class="font-bold ${value >= 80 ? 'text-green-400' : value >= 60 ? 'text-yellow-400' : 'text-red-400'}">${value}</span>
+                                </div>`
+                            ).join('')}
+                        </div>
+                    `;
+                }
+                
+                if (result.rawData.biography) {
+                    // Biografia de super-heróis
+                    details += `
+                        <div class="space-y-2">
+                            <h5 class="font-semibold text-purple-400">👤 Biografia</h5>
+                            <div><span class="text-gray-400">Nome real:</span> ${result.rawData.biography['full-name'] || 'N/A'}</div>
+                            <div><span class="text-gray-400">Editora:</span> ${result.rawData.biography.publisher || 'N/A'}</div>
+                            <div><span class="text-gray-400">Alinhamento:</span> ${result.rawData.biography.alignment || 'N/A'}</div>
+                        </div>
+                    `;
+                }
+                
+                if (result.rawData.stats) {
+                    // Para Pokémon
+                    details += `
+                        <div class="space-y-2">
+                            <h5 class="font-semibold text-red-400">📊 Estatísticas</h5>
+                            ${Object.entries(result.rawData.stats).map(([stat, value]) => 
+                                `<div class="flex justify-between">
+                                    <span class="capitalize">${stat}:</span>
+                                    <span class="font-bold">${value}</span>
+                                </div>`
+                            ).join('')}
+                        </div>
+                    `;
+                }
+                
+                if (result.rawData.types) {
+                    // Tipos de Pokémon
+                    details += `
+                        <div class="space-y-2">
+                            <h5 class="font-semibold text-yellow-400">🎯 Tipos</h5>
+                            <div>${result.rawData.types.join(', ')}</div>
+                        </div>
+                    `;
+                }
+                
+                if (result.rawData.abilities) {
+                    // Habilidades
+                    details += `
+                        <div class="space-y-2">
+                            <h5 class="font-semibold text-indigo-400">✨ Habilidades</h5>
+                            <div>${result.rawData.abilities.slice(0, 3).join(', ')}</div>
+                        </div>
+                    `;
+                }
+                
+                // Dados brutos (último recurso)
+                if (Object.keys(result.rawData).length > 0) {
+                    details += `
+                        <div class="col-span-2 mt-4">
+                            <details class="bg-white/5 rounded p-2">
+                                <summary class="cursor-pointer font-semibold text-gray-400">🔧 Dados Técnicos</summary>
+                                <pre class="text-xs mt-2 overflow-auto max-h-40 bg-black/20 p-2 rounded">${JSON.stringify(result.rawData, null, 2)}</pre>
+                            </details>
+                        </div>
+                    `;
+                }
+            }
+            
+            return details;
+        }
+
+        // Nova função para expandir/recolher detalhes
+        function toggleDetails(index) {
+            const detailsElement = document.getElementById(`details-${index}`);
+            const button = document.querySelector(`#result-${index} button`);
+            
+            if (detailsElement.classList.contains('hidden')) {
+                detailsElement.classList.remove('hidden');
+                detailsElement.classList.add('animate-fadeIn');
+                button.innerHTML = '📊 Ocultar Detalhes';
+                button.classList.remove('from-purple-600', 'to-pink-600');
+                button.classList.add('from-gray-600', 'to-gray-700');
+            } else {
+                detailsElement.classList.add('hidden');
+                button.innerHTML = '📊 Ver Detalhes';
+                button.classList.remove('from-gray-600', 'to-gray-700');
+                button.classList.add('from-purple-600', 'to-pink-600');
+            }
         }
 
         function updateStats() {
