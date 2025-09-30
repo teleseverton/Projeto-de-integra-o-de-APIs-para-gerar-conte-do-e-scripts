@@ -143,10 +143,12 @@
     </footer>
 
     <script>
-        // Configuração global para todas as APIs
+        // Configuração global para todas as APIs - COMPLETA com todas as APIs originais + novas
         const CONFIG = {
-            apiUrl: 'https://meu-servidor-de-apis-561966030574.herokuapp.com',
+            // URL atualizada para usar o servidor atual
+           apiUrl: 'https://meu-servidor-de-apis-561966030574.herokuapp.com',
             universes: {
+                // APIs ORIGINAIS
                 "Pokemon": { icon: "⚡", description: "Capture e treine criaturas místicas", endpoint: "/api/pokemon/random", source: "PokeAPI", color: "from-yellow-400 to-orange-500", hasImage: true, category: "games", powerKey: "stats" },
                 "Rick and Morty": { icon: "🧪", description: "Aventuras interdimensionais insanas", endpoint: "/api/rickandmorty/random", source: "Rick and Morty API", color: "from-green-400 to-blue-500", hasImage: true, category: "tv", powerKey: "id" },
                 "Dragon Ball": { icon: "🐉", description: "Guerreiros poderosos com ki infinito", endpoint: "/api/dragonball/random", source: "Dragon Ball API", color: "from-orange-400 to-red-500", hasImage: true, category: "anime", powerKey: "ki" },
@@ -163,7 +165,16 @@
                 "Amiibo": { icon: "🎮", description: "Figuras interativas da Nintendo", endpoint: "/api/amiibo/random", source: "Amiibo API", color: "from-blue-400 to-purple-500", hasImage: true, category: "games", powerKey: "gameSeries" },
                 "Marvel Character": { icon: "🦸", description: "Heróis e vilões do universo Marvel", endpoint: "/api/marvel/random", source: "Marvel API", color: "from-red-400 to-blue-500", hasImage: true, category: "comics", powerKey: null },
                 "Digimon": { icon: "🦖", description: "Monstros digitais evoluindo para a batalha", endpoint: "/api/digimon/random", source: "Digimon API", color: "from-blue-500 to-indigo-700", hasImage: true, category: "anime", powerKey: "level" },
-                "Superhero": { icon: "🦸‍♂️", description: "Heróis e vilões com superpoderes", endpoint: "/api/superhero/random", source: "Superhero API", color: "from-red-500 to-blue-600", hasImage: true, category: "comics", powerKey: "powerstats" }
+                "Superhero": { icon: "🦸‍♂️", description: "Heróis e vilões com superpoderes", endpoint: "/api/superhero/random", source: "Superhero API", color: "from-red-500 to-blue-600", hasImage: true, category: "comics", powerKey: "powerstats" },
+                
+                // NOVAS APIS do seu app.py
+                "D&D Character": { icon: "🏰", description: "Personagens completos de D&D", endpoint: "/api/dnd-character/random", source: "D&D 5e API", color: "from-indigo-500 to-purple-600", hasImage: false, category: "games", powerKey: "battle_power" },
+                "One Piece": { icon: "🏴‍☠️", description: "Piratas em busca do tesouro supremo", endpoint: "/api/onepiece/random", source: "One Piece API", color: "from-yellow-500 to-red-600", hasImage: true, category: "anime", powerKey: "bounty" },
+                "Greek Gods": { icon: "⚡", description: "Deuses e heróis da mitologia grega", endpoint: "/api/greekgods/random", source: "Greek Mythology API", color: "from-yellow-400 to-orange-500", hasImage: false, category: "mythology", powerKey: "domains" },
+                "Street Fighter": { icon: "🥊", description: "Lutadores de artes marciais", endpoint: "/api/streetfighter/random", source: "Street Fighter API", color: "from-red-500 to-blue-600", hasImage: false, category: "games", powerKey: "special_moves" },
+                "Magic The Gathering": { icon: "🃏", description: "Cartas do famoso jogo de estratégia", endpoint: "/api/mtg/random", source: "Scryfall API", color: "from-purple-500 to-indigo-600", hasImage: true, category: "games", powerKey: "cmc" },
+                "Astronauts": { icon: "👨‍🚀", description: "Exploradores do espaço", endpoint: "/api/astronauts/random", source: "Open Notify API", color: "from-blue-400 to-gray-600", hasImage: false, category: "science", powerKey: "craft" },
+                "Historical Figures": { icon: "📜", description: "Personagens históricos famosos", endpoint: "/api/history/random", source: "Historical API", color: "from-brown-500 to-yellow-700", hasImage: false, category: "history", powerKey: "era" }
             }
         };
 
@@ -177,7 +188,7 @@
             generatedItems: []
         };
 
-        // Funções de utilidade e lógica - CORRIGIDAS
+        // Funções de utilidade e lógica - ATUALIZADAS
         async function fetchFromFlaskAPI(universe) {
             const universeData = CONFIG.universes[universe];
             if (!universeData || !universeData.endpoint) {
@@ -205,12 +216,12 @@
                 
                 const data = await response.json();
                 
-                // CORREÇÃO: Verificar se a API retornou um erro
+                // Verificar se a API retornou um erro
                 if (data && data.error) {
                     throw new Error(`API Error: ${data.error}`);
                 }
                 
-                // CORREÇÃO: Verificar se retornou dados válidos
+                // Verificar se retornou dados válidos
                 if (!data || (typeof data === 'object' && Object.keys(data).length === 0)) {
                     throw new Error('API retornou dados vazios');
                 }
@@ -235,41 +246,30 @@
             }
         }
 
-        // CORREÇÃO: Nova função para testar apenas a conectividade da API
+        // Função para testar conectividade da API
         async function testAPIEndpoint(universe) {
             const universeData = CONFIG.universes[universe];
             if (!universeData) return false;
 
             try {
                 const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 segundos para teste rápido
+                const timeoutId = setTimeout(() => controller.abort(), 5000);
 
                 const response = await fetch(`${CONFIG.apiUrl}${universeData.endpoint}`, {
-                    method: 'HEAD', // Usar HEAD para teste mais rápido
+                    method: 'GET',
                     signal: controller.signal
                 });
 
                 clearTimeout(timeoutId);
-                return response.ok;
                 
+                if (!response.ok) return false;
+                
+                const data = await response.json();
+                return data && !data.error;
+
             } catch (error) {
-                console.log(`Teste rápido falhou para ${universe}, tentando GET...`);
-                
-                // Se HEAD falhar, tentar GET rápido
-                try {
-                    const controller = new AbortController();
-                    const timeoutId = setTimeout(() => controller.abort(), 5000);
-
-                    const response = await fetch(`${CONFIG.apiUrl}${universeData.endpoint}`, {
-                        method: 'GET',
-                        signal: controller.signal
-                    });
-
-                    clearTimeout(timeoutId);
-                    return response.ok;
-                } catch (error2) {
-                    return false;
-                }
+                console.log(`Teste falhou para ${universe}:`, error.message);
+                return false;
             }
         }
 
@@ -283,7 +283,7 @@
             try {
                 const result = await fetchFromFlaskAPI(universe);
                 
-                // CORREÇÃO: Verificar se o resultado é válido antes de processar
+                // Verificar se o resultado é válido antes de processar
                 if (result && !result.error) {
                     const standardizedResult = standardizeResponse(result, universe);
                     
@@ -308,6 +308,24 @@
 
         function standardizeResponse(data, universe) {
             const universeData = CONFIG.universes[universe] || {};
+            
+            // Para D&D Character que tem estrutura diferente
+            if (universe === "D&D Character" && data.is_combined) {
+                return {
+                    name: data.name,
+                    description: data.description,
+                    image_url: null,
+                    universe: universe,
+                    timestamp: new Date().toISOString(),
+                    rawData: data,
+                    battlePower: data.battle_power || calculateBattlePower(data, universeData.powerKey),
+                    archetype: data.archetype,
+                    race: data.race,
+                    class: data.class,
+                    spell: data.spell
+                };
+            }
+            
             const standardized = {
                 name: data.name || data.title || data.character || data.game_name || data.title || 'Nome não disponível',
                 description: data.description || data.bio || data.explanation || data.detail || `Item do universo ${universe}`,
@@ -318,7 +336,7 @@
             };
             
             // Adiciona campos específicos para batalha
-            standardized.battlePower = calculateBattlePower(data, universeData.powerKey);
+            standardized.battlePower = data.battle_power || calculateBattlePower(data, universeData.powerKey);
             
             return standardized;
         }
@@ -326,13 +344,25 @@
         function calculateBattlePower(data, key) {
             if (!key) return Math.floor(Math.random() * 100) + 1;
             
-            const value = data[key];
-            if (typeof value === 'number') return value;
-            if (typeof value === 'string') {
-                const num = parseFloat(value);
-                if (!isNaN(num)) return num;
+            try {
+                const value = data[key];
+                if (typeof value === 'number') return Math.min(value, 1000);
+                if (typeof value === 'string') {
+                    const num = parseFloat(value);
+                    if (!isNaN(num)) return Math.min(num, 1000);
+                }
+                if (Array.isArray(value)) return Math.min(value.length * 10, 1000);
+                if (typeof value === 'object' && value !== null) {
+                    // Para objetos como powerstats, calcular média
+                    const values = Object.values(value).filter(v => typeof v === 'number');
+                    if (values.length > 0) {
+                        const avg = values.reduce((a, b) => a + b, 0) / values.length;
+                        return Math.min(avg, 1000);
+                    }
+                }
+            } catch (error) {
+                console.warn('Erro ao calcular battle power:', error);
             }
-            if (Array.isArray(value)) return value.length;
             
             return Math.floor(Math.random() * 100) + 1;
         }
@@ -347,14 +377,30 @@
                 "Valorant Agent": { name: "Jett", description: "Ágil e letal. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/8B0000/FFFFFF?text=Jett", battlePower: 75 },
                 "Naruto Character": { name: "Naruto Uzumaki", description: "O ninja mais imprevisível. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/FF8C00/FFFFFF?text=Naruto", battlePower: 85 },
                 "Dragon Ball": { name: "Goku", description: "O guerreiro Saiyajin mais forte. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/FFD700/000000?text=Goku", battlePower: 95 },
-                "Superhero": { name: "Superman", description: "O homem de aço da DC Comics. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/0000FF/FFFFFF?text=Superman", battlePower: 90 }
+                "Superhero": { name: "Superman", description: "O homem de aço da DC Comics. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/0000FF/FFFFFF?text=Superman", battlePower: 90 },
+                "One Piece": { name: "Monkey D. Luffy", description: "Capitão dos Piratas do Chapéu de Palha. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/FF0000/FFFFFF?text=Luffy", battlePower: 90 },
+                "Greek Gods": { name: "Zeus", description: "Rei dos deuses do Olimpo. Dados em tempo real indisponíveis.", image_url: null, battlePower: 95 },
+                "Street Fighter": { name: "Ryu", description: "Mestre do Ansatsuken. Dados em tempo real indisponíveis.", image_url: null, battlePower: 80 },
+                "Magic The Gathering": { name: "Black Lotus", description: "Carta lendária de MTG. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/000000/FFFFFF?text=Black+Lotus", battlePower: 99 },
+                "Astronauts": { name: "Neil Armstrong", description: "Primeiro homem na Lua. Dados em tempo real indisponíveis.", image_url: null, battlePower: 65 },
+                "Historical Figures": { name: "Leonardo da Vinci", description: "Gênio do Renascimento. Dados em tempo real indisponíveis.", image_url: null, battlePower: 85 },
+                "D&D Character": { name: "Eldrin, o Elfo Mago", description: "Um estudioso das artes arcanas", image_url: null, battlePower: 75, isFallback: true },
+                "Rick and Morty": { name: "Rick Sanchez", description: "O cientista mais inteligente do universo. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/00FF00/000000?text=Rick", battlePower: 90 },
+                "Studio Ghibli": { name: "Totoro", description: "Espírito da floresta. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/008000/FFFFFF?text=Totoro", battlePower: 70 },
+                "Star Wars Character": { name: "Luke Skywalker", description: "O último Jedi. Dados em tempo real indisponíveis.", image_url: null, battlePower: 85 },
+                "Game of Thrones": { name: "Jon Snow", description: "Rei do Norte. Dados em tempo real indisponíveis.", image_url: null, battlePower: 80 },
+                "D&D Race": { name: "Elfo", description: "Raça élfica graciosa e longeva. Dados em tempo real indisponíveis.", image_url: null, battlePower: 70 },
+                "D&D Class": { name: "Guerreiro", description: "Especialista em combate. Dados em tempo real indisponíveis.", image_url: null, battlePower: 75 },
+                "D&D Spell": { name: "Bola de Fogo", description: "Magia de evocação poderosa. Dados em tempo real indisponíveis.", image_url: null, battlePower: 65 },
+                "Amiibo": { name: "Mario", description: "Encanador famoso do Reino do Cogumelo. Dados em tempo real indisponíveis.", image_url: "https://placehold.co/128x128/FF0000/FFFFFF?text=Mario", battlePower: 75 }
             };
             const fallback = fallbacks[universe] || { name: "Item Exemplo", description: `Item de ${universe}. Dados temporariamente indisponíveis.`, image_url: null, battlePower: Math.floor(Math.random() * 100) + 1 };
             return { ...fallback, universe: universe, source: source, isFallback: true, timestamp: new Date().toISOString() };
         }
 
         function setupCategoryFilters() {
-            const categories = ['all', 'games', 'movies', 'tv', 'anime', 'science', 'comics'];
+            // Categorias atualizadas com as novas APIs
+            const categories = ['all', 'games', 'movies', 'tv', 'anime', 'science', 'comics', 'mythology', 'history'];
             const filterContainer = document.getElementById('filterContainer');
             filterContainer.innerHTML = '';
             
@@ -376,7 +422,10 @@
         }
 
         function getCategoryIcon(category) {
-            const icons = { 'games': '🎮', 'movies': '🎬', 'tv': '📺', 'anime': '🎌', 'science': '🔬', 'comics': '📚' };
+            const icons = { 
+                'games': '🎮', 'movies': '🎬', 'tv': '📺', 'anime': '🎌', 
+                'science': '🔬', 'comics': '📚', 'mythology': '⚡', 'history': '📜' 
+            };
             return icons[category] || '🔹';
         }
 
@@ -502,6 +551,19 @@
                 </div>
             `;
             
+            // Informações específicas para D&D Character
+            if (result.universe === "D&D Character" && result.archetype) {
+                details += `
+                    <div class="space-y-2">
+                        <h5 class="font-semibold text-purple-400">🏰 Detalhes do Personagem</h5>
+                        <div><span class="text-gray-400">Arquétipo:</span> ${result.archetype}</div>
+                        <div><span class="text-gray-400">Raça:</span> ${result.race?.name || 'N/A'}</div>
+                        <div><span class="text-gray-400">Classe:</span> ${result.class?.name || 'N/A'}</div>
+                        <div><span class="text-gray-400">Magia:</span> ${result.spell?.name || 'N/A'}</div>
+                    </div>
+                `;
+            }
+            
             // Dados específicos baseados no tipo de conteúdo
             if (result.rawData) {
                 if (result.rawData.powerstats) {
@@ -542,26 +604,6 @@
                                     <span class="font-bold">${value}</span>
                                 </div>`
                             ).join('')}
-                        </div>
-                    `;
-                }
-                
-                if (result.rawData.types) {
-                    // Tipos de Pokémon
-                    details += `
-                        <div class="space-y-2">
-                            <h5 class="font-semibold text-yellow-400">🎯 Tipos</h5>
-                            <div>${result.rawData.types.join(', ')}</div>
-                        </div>
-                    `;
-                }
-                
-                if (result.rawData.abilities) {
-                    // Habilidades
-                    details += `
-                        <div class="space-y-2">
-                            <h5 class="font-semibold text-indigo-400">✨ Habilidades</h5>
-                            <div>${result.rawData.abilities.slice(0, 3).join(', ')}</div>
                         </div>
                     `;
                 }
@@ -645,7 +687,7 @@
             document.getElementById('apiStatusDisplay').textContent = onlineCount;
         }
 
-        // CORREÇÃO: Função de teste de API melhorada
+        // Função de teste de API
         async function testAPIStatus() {
             const testUniverses = Object.keys(CONFIG.universes);
             

@@ -53,7 +53,484 @@ def sum_stats_dict(stats_dict):
     except Exception:
         return None
 
-# --- Funções de API integradas (corrigidas) ---
+# --- NOVAS FUNÇÕES DE API ---
+
+def get_random_one_piece_character():
+    """
+    Busca um personagem aleatório da API de One Piece.
+    """
+    try:
+        # API de One Piece - busca todos os personagens
+        response = safe_get("https://api.api-onepiece.com/v2/characters/en")
+        if not response:
+            return {"error": "Não foi possível conectar à API de One Piece"}
+        
+        characters = response if isinstance(response, list) else []
+        if not characters:
+            return {"error": "Nenhum personagem de One Piece encontrado"}
+        
+        character = pick_random_from_list(characters)
+        
+        # Calcular battle power baseado na recompensa
+        bounty = character.get("bounty", 0)
+        if bounty and isinstance(bounty, str):
+            # Converter recompensa para número (ex: "1,500,000,000" -> 1500000000)
+            try:
+                bounty_value = int(bounty.replace(",", "").replace("฿", "").strip())
+                bp = min(100, bounty_value // 100000000)  # Normalizar para escala 0-100
+            except:
+                bp = random.randint(30, 90)
+        else:
+            bp = random.randint(30, 90)
+        
+        return {
+            "name": character.get("name", "Personagem de One Piece"),
+            "description": f"Recompensa: {character.get('bounty', 'N/A')} | Ocupação: {character.get('occupation', 'N/A')}",
+            "image_url": character.get("image"),
+            "bounty": character.get("bounty"),
+            "occupation": character.get("occupation"),
+            "devil_fruit": character.get("devil_fruit"),
+            "battle_power": bp,
+            "raw": character
+        }
+    except Exception as e:
+        logging.error(f"Erro ao obter dados de One Piece: {e}")
+        return {"error": f"Erro na API One Piece: {str(e)}"}
+
+def get_random_greek_mythology_character():
+    """
+    Busca um personagem aleatório da mitologia grega.
+    """
+    try:
+        # API de mitologia grega
+        response = safe_get("https://greek-mythology-api.herokuapp.com/gods")
+        if not response:
+            return {"error": "Não foi possível conectar à API de Mitologia Grega"}
+        
+        characters = response if isinstance(response, list) else []
+        if not characters:
+            return {"error": "Nenhum personagem da mitologia grega encontrado"}
+        
+        character = pick_random_from_list(characters)
+        
+        # Calcular battle power baseado no domínio/poder
+        domains = character.get("domains", [])
+        power_level = len(domains) * 15 + random.randint(10, 30)
+        bp = min(100, power_level)
+        
+        return {
+            "name": character.get("name", "Deus Grego"),
+            "description": f"Domínios: {', '.join(domains) if domains else 'N/A'} | {character.get('description', '')}",
+            "image_url": None,  # API não fornece imagens
+            "domains": domains,
+            "symbols": character.get("symbols", []),
+            "parents": character.get("parents", []),
+            "battle_power": bp,
+            "raw": character
+        }
+    except Exception as e:
+        logging.error(f"Erro ao obter dados de Mitologia Grega: {e}")
+        return {"error": f"Erro na API Mitologia Grega: {str(e)}"}
+
+def get_random_street_fighter_character():
+    """
+    Busca um personagem aleatório de Street Fighter.
+    """
+    try:
+        # API de Street Fighter - fallback para dados estáticos devido a limitações de API
+        street_fighter_characters = [
+            {
+                "name": "Ryu",
+                "fighting_style": "Ansatsuken",
+                "origin": "Japan",
+                "special_moves": ["Hadouken", "Shoryuken", "Tatsumaki Senpukyaku"],
+                "description": "O lutador eterno em busca de força verdadeira"
+            },
+            {
+                "name": "Chun-Li",
+                "fighting_style": "Chinese Kempo",
+                "origin": "China",
+                "special_moves": ["Hyakuretsukyaku", "Kikoken", "Spinning Bird Kick"],
+                "description": "A mulher mais forte do mundo"
+            },
+            {
+                "name": "Guile",
+                "fighting_style": "Military Martial Arts",
+                "origin": "USA",
+                "special_moves": ["Sonic Boom", "Flash Kick", "Solid Puncher"],
+                "description": "Soldado americano em missão de vingança"
+            },
+            {
+                "name": "Dhalsim",
+                "fighting_style": "Yoga",
+                "origin": "India",
+                "special_moves": ["Yoga Fire", "Yoga Flame", "Yoga Teleport"],
+                "description": "Mestre de yoga que estica seus membros"
+            },
+            {
+                "name": "Zangief",
+                "fighting_style": "Wrestling",
+                "origin": "Russia",
+                "special_moves": ["Double Lariat", "Screw Piledriver", "Flying Power Bomb"],
+                "description": "O Cossaco Vermelho da Rússia"
+            }
+        ]
+        
+        character = pick_random_from_list(street_fighter_characters)
+        
+        # Calcular battle power baseado nas habilidades
+        special_moves = character.get("special_moves", [])
+        bp = min(100, len(special_moves) * 8 + random.randint(20, 40))
+        
+        return {
+            "name": character.get("name", "Lutador"),
+            "description": f"Estilo de luta: {character.get('fighting_style', 'N/A')} | Origem: {character.get('origin', 'N/A')}",
+            "image_url": None,
+            "fighting_style": character.get("fighting_style"),
+            "origin": character.get("origin"),
+            "special_moves": special_moves,
+            "battle_power": bp,
+            "raw": character
+        }
+    except Exception as e:
+        logging.error(f"Erro ao obter dados de Street Fighter: {e}")
+        return {"error": f"Erro na API Street Fighter: {str(e)}"}
+
+def get_random_magic_the_gathering_card():
+    """
+    Busca uma carta aleatória de Magic: The Gathering.
+    """
+    try:
+        # API do Scryfall para Magic: The Gathering
+        response = safe_get("https://api.scryfall.com/cards/random")
+        if not response:
+            return {"error": "Não foi possível conectar à API do Magic: The Gathering"}
+        
+        # Calcular battle power baseado no custo de mana e tipo
+        mana_cost = response.get("mana_cost", "")
+        cmc = response.get("cmc", 0)  # Converted Mana Cost
+        power = response.get("power")
+        toughness = response.get("toughness")
+        
+        # Calcular poder de batalha
+        if power and toughness:
+            try:
+                bp = (int(power) + int(toughness)) * 5
+            except:
+                bp = cmc * 10 + random.randint(10, 30)
+        else:
+            bp = cmc * 10 + random.randint(10, 30)
+        
+        bp = min(100, bp)
+        
+        return {
+            "name": response.get("name", "Carta de MTG"),
+            "description": f"{response.get('type_line', 'Carta')} | Custo: {mana_cost}",
+            "image_url": response.get("image_uris", {}).get("normal") if response.get("image_uris") else None,
+            "mana_cost": mana_cost,
+            "type_line": response.get("type_line"),
+            "oracle_text": response.get("oracle_text"),
+            "power": power,
+            "toughness": toughness,
+            "battle_power": bp,
+            "raw": response
+        }
+    except Exception as e:
+        logging.error(f"Erro ao obter dados do Magic: The Gathering: {e}")
+        return {"error": f"Erro na API MTG: {str(e)}"}
+
+def get_random_astronaut():
+    """
+    Busca informações sobre um astronauta aleatório.
+    """
+    try:
+        # API de astronautas
+        response = safe_get("http://api.open-notify.org/astros.json")
+        if not response:
+            return {"error": "Não foi possível conectar à API de Astronautas"}
+        
+        astronauts = response.get("people", [])
+        if not astronauts:
+            return {"error": "Nenhum astronauta encontrado"}
+        
+        astronaut = pick_random_from_list(astronauts)
+        
+        # Calcular battle power baseado em experiência (craft)
+        craft = astronaut.get("craft", "")
+        bp = 40 + len(craft) * 5 + random.randint(10, 30)
+        bp = min(100, bp)
+        
+        return {
+            "name": astronaut.get("name", "Astronauta"),
+            "description": f"Está a bordo da: {craft}",
+            "image_url": None,
+            "craft": craft,
+            "battle_power": bp,
+            "raw": astronaut
+        }
+    except Exception as e:
+        logging.error(f"Erro ao obter dados de Astronautas: {e}")
+        return {"error": f"Erro na API Astronautas: {str(e)}"}
+
+def get_random_historical_figure():
+    """
+    Busca uma figura histórica aleatória.
+    """
+    try:
+        # API de figuras históricas (usando Wikipedia API como fallback)
+        # Lista de figuras históricas conhecidas
+        historical_figures = [
+            {"name": "Leonardo da Vinci", "occupation": "Artista, Inventor", "era": "Renascimento"},
+            {"name": "Cleópatra", "occupation": "Rainha", "era": "Antiguidade"},
+            {"name": "Julius Caesar", "occupation": "Imperador", "era": "Roma Antiga"},
+            {"name": "Napoleão Bonaparte", "occupation": "Imperador", "era": "Século XIX"},
+            {"name": "Albert Einstein", "occupation": "Cientista", "era": "Século XX"},
+            {"name": "William Shakespeare", "occupation": "Escritor", "era": "Renascimento"},
+            {"name": "Abraham Lincoln", "occupation": "Presidente", "era": "Século XIX"},
+            {"name": "Marie Curie", "occupation": "Cientista", "era": "Século XX"},
+        ]
+        
+        figure = pick_random_from_list(historical_figures)
+        
+        # Calcular battle power baseado na influência histórica
+        era_power = {
+            "Antiguidade": 80, "Roma Antiga": 85, "Renascimento": 75,
+            "Século XIX": 70, "Século XX": 65
+        }
+        
+        bp = era_power.get(figure["era"], 60) + random.randint(-10, 10)
+        bp = max(30, min(100, bp))
+        
+        return {
+            "name": figure["name"],
+            "description": f"{figure['occupation']} | {figure['era']}",
+            "image_url": None,
+            "occupation": figure["occupation"],
+            "era": figure["era"],
+            "battle_power": bp,
+            "raw": figure
+        }
+    except Exception as e:
+        logging.error(f"Erro ao obter dados de Figuras Históricas: {e}")
+        return {"error": f"Erro na API Figuras Históricas: {str(e)}"}
+
+# --- SISTEMA D&D COMBINADO ---
+
+def get_dnd_combined_character():
+    """
+    Gera um personagem D&D completo combinando raça, classe e magia.
+    Usa o sistema de arquétipos temáticos para garantir combinações coerentes.
+    """
+    try:
+        # Sistema de arquétipos temáticos
+        DND_ARCHETYPES = {
+            "Guerreiro Tribal": {
+                "races": ["Dragonborn", "Half-Orc", "Orc", "Goliath", "Human"],
+                "classes": ["Barbarian", "Fighter", "Ranger"],
+                "spell_types": ["buff", "combat", "utility"],
+                "description": "Guerreiro feroz das terras selvagens",
+                "power_range": [65, 85]
+            },
+            "Mago Erudito": {
+                "races": ["Human", "Elf", "Gnome", "Tiefling"],
+                "classes": ["Wizard", "Sorcerer", "Warlock"],
+                "spell_types": ["evocation", "abjuration", "divination"],
+                "description": "Estudioso das artes arcanas", 
+                "power_range": [60, 80]
+            },
+            "Ladino Astuto": {
+                "races": ["Halfling", "Human", "Elf", "Half-Elf"],
+                "classes": ["Rogue", "Bard", "Ranger"],
+                "spell_types": ["illusion", "enchantment", "stealth"],
+                "description": "Especialista em furtividade e enganação",
+                "power_range": [55, 75]
+            },
+            "Clérigo Devoto": {
+                "races": ["Human", "Dwarf", "Aasimar", "Half-Elf"],
+                "classes": ["Cleric", "Paladin"],
+                "spell_types": ["healing", "protection", "divine"],
+                "description": "Servo fiel de uma divindade",
+                "power_range": [70, 90]
+            },
+            "Druida da Natureza": {
+                "races": ["Elf", "Human", "Firbolg"],
+                "classes": ["Druid", "Ranger"],
+                "spell_types": ["nature", "transmutation", "conjuration"],
+                "description": "Protetor dos reinos naturais",
+                "power_range": [60, 80]
+            }
+        }
+        
+        # Selecionar arquétipo aleatório
+        archetype_names = list(DND_ARCHETYPES.keys())
+        chosen_archetype_name = random.choice(archetype_names)
+        archetype = DND_ARCHETYPES[chosen_archetype_name]
+        
+        # Buscar componentes compatíveis com o arquétipo
+        race_data = get_dnd_race_by_preference(archetype["races"])
+        class_data = get_dnd_class_by_preference(archetype["classes"])
+        
+        # Para classes não-mágicas, não buscar feitiço
+        non_spellcasting_classes = ["Barbarian", "Fighter", "Monk", "Rogue"]
+        if class_data and class_data.get("name") in non_spellcasting_classes:
+            spell_data = {
+                "name": "Habilidade Especial",
+                "description": f"Habilidade única da classe {class_data.get('name', '')}",
+                "level": 0,
+                "school": "Habilidade de Classe"
+            }
+        else:
+            spell_data = get_dnd_spells_real()  # Usar a função existente
+        
+        # Gerar nome temático
+        character_name = generate_dnd_character_name(race_data, class_data, chosen_archetype_name)
+        
+        # Calcular battle power temático
+        bp = calculate_dnd_character_power(race_data, class_data, spell_data, archetype["power_range"])
+        
+        return {
+            "name": character_name,
+            "description": archetype["description"],
+            "race": race_data,
+            "class": class_data,
+            "spell": spell_data,
+            "archetype": chosen_archetype_name,
+            "universe": "D&D Character",
+            "battle_power": bp,
+            "is_combined": True,
+            "raw": {
+                "race": race_data.get("raw") if race_data else None,
+                "class": class_data.get("raw") if class_data else None,
+                "spell": spell_data.get("raw") if isinstance(spell_data, dict) and "raw" in spell_data else spell_data
+            }
+        }
+        
+    except Exception as e:
+        logging.error(f"Erro ao criar personagem D&D combinado: {e}")
+        # Fallback: retornar componentes separados
+        return get_dnd_character_fallback()
+
+def get_dnd_race_by_preference(preferred_races):
+    """
+    Tenta buscar uma raça preferida, com fallback para qualquer raça.
+    """
+    max_attempts = 3
+    for attempt in range(max_attempts):
+        try:
+            race_data = get_dnd_races_real()
+            if race_data and not race_data.get("error"):
+                race_name = race_data.get("name", "")
+                if race_name in preferred_races:
+                    return race_data
+                elif attempt == max_attempts - 1:  # Última tentativa
+                    return race_data
+        except Exception as e:
+            logging.warning(f"Tentativa {attempt + 1} falhou para raça: {e}")
+    
+    # Fallback
+    return {"name": "Human", "description": "Raça humana versátil", "traits": ["Versatile"]}
+
+def get_dnd_class_by_preference(preferred_classes):
+    """
+    Tenta buscar uma classe preferida, com fallback para qualquer classe.
+    """
+    max_attempts = 3
+    for attempt in range(max_attempts):
+        try:
+            class_data = get_dnd_classes_real()
+            if class_data and not class_data.get("error"):
+                class_name = class_data.get("name", "")
+                if class_name in preferred_classes:
+                    return class_data
+                elif attempt == max_attempts - 1:  # Última tentativa
+                    return class_data
+        except Exception as e:
+            logging.warning(f"Tentativa {attempt + 1} falhou para classe: {e}")
+    
+    # Fallback
+    return {"name": "Fighter", "description": "Especialista em combate", "hit_die": 10}
+
+def generate_dnd_character_name(race_data, class_data, archetype):
+    """
+    Gera um nome temático para o personagem D&D.
+    """
+    race_name = race_data.get("name", "Aventureiro") if race_data else "Aventureiro"
+    class_name = class_data.get("name", "") if class_data else ""
+    
+    name_templates = {
+        "Guerreiro Tribal": ["Grommash", "Thrall", "Korgath", "Durotan", "Hakar", "Zuljin"],
+        "Mago Erudito": ["Eldrin", "Alistair", "Merlin", "Gandalf", "Raistlin", "Elminster"],
+        "Ladino Astuto": ["Garrett", "Locke", "Sly", "Raven", "Whisper", "Shadow"],
+        "Clérigo Devoto": ["Tyrion", "Anduin", "Uther", "Alonsus", "Faol", "Benedictus"],
+        "Druida da Natureza": ["Malfurion", "Cenarius", "Hamuul", "Naralex", "Broll", "Fandral"]
+    }
+    
+    names = name_templates.get(archetype, ["Aelwyn", "Baelin", "Corwin", "Darian"])
+    random_name = random.choice(names)
+    
+    return f"{random_name}, o {race_name} {class_name}"
+
+def calculate_dnd_character_power(race_data, class_data, spell_data, power_range):
+    """
+    Calcula o poder de batalha balanceado para o personagem D&D.
+    """
+    min_power, max_power = power_range
+    base_power = (min_power + max_power) // 2
+    
+    # Bônus de raça
+    race_bonus = {
+        "Human": 5, "Elf": 3, "Dwarf": 4, "Halfling": 2,
+        "Half-Orc": 6, "Gnome": 1, "Tiefling": 4, "Dragonborn": 5,
+        "Half-Elf": 3, "Orc": 6, "Goliath": 5, "Aasimar": 4, "Firbolg": 3
+    }
+    
+    race_name = race_data.get("name", "") if race_data else ""
+    base_power += race_bonus.get(race_name, 0)
+    
+    # Bônus de classe
+    class_bonus = {
+        "Barbarian": 8, "Fighter": 7, "Paladin": 9, "Ranger": 6,
+        "Rogue": 5, "Wizard": 4, "Sorcerer": 5, "Warlock": 5,
+        "Cleric": 7, "Druid": 6, "Monk": 6, "Bard": 4
+    }
+    
+    class_name = class_data.get("name", "") if class_data else ""
+    base_power += class_bonus.get(class_name, 0)
+    
+    # Bônus de magia
+    if spell_data and isinstance(spell_data, dict):
+        spell_level = spell_data.get("level", 0)
+        if isinstance(spell_level, str):
+            try:
+                spell_level = int(spell_level)
+            except:
+                spell_level = 0
+        base_power += spell_level * 3
+    
+    # Variação controlada
+    variation = random.randint(-5, 5)
+    final_power = base_power + variation
+    
+    return max(30, min(100, final_power))
+
+def get_dnd_character_fallback():
+    """
+    Fallback para quando o sistema combinado falha.
+    """
+    return {
+        "name": "Eldrin, o Elfo Mago",
+        "description": "Um estudioso das artes arcanas em busca de conhecimento",
+        "race": {"name": "Elf", "description": "Raça élfica graciosa e longeva", "traits": ["Darkvision", "Keen Senses"]},
+        "class": {"name": "Wizard", "description": "Mestre das artes arcanas", "hit_die": 6},
+        "spell": {"name": "Fireball", "description": "Uma bola de fogo que explode com força devastadora", "level": 3},
+        "archetype": "Mago Erudito",
+        "universe": "D&D Character", 
+        "battle_power": 75,
+        "is_combined": True,
+        "is_fallback": True
+    }
+
+# --- FUNÇÕES DE API EXISTENTES (MANTIDAS) ---
 
 def get_random_valorant_agent():
     """
@@ -746,7 +1223,7 @@ def get_digimon_details(digimon_id):
         logging.error(f"Erro ao obter detalhes do Digimon {digimon_id}: {e}")
         return None
 
-# --- Organização das APIs por faixa etária (atualizado) ---
+# --- ORGANIZAÇÃO DAS APIS POR FAIXA ETÁRIA (ATUALIZADA) ---
 app = Flask(__name__)
 CORS(app)
 
@@ -757,13 +1234,20 @@ APIS_LIVRE = {
     "D&D Race": get_dnd_races_real,
     "D&D Class": get_dnd_classes_real,
     "D&D Spell": get_dnd_spells_real,
+    "D&D Character": get_dnd_combined_character,  # NOVA API COMBINADA
     "Dragon Ball": get_random_dragonball_character_real,
     "Studio Ghibli": get_random_ghibli_film_real,
     "Amiibo": get_random_amiibo_real,
     "NASA APOD": lambda: get_nasa_apod(NASA_API_KEY),
     "RAWG Games": get_random_rawg_game,
     "Digimon": get_random_digimon_real,
-    "Superhero": get_random_superhero,  # NOVA API
+    "Superhero": get_random_superhero,
+    # NOVAS APIS
+    "One Piece": get_random_one_piece_character,
+    "Greek Gods": get_random_greek_mythology_character,
+    "Magic The Gathering": get_random_magic_the_gathering_card,
+    "Astronauts": get_random_astronaut,
+    "Historical Figures": get_random_historical_figure,
 }
 
 APIS_13_ANOS = {
@@ -771,6 +1255,7 @@ APIS_13_ANOS = {
     "Game of Thrones": get_random_got_character_real,
     "Valorant Agent": get_random_valorant_agent,
     "Naruto Character": get_random_naruto_character_real,
+    "Street Fighter": get_random_street_fighter_character,
 }
 
 APIS_18_ANOS = {
@@ -778,7 +1263,7 @@ APIS_18_ANOS = {
     "Marvel Character": get_random_marvel_character,
 }
 
-# Dicionário de rotas dinâmicas com chaves amigáveis para frontend
+# Dicionário de rotas dinâmicas com chaves amigáveis para frontend (ATUALIZADO)
 DYNAMIC_API_MAP = {
     "pokemon": get_random_pokemon_details,
     "rickandmorty": get_random_rick_and_morty_character_real,
@@ -786,6 +1271,7 @@ DYNAMIC_API_MAP = {
     "dnd-race": get_dnd_races_real,
     "dnd-class": get_dnd_classes_real,
     "dnd-spell": get_dnd_spells_real,
+    "dnd-character": get_dnd_combined_character,  # NOVA ROTA
     "dragonball": get_random_dragonball_character_real,
     "valorant": get_random_valorant_agent,
     "naruto": get_random_naruto_character_real,
@@ -796,10 +1282,17 @@ DYNAMIC_API_MAP = {
     "rawg": get_random_rawg_game,
     "marvel": get_random_marvel_character,
     "digimon": get_random_digimon_real,
-    "superhero": get_random_superhero,  # NOVA ROTA
+    "superhero": get_random_superhero,
+    # NOVAS ROTAS
+    "onepiece": get_random_one_piece_character,
+    "greekgods": get_random_greek_mythology_character,
+    "streetfighter": get_random_street_fighter_character,
+    "mtg": get_random_magic_the_gathering_card,
+    "astronauts": get_random_astronaut,
+    "history": get_random_historical_figure,
 }
 
-# --- Rotas da aplicação ---
+# --- ROTAS DA APLICAÇÃO ---
 @app.route('/')
 def home():
     """Renderiza a página inicial do gerador de crossover."""
