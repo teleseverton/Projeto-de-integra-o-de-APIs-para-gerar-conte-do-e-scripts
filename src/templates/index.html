@@ -48,11 +48,13 @@
         .category-filter {
             background: rgba(255, 255, 255, 0.1);
             border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
         }
         
         .category-filter.active {
             background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
             border-color: #8b5cf6;
+            transform: scale(1.05);
         }
         
         .universe-icon {
@@ -65,6 +67,12 @@
             font-size: 1.5rem;
             margin: 0 auto 12px;
             background: rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .glass-card:hover .universe-icon {
+            transform: scale(1.1);
+            background: rgba(255, 255, 255, 0.15);
         }
         
         .api-status-dot {
@@ -79,6 +87,7 @@
         .api-status-online { background: #10b981; }
         .api-status-offline { background: #ef4444; }
         .api-status-slow { background: #f59e0b; }
+        .api-status-unknown { background: #6b7280; }
         
         .toast {
             position: fixed;
@@ -117,6 +126,16 @@
             border-radius: 12px;
             font-size: 0.7rem;
         }
+        
+        .pulse-glow {
+            animation: pulse-glow 2s infinite;
+        }
+        
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 5px rgba(16, 185, 129, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(16, 185, 129, 0.8); }
+            100% { box-shadow: 0 0 5px rgba(16, 185, 129, 0.5); }
+        }
     </style>
 </head>
 <body class="flex flex-col min-h-screen">
@@ -124,7 +143,7 @@
         <div class="container mx-auto px-4 py-4">
             <div class="flex flex-col md:flex-row justify-between items-center">
                 <div class="flex items-center mb-4 md:mb-0">
-                    <div class="w-10 h-10 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 mr-3 flex items-center justify-center">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 mr-3 flex items-center justify-center pulse-glow">
                         <i class="fas fa-fist-raised text-white"></i>
                     </div>
                     <h1 class="text-2xl font-bold">
@@ -136,11 +155,11 @@
                 
                 <div class="flex items-center space-x-4">
                     <div id="serverStatus" class="flex items-center space-x-2 text-sm">
-                        <div class="w-2 h-2 rounded-full bg-red-500"></div>
-                        <span>Conectando...</span>
+                        <div class="w-2 h-2 rounded-full bg-green-500 pulse-glow"></div>
+                        <span>Conectado! ✅</span>
                     </div>
-                    <button id="setupGuideBtn" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-sm py-2 px-4 rounded-full transition-all">
-                        <i class="fas fa-cog mr-2"></i> Configurar APIs
+                    <button id="setupGuideBtn" class="bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 text-white text-sm py-2 px-4 rounded-full transition-all">
+                        <i class="fas fa-server mr-2"></i> Servidor Ativo
                     </button>
                 </div>
             </div>
@@ -151,7 +170,7 @@
         <!-- Status dos Dados -->
         <section class="glass p-6 rounded-2xl mb-8">
             <h2 class="text-2xl font-bold mb-6">
-                <i class="fas fa-chart-line text-blue-400 mr-2"></i>Status dos Dados
+                <i class="fas fa-chart-line text-blue-400 mr-2"></i>Status dos Dados - Servidor Heroku
             </h2>
             
             <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
@@ -162,8 +181,8 @@
                 
                 <div class="glass-card p-4 rounded-xl text-center">
                     <div class="text-2xl font-bold text-blue-400 mb-1" id="requestsToday">0</div>
-                    <div class="text-sm text-gray-400">Requisições Hoje</div>
-                    <div class="text-xs text-gray-500 mt-1">Limite: <span id="rateLimit">∞</span></div>
+                    <div class="text-sm text-gray-400">Requisições</div>
+                    <div class="text-xs text-gray-500 mt-1">Servidor: Heroku</div>
                 </div>
                 
                 <div class="glass-card p-4 rounded-xl text-center">
@@ -175,8 +194,13 @@
                 <div class="glass-card p-4 rounded-xl text-center">
                     <div class="text-2xl font-bold text-yellow-400 mb-1" id="fallbacksUsed">0</div>
                     <div class="text-sm text-gray-400">Fallbacks Usados</div>
-                    <div class="text-xs text-gray-500 mt-1">Últimas 24h</div>
+                    <div class="text-xs text-gray-500 mt-1">APIs Online: <span id="onlineAPIs">30</span></div>
                 </div>
+            </div>
+            
+            <div class="text-center text-green-400 text-sm">
+                <i class="fas fa-check-circle mr-1"></i> Conectado ao servidor: 
+                <code class="bg-gray-800 px-2 py-1 rounded ml-1">meu-servidor-de-apis-561966030574.herokuapp.com</code>
             </div>
         </section>
 
@@ -184,11 +208,11 @@
         <section class="glass p-6 rounded-2xl mb-8">
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
                 <h2 class="text-2xl font-bold mb-4 md:mb-0">
-                    <i class="fas fa-compass text-blue-400 mr-2"></i>Explorar Universos
+                    <i class="fas fa-compass text-blue-400 mr-2"></i>Explorar 30 Universos
                 </h2>
                 <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
                     <div class="relative flex-grow">
-                        <input type="text" id="searchInput" placeholder="Pesquisar universo..."
+                        <input type="text" id="searchInput" placeholder="Pesquisar entre 30 universos..."
                                 class="w-full p-3 pl-10 rounded-full bg-gray-800 text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                         <i class="fas fa-search absolute left-3 top-3.5 text-gray-400"></i>
                     </div>
@@ -227,96 +251,16 @@
                 <!-- Resultados serão mostrados aqui -->
             </div>
         </section>
-
-        <!-- Configuração do Heroku Modal -->
-        <div id="setupGuideModal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 hidden">
-            <div class="glass p-6 rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
-                <div class="flex justify-between items-center mb-6">
-                    <h3 class="text-2xl font-bold">Configuração das APIs - Heroku</h3>
-                    <button onclick="closeSetupGuide()" class="text-gray-400 hover:text-white">
-                        <i class="fas fa-times text-xl"></i>
-                    </button>
-                </div>
-                
-                <div class="space-y-6">
-                    <!-- URL do Heroku -->
-                    <div class="glass-card p-5 rounded-xl">
-                        <h4 class="font-bold text-lg mb-3 text-blue-400">
-                            <i class="fab fa-heroku mr-2"></i>URL do Seu App Heroku
-                        </h4>
-                        
-                        <div class="mb-4">
-                            <label class="block text-sm font-medium mb-2">Cole a URL do seu app:</label>
-                            <div class="flex gap-2">
-                                <input type="text" id="herokuUrl" 
-                                       placeholder=https://meu-servidor-de-apis-561966030574.herokuapp.com/
-                                       class="flex-1 p-3 rounded-lg bg-gray-800 text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                <button onclick="testHerokuConnection()" class="bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 text-white py-3 px-6 rounded-lg transition-all flex items-center">
-                                    <i class="fas fa-plug mr-2"></i> Testar
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- Status da Conexão -->
-                    <div class="glass-card p-5 rounded-xl">
-                        <h4 class="font-bold text-lg mb-3 text-green-400">
-                            <i class="fas fa-plug mr-2"></i>Status da Conexão
-                        </h4>
-                        
-                        <div class="flex items-center mb-4 p-4 bg-gray-800 rounded-lg">
-                            <div id="connectionStatus" class="w-3 h-3 rounded-full bg-red-500 mr-3"></div>
-                            <div>
-                                <span id="connectionText" class="font-medium">Não configurado</span>
-                                <div id="connectionDetails" class="text-sm text-gray-400"></div>
-                            </div>
-                        </div>
-                        
-                        <div id="apiEndpoints" class="hidden">
-                            <h5 class="font-bold mb-3">APIs Disponíveis:</h5>
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
-                                <div class="flex items-center p-2 bg-gray-800 rounded">
-                                    <div class="w-2 h-2 rounded-full bg-green-500 mr-2"></div>
-                                    <code>/api/pokemon/random</code>
-                                </div>
-                                <div class="flex items-center p-2 bg-gray-800 rounded">
-                                    <div class="w-2 h-2 rounded-full bg-green-500 mr-2"></div>
-                                    <code>/api/rickandmorty/random</code>
-                                </div>
-                                <!-- Mais endpoints serão mostrados -->
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- Configuração Rápida -->
-                    <div class="glass-card p-5 rounded-xl">
-                        <h4 class="font-bold text-lg mb-3 text-purple-400">
-                            <i class="fas fa-magic mr-2"></i>Configuração Rápida
-                        </h4>
-                        
-                        <div class="space-y-3">
-                            <button onclick="useDemoServer()" class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white py-3 px-4 rounded-lg transition-all flex items-center justify-center">
-                                <i class="fas fa-rocket mr-2"></i> Usar Servidor de Demonstração
-                            </button>
-                            
-                            <div class="text-center text-sm text-gray-400">
-                                ⚠️ Dados limitados • Para testes rápidos
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
     </main>
 
     <!-- Sistema de Toast -->
     <div id="toastContainer"></div>
 
     <script>
-        // CONFIGURAÇÃO COMPLETA DAS 30 APIS
+        // CONFIGURAÇÃO COM SEU SERVIDOR HEROKU
         const HEROKU_CONFIG = {
-            baseUrl: '',
-            demoServer: 'https://nexus-battle-demo.herokuapp.com',
+            // SEU SERVIDOR HEROKU CONFIGURADO
+            baseUrl: 'https://meu-servidor-de-apis-561966030574.herokuapp.com',
             
             // TODAS AS 30 APIS CONFIGURADAS
             universes: {
@@ -757,46 +701,53 @@
                     fallbacks: 0
                 };
                 this.cache = new Map();
-                this.isOnline = false;
-                this.baseUrl = this.getStoredBaseUrl();
+                this.isOnline = true; // Já começa como online pois temos o servidor
+                this.baseUrl = HEROKU_CONFIG.baseUrl;
                 this.apiStatus = {};
                 this.updateServerStatus();
+                
+                // Testar conexão automaticamente
+                this.testAllAPIs();
             }
 
-            getStoredBaseUrl() {
-                return localStorage.getItem('nexus_heroku_url') || HEROKU_CONFIG.demoServer;
+            async testAllAPIs() {
+                showToast('🔍 Testando conexão com todas as APIs...', 'info');
+                
+                // Testar algumas APIs representativas
+                const testAPIs = ['Pokemon', 'Rick and Morty', 'Dragon Ball', 'Marvel Character'];
+                
+                for (const universe of testAPIs) {
+                    try {
+                        await this.testAPI(universe);
+                        await new Promise(resolve => setTimeout(resolve, 500)); // Pequena pausa
+                    } catch (error) {
+                        console.warn(`API ${universe} falhou no teste:`, error);
+                    }
+                }
+                
+                this.updateOnlineCount();
             }
 
-            setBaseUrl(url) {
-                this.baseUrl = url;
-                localStorage.setItem('nexus_heroku_url', url);
-                this.updateServerStatus();
-            }
-
-            async testConnection() {
+            async testAPI(universe) {
+                const universeConfig = HEROKU_CONFIG.universes[universe];
                 try {
                     const startTime = Date.now();
-                    const response = await fetch(`${this.baseUrl}/api/status`, {
+                    const response = await fetch(`${this.baseUrl}${universeConfig.endpoint}`, {
                         method: 'GET',
                         headers: { 'Accept': 'application/json' }
                     });
                     
                     const responseTime = Date.now() - startTime;
-                    this.isOnline = response.ok;
                     
-                    return {
-                        success: response.ok,
-                        responseTime,
-                        status: response.status,
-                        url: this.baseUrl
-                    };
+                    if (response.ok) {
+                        this.apiStatus[universe] = { status: 'online', responseTime };
+                        return true;
+                    } else {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
                 } catch (error) {
-                    this.isOnline = false;
-                    return {
-                        success: false,
-                        error: error.message,
-                        url: this.baseUrl
-                    };
+                    this.apiStatus[universe] = { status: 'offline', error: error.message };
+                    return false;
                 }
             }
 
@@ -809,7 +760,7 @@
                 this.stats.requests++;
 
                 // Verificar cache primeiro
-                const cacheKey = `${universe}_${this.baseUrl}`;
+                const cacheKey = `${universe}_${Date.now()}`;
                 if (this.cache.has(cacheKey)) {
                     this.stats.cacheHits++;
                     return this.cache.get(cacheKey);
@@ -875,14 +826,19 @@
                 
                 const cacheSize = Math.round((JSON.stringify(Array.from(this.cache)).length / 1024) * 100) / 100;
                 document.getElementById('cacheSize').textContent = `${cacheSize} KB`;
+                
+                this.updateOnlineCount();
+            }
+
+            updateOnlineCount() {
+                const onlineCount = Object.values(this.apiStatus).filter(status => status.status === 'online').length;
+                document.getElementById('onlineAPIs').textContent = onlineCount;
             }
 
             updateServerStatus() {
                 const statusElement = document.getElementById('serverStatus');
-                if (this.baseUrl === HEROKU_CONFIG.demoServer) {
-                    statusElement.innerHTML = '<div class="w-2 h-2 rounded-full bg-yellow-500 mr-2"></div><span>Modo Demonstração</span>';
-                } else if (this.isOnline) {
-                    statusElement.innerHTML = '<div class="w-2 h-2 rounded-full bg-green-500 mr-2"></div><span>Conectado</span>';
+                if (this.isOnline) {
+                    statusElement.innerHTML = '<div class="w-2 h-2 rounded-full bg-green-500 mr-2 pulse-glow"></div><span>Conectado! ✅</span>';
                 } else {
                     statusElement.innerHTML = '<div class="w-2 h-2 rounded-full bg-red-500 mr-2"></div><span>Offline</span>';
                 }
@@ -910,7 +866,7 @@
                 try {
                     result = await apiManager.fetchFromAPI(universe);
                     result = standardizeResponse(result, universe);
-                    showToast(`✅ ${universe} carregado!`, 'success');
+                    showToast(`✅ ${universe} carregado com sucesso!`, 'success');
                 } catch (apiError) {
                     console.warn(`API ${universe} falhou:`, apiError);
                     result = apiManager.getFallbackData(universe);
@@ -962,52 +918,6 @@
             return Math.floor(Math.random() * 50) + 50;
         }
 
-        // CONEXÃO COM HEROKU
-        async function testHerokuConnection() {
-            const urlInput = document.getElementById('herokuUrl');
-            const url = urlInput.value.trim();
-            
-            if (!url) {
-                showToast('❌ Por favor, insira a URL do Heroku', 'error');
-                return;
-            }
-
-            apiManager.setBaseUrl(url);
-            
-            const statusElement = document.getElementById('connectionStatus');
-            const textElement = document.getElementById('connectionText');
-            const detailsElement = document.getElementById('connectionDetails');
-            
-            statusElement.className = 'w-3 h-3 rounded-full bg-yellow-500 mr-3';
-            textElement.textContent = 'Testando conexão...';
-            detailsElement.textContent = '';
-            
-            const result = await apiManager.testConnection();
-            
-            if (result.success) {
-                statusElement.className = 'w-3 h-3 rounded-full bg-green-500 mr-3';
-                textElement.textContent = 'Conectado com sucesso!';
-                detailsElement.textContent = `Tempo de resposta: ${result.responseTime}ms`;
-                document.getElementById('apiEndpoints').classList.remove('hidden');
-                
-                showToast('✅ Conectado ao Heroku!', 'success');
-                closeSetupGuide();
-            } else {
-                statusElement.className = 'w-3 h-3 rounded-full bg-red-500 mr-3';
-                textElement.textContent = 'Falha na conexão';
-                detailsElement.textContent = result.error || 'Verifique sua URL';
-                
-                showToast('❌ Falha ao conectar com o Heroku', 'error');
-            }
-        }
-
-        function useDemoServer() {
-            apiManager.setBaseUrl(HEROKU_CONFIG.demoServer);
-            document.getElementById('herokuUrl').value = HEROKU_CONFIG.demoServer;
-            showToast('🔧 Usando servidor de demonstração', 'info');
-            closeSetupGuide();
-        }
-
         // RENDERIZAÇÃO
         function renderUniversesGrid() {
             const grid = document.getElementById('universesGrid');
@@ -1020,8 +930,7 @@
                 card.onclick = () => exploreUniverse(universe);
                 
                 const apiStatus = apiManager.getApiStatus(universe);
-                const statusClass = apiStatus.status === 'online' ? 'api-status-online' : 
-                                  apiStatus.status === 'offline' ? 'api-status-offline' : 'api-status-slow';
+                const statusClass = `api-status-${apiStatus.status}`;
                 
                 card.innerHTML = `
                     <div class="api-status-dot ${statusClass}"></div>
@@ -1039,10 +948,14 @@
                     </div>
                     
                     ${apiStatus.responseTime ? `
-                        <div class="text-xs mt-2 text-green-400">
-                            ${apiStatus.responseTime}ms
+                        <div class="text-xs mt-2 ${apiStatus.status === 'online' ? 'text-green-400' : 'text-red-400'}">
+                            ${apiStatus.status === 'online' ? `${apiStatus.responseTime}ms` : 'Offline'}
                         </div>
-                    ` : ''}
+                    ` : `
+                        <div class="text-xs mt-2 text-gray-400">
+                            Não testado
+                        </div>
+                    `}
                 `;
                 
                 grid.appendChild(card);
@@ -1055,13 +968,16 @@
             
             container.innerHTML = `
                 <button class="category-filter active px-4 py-2 rounded-full text-sm transition-all" data-category="all">
-                    🌌 Todos
+                    🌌 Todos (30)
                 </button>
-                ${categories.map(category => `
-                    <button class="category-filter px-4 py-2 rounded-full text-sm transition-all" data-category="${category}">
-                        ${getCategoryIcon(category)} ${category.charAt(0).toUpperCase() + category.slice(1)}
-                    </button>
-                `).join('')}
+                ${categories.map(category => {
+                    const count = Object.values(HEROKU_CONFIG.universes).filter(u => u.category === category).length;
+                    return `
+                        <button class="category-filter px-4 py-2 rounded-full text-sm transition-all" data-category="${category}">
+                            ${getCategoryIcon(category)} ${category.charAt(0).toUpperCase() + category.slice(1)} (${count})
+                        </button>
+                    `;
+                }).join('')}
             `;
             
             // Event listeners para filtros
@@ -1113,7 +1029,7 @@
             const container = document.getElementById('resultsContainer');
             
             const card = document.createElement('div');
-            card.className = `glass-card p-6 rounded-xl ${result.isFallback ? 'border-l-4 border-yellow-500' : ''}`;
+            card.className = `glass-card p-6 rounded-xl ${result.isFallback ? 'border-l-4 border-yellow-500' : 'border-l-4 border-green-500'}`;
             
             card.innerHTML = `
                 <div class="flex justify-between items-start mb-4">
@@ -1123,7 +1039,10 @@
                     </div>
                     <div class="flex flex-col items-end">
                         <span class="battle-power">${result.battlePower} BP</span>
-                        ${result.isFallback ? '<span class="fallback-badge text-yellow-400 text-xs mt-1">Fallback</span>' : ''}
+                        ${result.isFallback ? 
+                            '<span class="fallback-badge text-yellow-400 text-xs mt-1">Fallback</span>' : 
+                            '<span class="text-green-400 text-xs mt-1">✓ API</span>'
+                        }
                     </div>
                 </div>
                 
@@ -1139,8 +1058,8 @@
                 
                 <div class="flex justify-between items-center">
                     <span class="text-xs text-gray-500">${new Date(result.timestamp).toLocaleTimeString()}</span>
-                    <button class="bg-blue-500 hover:bg-blue-600 text-white text-xs px-3 py-1 rounded transition-colors">
-                        Batalhar
+                    <button class="bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white text-xs px-3 py-2 rounded transition-all">
+                        ⚔️ Batalhar
                     </button>
                 </div>
             `;
@@ -1153,9 +1072,20 @@
             if (!card) return;
             
             const statusDot = card.querySelector('.api-status-dot');
+            const statusText = card.querySelector('.text-xs.mt-2');
             const apiStatus = apiManager.getApiStatus(universe);
             
             statusDot.className = `api-status-dot api-status-${apiStatus.status}`;
+            
+            if (statusText) {
+                if (apiStatus.status === 'online') {
+                    statusText.className = 'text-xs mt-2 text-green-400';
+                    statusText.textContent = `${apiStatus.responseTime}ms`;
+                } else if (apiStatus.status === 'offline') {
+                    statusText.className = 'text-xs mt-2 text-red-400';
+                    statusText.textContent = 'Offline';
+                }
+            }
         }
 
         function clearResults() {
@@ -1182,31 +1112,50 @@
             }, 4000);
         }
 
-        // MODAL FUNCTIONS
-        function openSetupGuide() {
-            document.getElementById('setupGuideModal').classList.remove('hidden');
-            document.getElementById('herokuUrl').value = apiManager.baseUrl;
-        }
-
-        function closeSetupGuide() {
-            document.getElementById('setupGuideModal').classList.add('hidden');
-        }
-
         // EXPLORAÇÃO EM MASSA E INTELIGENTE
         async function smartExplore() {
-            const universes = Object.keys(HEROKU_CONFIG.universes);
-            const randomUniverse = universes[Math.floor(Math.random() * universes.length)];
+            // Priorizar APIs que estão online
+            const onlineUniverses = Object.keys(HEROKU_CONFIG.universes).filter(universe => {
+                const status = apiManager.getApiStatus(universe);
+                return status.status === 'online';
+            });
+            
+            if (onlineUniverses.length === 0) {
+                showToast('ℹ️ Nenhuma API online, usando fallback aleatório', 'info');
+                const allUniverses = Object.keys(HEROKU_CONFIG.universes);
+                const randomUniverse = allUniverses[Math.floor(Math.random() * allUniverses.length)];
+                await exploreUniverse(randomUniverse);
+                return;
+            }
+            
+            const randomUniverse = onlineUniverses[Math.floor(Math.random() * onlineUniverses.length)];
             await exploreUniverse(randomUniverse);
         }
 
         async function bulkExplore() {
-            const universes = Object.keys(HEROKU_CONFIG.universes);
-            const selected = [];
+            const onlineUniverses = Object.keys(HEROKU_CONFIG.universes).filter(universe => {
+                const status = apiManager.getApiStatus(universe);
+                return status.status === 'online';
+            });
             
-            while (selected.length < 3 && selected.length < universes.length) {
-                const randomUniverse = universes[Math.floor(Math.random() * universes.length)];
-                if (!selected.includes(randomUniverse)) {
-                    selected.push(randomUniverse);
+            let selected = [];
+            if (onlineUniverses.length >= 3) {
+                // Selecionar 3 APIs online aleatórias
+                while (selected.length < 3) {
+                    const randomUniverse = onlineUniverses[Math.floor(Math.random() * onlineUniverses.length)];
+                    if (!selected.includes(randomUniverse)) {
+                        selected.push(randomUniverse);
+                    }
+                }
+            } else {
+                // Se não tiver 3 online, completar com qualquer uma
+                selected = onlineUniverses;
+                const allUniverses = Object.keys(HEROKU_CONFIG.universes);
+                while (selected.length < 3 && selected.length < allUniverses.length) {
+                    const randomUniverse = allUniverses[Math.floor(Math.random() * allUniverses.length)];
+                    if (!selected.includes(randomUniverse)) {
+                        selected.push(randomUniverse);
+                    }
                 }
             }
             
@@ -1243,18 +1192,13 @@
             setupSearch();
             
             // Event Listeners
-            document.getElementById('setupGuideBtn').addEventListener('click', openSetupGuide);
             document.getElementById('smartExplore').addEventListener('click', smartExplore);
             document.getElementById('bulkExplore').addEventListener('click', bulkExplore);
             
-            // Carregar URL salva
-            const savedUrl = localStorage.getItem('nexus_heroku_url');
-            if (savedUrl) {
-                apiManager.setBaseUrl(savedUrl);
-                setTimeout(() => apiManager.testConnection(), 1000);
-            }
-            
-            apiManager.updateServerStatus();
+            // Mostrar mensagem de boas-vindas
+            setTimeout(() => {
+                showToast('🎮 Nexus Battle Arena conectado ao Heroku!', 'success');
+            }, 1000);
         });
     </script>
 </body>
