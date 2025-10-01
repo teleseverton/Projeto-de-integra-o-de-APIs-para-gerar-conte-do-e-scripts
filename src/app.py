@@ -7,6 +7,7 @@ import logging
 import hashlib
 import time
 from math import ceil
+from datetime import datetime
 from dotenv import load_dotenv
 from flask import Flask, jsonify, render_template, request
 from flask_cors import CORS
@@ -118,10 +119,23 @@ def get_random_greek_mythology_character():
         power_level = len(domains) * 15 + random.randint(10, 30)
         bp = min(100, power_level)
         
+        # Adicionar placeholder para imagem
+        greek_god_images = {
+            "Zeus": "https://placehold.co/128x128/FFD700/000000?text=Zeus",
+            "Poseidon": "https://placehold.co/128x128/0000FF/FFFFFF?text=Poseidon",
+            "Hades": "https://placehold.co/128x128/000000/FFFFFF?text=Hades",
+            "Athena": "https://placehold.co/128x128/808080/FFFFFF?text=Athena",
+            "Apollo": "https://placehold.co/128x128/FFA500/000000?text=Apollo",
+            "Ares": "https://placehold.co/128x128/FF0000/FFFFFF?text=Ares",
+            "Aphrodite": "https://placehold.co/128x128/FF69B4/000000?text=Aphrodite"
+        }
+        
+        image_url = greek_god_images.get(character.get("name"))
+        
         return {
             "name": character.get("name", "Deus Grego"),
             "description": f"Domínios: {', '.join(domains) if domains else 'N/A'} | {character.get('description', '')}",
-            "image_url": None,  # API não fornece imagens
+            "image_url": image_url,
             "domains": domains,
             "symbols": character.get("symbols", []),
             "parents": character.get("parents", []),
@@ -178,6 +192,17 @@ def get_random_street_fighter_character():
         
         character = pick_random_from_list(street_fighter_characters)
         
+        # Adicionar imagens para Street Fighter
+        street_fighter_images = {
+            "Ryu": "https://placehold.co/128x128/FF0000/FFFFFF?text=Ryu",
+            "Chun-Li": "https://placehold.co/128x128/0000FF/FFFFFF?text=Chun-Li", 
+            "Guile": "https://placehold.co/128x128/000080/FFFFFF?text=Guile",
+            "Dhalsim": "https://placehold.co/128x128/FFA500/FFFFFF?text=Dhalsim",
+            "Zangief": "https://placehold.co/128x128/FF0000/FFFFFF?text=Zangief"
+        }
+        
+        image_url = street_fighter_images.get(character["name"])
+        
         # Calcular battle power baseado nas habilidades
         special_moves = character.get("special_moves", [])
         bp = min(100, len(special_moves) * 8 + random.randint(20, 40))
@@ -185,7 +210,7 @@ def get_random_street_fighter_character():
         return {
             "name": character.get("name", "Lutador"),
             "description": f"Estilo de luta: {character.get('fighting_style', 'N/A')} | Origem: {character.get('origin', 'N/A')}",
-            "image_url": None,
+            "image_url": image_url,
             "fighting_style": character.get("fighting_style"),
             "origin": character.get("origin"),
             "special_moves": special_moves,
@@ -263,7 +288,7 @@ def get_random_astronaut():
         return {
             "name": astronaut.get("name", "Astronauta"),
             "description": f"Está a bordo da: {craft}",
-            "image_url": None,
+            "image_url": "https://placehold.co/128x128/000080/FFFFFF?text=Astronaut",
             "craft": craft,
             "battle_power": bp,
             "raw": astronaut
@@ -304,7 +329,7 @@ def get_random_historical_figure():
         return {
             "name": figure["name"],
             "description": f"{figure['occupation']} | {figure['era']}",
-            "image_url": None,
+            "image_url": "https://placehold.co/128x128/8B4513/FFFFFF?text=History",
             "occupation": figure["occupation"],
             "era": figure["era"],
             "battle_power": bp,
@@ -313,6 +338,419 @@ def get_random_historical_figure():
     except Exception as e:
         logging.error(f"Erro ao obter dados de Figuras Históricas: {e}")
         return {"error": f"Erro na API Figuras Históricas: {str(e)}"}
+
+def get_random_roblox_character():
+    """
+    Busca um personagem/avatar aleatório do Roblox.
+    """
+    try:
+        # Lista de usuários populares do Roblox para exemplos
+        roblox_popular_users = [
+            {"id": 1, "username": "Roblox", "description": "Conta oficial do Roblox"},
+            {"id": 156, "username": "Builderman", "description": "Primeiro usuário do Roblox"},
+            {"id": 261, "username": "John Doe", "description": "Usuário lendário do Roblox"},
+            {"id": 123901, "username": "Gamer", "description": "Jogador experiente"},
+            {"id": 456789, "username": "Adventurer", "description": "Explorador de mundos"},
+            {"id": 789012, "username": "Builder", "description": "Construtor criativo"},
+            {"id": 345678, "username": "ProPlayer", "description": "Competidor profissional"}
+        ]
+        
+        user = pick_random_from_list(roblox_popular_users)
+        
+        # Gerar imagem do avatar usando a API de thumbnails do Roblox
+        avatar_url = f"https://www.roblox.com/headshot-thumbnail/image?userId={user['id']}&width=150&height=150&format=png"
+        
+        # Calcular battle power baseado na "experiência" (ID mais baixo = mais antigo = mais poder)
+        bp = max(30, 100 - (user['id'] // 10000))
+        
+        return {
+            "name": user["username"],
+            "description": user["description"],
+            "image_url": avatar_url,
+            "user_id": user["id"],
+            "battle_power": bp,
+            "raw": user
+        }
+    except Exception as e:
+        logging.error(f"Erro ao obter dados do Roblox: {e}")
+        return {"error": f"Erro na API Roblox: {str(e)}"}
+
+def get_random_minecraft_mob():
+    """
+    Busca um mob/animal aleatório do Minecraft.
+    """
+    try:
+        # API do Minecraft Wiki para mobs
+        minecraft_mobs = [
+            {
+                "name": "Creeper",
+                "description": "Criatura explosiva que sibila e explode quando perto do jogador",
+                "health": 20,
+                "attack_damage": 3,
+                "behavior": "Hostile",
+                "category": "Overworld"
+            },
+            {
+                "name": "Enderman",
+                "description": "Criatura alta e negra que teletransporta e fica hostil se você olhar para ela",
+                "health": 40,
+                "attack_damage": 7,
+                "behavior": "Neutral",
+                "category": "The End"
+            },
+            {
+                "name": "Ender Dragon",
+                "description": "Chefe do Minecraft que habita no End",
+                "health": 200,
+                "attack_damage": 10,
+                "behavior": "Boss",
+                "category": "The End"
+            },
+            {
+                "name": "Wither",
+                "description": "Chefe criado pelo jogador que voa e dispara crânios explosivos",
+                "health": 300,
+                "attack_damage": 8,
+                "behavior": "Boss",
+                "category": "Nether"
+            },
+            {
+                "name": "Steve",
+                "description": "Personagem padrão do jogador no Minecraft",
+                "health": 20,
+                "attack_damage": 1,
+                "behavior": "Player",
+                "category": "Player"
+            },
+            {
+                "name": "Alex",
+                "description": "Personagem feminina jogável do Minecraft",
+                "health": 20,
+                "attack_damage": 1,
+                "behavior": "Player",
+                "category": "Player"
+            },
+            {
+                "name": "Zombie",
+                "description": "Undead que ataca jogadores e aldeões",
+                "health": 20,
+                "attack_damage": 2,
+                "behavior": "Hostile",
+                "category": "Overworld"
+            },
+            {
+                "name": "Skeleton",
+                "description": "Esqueleto que atira flechas de longe",
+                "health": 20,
+                "attack_damage": 2,
+                "behavior": "Hostile",
+                "category": "Overworld"
+            },
+            {
+                "name": "Blaze",
+                "description": "Criatura do Nether que dispara bolas de fogo",
+                "health": 20,
+                "attack_damage": 6,
+                "behavior": "Hostile",
+                "category": "Nether"
+            },
+            {
+                "name": "Ghast",
+                "description": "Criatura fantasmagórica do Nether que dispara bolas de fogo",
+                "health": 10,
+                "attack_damage": 6,
+                "behavior": "Hostile",
+                "category": "Nether"
+            }
+        ]
+        
+        mob = pick_random_from_list(minecraft_mobs)
+        
+        # Calcular battle power baseado na saúde e dano de ataque
+        bp = min(100, (mob["health"] + mob["attack_damage"] * 5) // 3)
+        
+        # Gerar URL da imagem (usando placeholders temáticos)
+        mob_images = {
+            "Creeper": "https://placehold.co/128x128/00FF00/000000?text=Creeper",
+            "Enderman": "https://placehold.co/128x128/000000/FFFFFF?text=Enderman",
+            "Ender Dragon": "https://placehold.co/128x128/800080/FFFFFF?text=Dragon",
+            "Wither": "https://placehold.co/128x128/2F4F4F/FFFFFF?text=Wither",
+            "Steve": "https://placehold.co/128x128/0000FF/FFFFFF?text=Steve",
+            "Alex": "https://placehold.co/128x128/FF69B4/000000?text=Alex",
+            "Zombie": "https://placehold.co/128x128/008000/FFFFFF?text=Zombie",
+            "Skeleton": "https://placehold.co/128x128/FFFFFF/000000?text=Skeleton",
+            "Blaze": "https://placehold.co/128x128/FFA500/000000?text=Blaze",
+            "Ghast": "https://placehold.co/128x128/FFFFFF/000000?text=Ghast"
+        }
+        
+        image_url = mob_images.get(mob["name"], "https://placehold.co/128x128/00FF00/000000?text=Minecraft")
+        
+        return {
+            "name": mob["name"],
+            "description": f"{mob['description']} | Comportamento: {mob['behavior']}",
+            "image_url": image_url,
+            "health": mob["health"],
+            "attack_damage": mob["attack_damage"],
+            "behavior": mob["behavior"],
+            "category": mob["category"],
+            "battle_power": bp,
+            "raw": mob
+        }
+    except Exception as e:
+        logging.error(f"Erro ao obter dados do Minecraft: {e}")
+        return {"error": f"Erro na API Minecraft: {str(e)}"}
+
+def get_nasa_neo_feed():
+    """
+    Busca Near Earth Objects (NEOs) da NASA SSD API.
+    """
+    try:
+        # Buscar dados de Near Earth Objects
+        today = datetime.now().strftime("%Y-%m-%d")
+        response = safe_get(f"https://ssd-api.jpl.nasa.gov/neo.api?date={today}")
+        
+        if not response:
+            return {"error": "Não foi possível conectar à NASA SSD API"}
+        
+        neos = response.get("data", [])
+        if not neos:
+            return {"error": "Nenhum NEO encontrado para hoje"}
+        
+        neo = pick_random_from_list(neos)
+        
+        # Calcular battle power baseado no tamanho e velocidade
+        diameter_min = float(neo[10]) if neo[10] else 0.1  # km
+        velocity = float(neo[7]) if neo[7] else 10  # km/s
+        
+        bp = min(100, int((diameter_min * 10) + (velocity / 10)))
+        
+        return {
+            "name": neo[0],  # Nome do NEO
+            "description": f"Asteroide próximo à Terra | Diâmetro: {diameter_min}km | Velocidade: {velocity}km/s",
+            "image_url": "https://placehold.co/128x128/8B4513/FFFFFF?text=NEO",
+            "diameter_km": diameter_min,
+            "velocity_km_s": velocity,
+            "hazardous": neo[13] == "Y",
+            "close_approach_date": neo[3],
+            "battle_power": bp,
+            "raw": neo
+        }
+    except Exception as e:
+        logging.error(f"Erro ao obter dados de NEOs: {e}")
+        return {"error": f"Erro na NASA SSD API: {str(e)}"}
+
+def get_nasa_sbdb_object():
+    """
+    Busca um objeto aleatório do Small-Body Database da NASA.
+    """
+    try:
+        # Lista de objetos interessantes do sistema solar
+        solar_system_objects = [
+            {"id": "1", "name": "Ceres", "type": "Dwarf Planet", "diameter": 939},
+            {"id": "4", "name": "Vesta", "type": "Asteroid", "diameter": 525},
+            {"id": "2", "name": "Pallas", "type": "Asteroid", "diameter": 512},
+            {"id": "10", "name": "Hygiea", "type": "Asteroid", "diameter": 434},
+            {"id": "433", "name": "Eros", "type": "Near-Earth Asteroid", "diameter": 16.8},
+            {"id": "25143", "name": "Itokawa", "type": "Near-Earth Asteroid", "diameter": 0.33},
+            {"id": "2060", "name": "Chiron", "type": "Centaur", "diameter": 166},
+            {"id": "10199", "name": "Chariklo", "type": "Centaur", "diameter": 248},
+            {"id": "134340", "name": "Pluto", "type": "Dwarf Planet", "diameter": 2376},
+            {"id": "136199", "name": "Eris", "type": "Dwarf Planet", "diameter": 2326},
+            {"id": "136472", "name": "Makemake", "type": "Dwarf Planet", "diameter": 1430},
+            {"id": "136108", "name": "Haumea", "type": "Dwarf Planet", "diameter": 1560}
+        ]
+        
+        obj = pick_random_from_list(solar_system_objects)
+        
+        # Buscar dados detalhados do SBDB
+        sbdb_response = safe_get(f"https://ssd-api.jpl.nasa.gov/sbdb.api?des={obj['id']}")
+        
+        # Calcular battle power baseado no diâmetro
+        bp = min(100, int(obj["diameter"] / 25))
+        
+        # Imagem baseada no tipo de objeto
+        object_images = {
+            "Dwarf Planet": "https://placehold.co/128x128/800080/FFFFFF?text=Dwarf+Planet",
+            "Asteroid": "https://placehold.co/128x128/8B4513/FFFFFF?text=Asteroid",
+            "Near-Earth Asteroid": "https://placehold.co/128x128/FF4500/FFFFFF?text=NEA",
+            "Centaur": "https://placehold.co/128x128/4B0082/FFFFFF?text=Centaur"
+        }
+        
+        image_url = object_images.get(obj["type"], "https://placehold.co/128x128/000080/FFFFFF?text=Space")
+        
+        return {
+            "name": obj["name"],
+            "description": f"{obj['type']} | Diâmetro: {obj['diameter']}km",
+            "image_url": image_url,
+            "object_type": obj["type"],
+            "diameter_km": obj["diameter"],
+            "object_id": obj["id"],
+            "battle_power": bp,
+            "raw": sbdb_response if sbdb_response else obj
+        }
+    except Exception as e:
+        logging.error(f"Erro ao obter dados do SBDB: {e}")
+        return {"error": f"Erro na NASA SBDB API: {str(e)}"}
+
+def get_nasa_fireball_data():
+    """
+    Busca dados de fireballs (bolas de fogo) da NASA.
+    """
+    try:
+        # Buscar dados recentes de fireballs
+        response = safe_get("https://ssd-api.jpl.nasa.gov/fireball.api")
+        
+        if not response:
+            return {"error": "Não foi possível conectar à NASA Fireball API"}
+        
+        fireballs = response.get("data", [])
+        if not fireballs:
+            return {"error": "Nenhum dado de fireball disponível"}
+        
+        fireball = pick_random_from_list(fireballs)
+        
+        # Calcular battle power baseado na energia
+        energy = float(fireball[3]) if fireball[3] and fireball[3] != "" else 0.1
+        bp = min(100, int(energy * 100))
+        
+        return {
+            "name": f"Fireball {fireball[0]}",
+            "description": f"Bola de fogo | Energia: {energy} kT | Data: {fireball[1]}",
+            "image_url": "https://placehold.co/128x128/FF4500/000000?text=Fireball",
+            "date": fireball[1],
+            "energy_kt": energy,
+            "lat": fireball[4],
+            "lon": fireball[5],
+            "altitude_km": fireball[6],
+            "velocity_km_s": fireball[7],
+            "battle_power": bp,
+            "raw": fireball
+        }
+    except Exception as e:
+        logging.error(f"Erro ao obter dados de fireballs: {e}")
+        return {"error": f"Erro na NASA Fireball API: {str(e)}"}
+
+def get_nasa_scout_data():
+    """
+    Busca dados do Scout System da NASA para objetos próximos à Terra.
+    """
+    try:
+        response = safe_get("https://ssd-api.jpl.nasa.gov/scout.api")
+        
+        if not response:
+            return {"error": "Não foi possível conectar à NASA Scout API"}
+        
+        scouts = response.get("data", [])
+        if not scouts:
+            return {"error": "Nenhum dado do Scout System disponível"}
+        
+        scout = pick_random_from_list(scouts)
+        
+        # Calcular battle power baseado no H (magnitude absoluta)
+        h_mag = float(scout[1]) if scout[1] else 20
+        bp = min(100, int((30 - h_mag) * 5))
+        
+        return {
+            "name": scout[0],
+            "description": f"Objeto monitorado pelo Scout | Magnitude: {h_mag}",
+            "image_url": "https://placehold.co/128x128/FF0000/FFFFFF?text=Scout",
+            "absolute_magnitude": h_mag,
+            "object_type": scout[2],
+            "risk_level": scout[6],
+            "battle_power": bp,
+            "raw": scout
+        }
+    except Exception as e:
+        logging.error(f"Erro ao obter dados do Scout: {e}")
+        return {"error": f"Erro na NASA Scout API: {str(e)}"}
+
+def get_random_got_character_real():
+    """
+    Busca um personagem aleatório real da API de Gelo e Fogo COM IMAGENS.
+    """
+    try:
+        random_id = random.randint(1, 2138)
+        character = safe_get(f"https://anapioficeandfire.com/api/characters/{random_id}")
+        if not character:
+            return {"error": "Nenhum personagem de Game of Thrones encontrado"}
+        books = character.get("books", []) or []
+        bp = len(books) * 10 + (0 if character.get("died") else 20)
+        name = character.get("name") or (character.get("aliases") and character.get("aliases")[0]) or "Desconhecido"
+        
+        # Mapeamento de personagens para imagens
+        got_images = {
+            # Personagens principais
+            "Jon Snow": "https://placehold.co/128x128/000000/FFFFFF?text=Jon+Snow",
+            "Daenerys Targaryen": "https://placehold.co/128x128/FFD700/000000?text=Daenerys",
+            "Tyrion Lannister": "https://placehold.co/128x128/800000/FFFFFF?text=Tyrion",
+            "Cersei Lannister": "https://placehold.co/128x128/FF0000/FFFFFF?text=Cersei",
+            "Arya Stark": "https://placehold.co/128x128/2F4F4F/FFFFFF?text=Arya",
+            "Sansa Stark": "https://placehold.co/128x128/FF69B4/000000?text=Sansa",
+            "Bran Stark": "https://placehold.co/128x128/008000/FFFFFF?text=Bran",
+            "Jaime Lannister": "https://placehold.co/128x128/FFA500/000000?text=Jaime",
+            "Joffrey Baratheon": "https://placehold.co/128x128/FFFF00/000000?text=Joffrey",
+            "Theon Greyjoy": "https://placehold.co/128x128/808080/FFFFFF?text=Theon",
+            "Samwell Tarly": "https://placehold.co/128x128/4B0082/FFFFFF?text=Samwell",
+            "Brienne of Tarth": "https://placehold.co/128x128/0000FF/FFFFFF?text=Brienne",
+            "Sandor Clegane": "https://placehold.co/128x128/8B0000/FFFFFF?text=The+Hound",
+            "Petyr Baelish": "https://placehold.co/128x128/483D8B/FFFFFF?text=Littlefinger",
+            "Varys": "https://placehold.co/128x128/FFFFFF/000000?text=Varys",
+            
+            # Casas Nobres
+            "Stark": "https://placehold.co/128x128/2F4F4F/FFFFFF?text=Stark",
+            "Lannister": "https://placehold.co/128x128/FF0000/FFFFFF?text=Lannister", 
+            "Targaryen": "https://placehold.co/128x128/FF0000/000000?text=Targaryen",
+            "Baratheon": "https://placehold.co/128x128/FFD700/000000?text=Baratheon",
+            "Greyjoy": "https://placehold.co/128x128/000000/FFFFFF?text=Greyjoy",
+            "Martell": "https://placehold.co/128x128/FFA500/000000?text=Martell",
+            "Tyrell": "https://placehold.co/128x128/008000/FFFFFF?text=Tyrell",
+            "Arryn": "https://placehold.co/128x128/0000FF/FFFFFF?text=Arryn",
+            "Tully": "https://placehold.co/128x128/000080/FFFFFF?text=Tully",
+            "Frey": "https://placehold.co/128x128/800080/FFFFFF?text=Frey",
+            "Bolton": "https://placehold.co/128x128/8B0000/FFFFFF?text=Bolton"
+        }
+        
+        # Tentar encontrar imagem pelo nome
+        image_url = None
+        for key in got_images:
+            if key.lower() in name.lower():
+                image_url = got_images[key]
+                break
+        
+        # Se não encontrou, usar imagem baseada na casa (se identificável)
+        if not image_url:
+            house_keywords = {
+                "Stark": ["stark", "winterfell", "north"],
+                "Lannister": ["lannister", "cersei", "tyrion", "jaime", "casterly rock"],
+                "Targaryen": ["targaryen", "daenerys", "dragonstone"],
+                "Baratheon": ["baratheon", "robert", "joffrey", "stannis", "renly"],
+                "Greyjoy": ["greyjoy", "theon", "yara", "iron islands"],
+                "Martell": ["martell", "dorne", "oberyn"],
+                "Tyrell": ["tyrell", "margaery", "highgarden"]
+            }
+            
+            character_text = (name + " " + " ".join(character.get("aliases", []))).lower()
+            for house, keywords in house_keywords.items():
+                if any(keyword in character_text for keyword in keywords):
+                    image_url = got_images.get(house)
+                    break
+        
+        # Fallback genérico
+        if not image_url:
+            image_url = "https://placehold.co/128x128/800000/FFFFFF?text=GoT"
+        
+        return {
+            "name": name,
+            "description": f"Gênero: {character.get('gender') or 'N/A'} | Causa da morte: {character.get('died') or 'Vivo'}",
+            "image_url": image_url,
+            "aliases": character.get("aliases"),
+            "books": books,
+            "battle_power": bp,
+            "raw": character
+        }
+    except Exception as e:
+        logging.error(f"Erro ao obter dados de Game of Thrones: {e}")
+        return {"error": f"Erro na API Game of Thrones: {str(e)}"}
 
 # --- SISTEMA D&D COMBINADO ---
 
@@ -388,9 +826,21 @@ def get_dnd_combined_character():
         # Calcular battle power temático
         bp = calculate_dnd_character_power(race_data, class_data, spell_data, archetype["power_range"])
         
+        # Adicionar placeholder para imagem
+        archetype_images = {
+            "Guerreiro Tribal": "https://placehold.co/128x128/8B4513/FFFFFF?text=Guerreiro",
+            "Mago Erudito": "https://placehold.co/128x128/4B0082/FFFFFF?text=Mago",
+            "Ladino Astuto": "https://placehold.co/128x128/2F4F4F/FFFFFF?text=Ladino", 
+            "Clérigo Devoto": "https://placehold.co/128x128/FFD700/000000?text=Clérigo",
+            "Druida da Natureza": "https://placehold.co/128x128/008000/FFFFFF?text=Druida"
+        }
+        
+        image_url = archetype_images.get(chosen_archetype_name)
+        
         return {
             "name": character_name,
             "description": archetype["description"],
+            "image_url": image_url,
             "race": race_data,
             "class": class_data,
             "spell": spell_data,
@@ -722,7 +1172,7 @@ def get_random_star_wars_people_real():
         return {
             "name": person.get("name"),
             "description": f"Gênero: {person.get('gender')}, Planeta Natal: {homeworld_name or 'N/A'}",
-            "image_url": None,
+            "image_url": "https://placehold.co/128x128/000080/FFFFFF?text=Star+Wars",
             "homeworld": homeworld_name,
             "mass": mass,
             "battle_power": bp,
@@ -731,32 +1181,6 @@ def get_random_star_wars_people_real():
     except Exception as e:
         logging.error(f"Erro ao obter dados de Star Wars People: {e}")
         return {"error": f"Erro na API Star Wars: {str(e)}"}
-
-def get_random_got_character_real():
-    """
-    Busca um personagem aleatório real da API de Gelo e Fogo.
-    """
-    try:
-        random_id = random.randint(1, 2138)
-        character = safe_get(f"https://anapioficeandfire.com/api/characters/{random_id}")
-        if not character:
-            return {"error": "Nenhum personagem de Game of Thrones encontrado"}
-        books = character.get("books", []) or []
-        bp = len(books) * 10 + (0 if character.get("died") else 20)
-        name = character.get("name") or (character.get("aliases") and character.get("aliases")[0]) or "Desconhecido"
-
-        return {
-            "name": name,
-            "description": f"Gênero: {character.get('gender') or 'N/A'} | Causa da morte: {character.get('died') or 'Vivo'}",
-            "image_url": None,
-            "aliases": character.get("aliases"),
-            "books": books,
-            "battle_power": bp,
-            "raw": character
-        }
-    except Exception as e:
-        logging.error(f"Erro ao obter dados de Game of Thrones: {e}")
-        return {"error": f"Erro na API Game of Thrones: {str(e)}"}
 
 def get_nasa_apod(key):
     """
@@ -847,7 +1271,7 @@ def get_dnd_races_real():
             return {"error": "Nenhuma raça de D&D encontrada"}
         detail = safe_get(f"https://www.dnd5eapi.co{r.get('url')}")
         if not detail:
-            return {"name": r.get("name"), "description": "Raça (detalhes indisponíveis).", "image_url": None}
+            return {"name": r.get("name"), "description": "Raça (detalhes indisponíveis).", "image_url": "https://placehold.co/128x128/8B4513/FFFFFF?text=D&D"}
         traits = detail.get("traits", []) or []
         speed = detail.get("speed") or 30
         bp = (speed or 30) + len(traits) * 5
@@ -874,7 +1298,7 @@ def get_dnd_classes_real():
             return {"error": "Nenhuma classe de D&D encontrada"}
         detail = safe_get(f"https://www.dnd5eapi.co{c.get('url')}")
         if not detail:
-            return {"name": c.get("name"), "description": "Classe (detalhes indisponíveis)."}
+            return {"name": c.get("name"), "description": "Classe (detalhes indisponíveis).", "image_url": "https://placehold.co/128x128/4B0082/FFFFFF?text=D&D"}
         hit_die = detail.get("hit_die") or 6
         profs = detail.get("proficiencies", []) or []
         bp = hit_die * 10 + len(profs) * 2
@@ -901,7 +1325,7 @@ def get_dnd_spells_real():
             return {"error": "Nenhum feitiço de D&D encontrado"}
         detail = safe_get(f"https://www.dnd5eapi.co{s.get('url')}")
         if not detail:
-            return {"name": s.get("name"), "description": "Feitiço (detalhes indisponíveis)."}
+            return {"name": s.get("name"), "description": "Feitiço (detalhes indisponíveis).", "image_url": "https://placehold.co/128x128/800080/FFFFFF?text=Spell"}
         level = detail.get("level") or 0
         school = detail.get("school", {}).get("name") if isinstance(detail.get("school"), dict) else detail.get("school")
         components = detail.get("components", []) or []
@@ -1248,6 +1672,12 @@ APIS_LIVRE = {
     "Magic The Gathering": get_random_magic_the_gathering_card,
     "Astronauts": get_random_astronaut,
     "Historical Figures": get_random_historical_figure,
+    "Roblox": get_random_roblox_character,
+    "Minecraft": get_random_minecraft_mob,
+    "NASA NEO": get_nasa_neo_feed,
+    "NASA Small Bodies": get_nasa_sbdb_object,
+    "NASA Fireballs": get_nasa_fireball_data,
+    "NASA Scout": get_nasa_scout_data,
 }
 
 APIS_13_ANOS = {
@@ -1290,6 +1720,12 @@ DYNAMIC_API_MAP = {
     "mtg": get_random_magic_the_gathering_card,
     "astronauts": get_random_astronaut,
     "history": get_random_historical_figure,
+    "roblox": get_random_roblox_character,
+    "minecraft": get_random_minecraft_mob,
+    "nasa-neo": get_nasa_neo_feed,
+    "nasa-sbdb": get_nasa_sbdb_object,
+    "nasa-fireball": get_nasa_fireball_data,
+    "nasa-scout": get_nasa_scout_data,
 }
 
 # --- ROTAS DA APLICAÇÃO ---
