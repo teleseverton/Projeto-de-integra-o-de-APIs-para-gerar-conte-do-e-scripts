@@ -10,12 +10,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        :root {
-            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-            --dark-gradient: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
-        }
-        
         body {
             font-family: 'Inter', sans-serif;
             background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
@@ -27,7 +21,6 @@
             background: rgba(255, 255, 255, 0.08);
             backdrop-filter: blur(12px);
             border: 1px solid rgba(255, 255, 255, 0.12);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
         }
         
         .glass-card {
@@ -40,7 +33,6 @@
         .glass-card:hover {
             transform: translateY(-5px);
             box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
-            border-color: rgba(255, 255, 255, 0.15);
         }
         
         .loader {
@@ -53,70 +45,77 @@
             100% { transform: rotate(360deg); }
         }
         
-        .api-status-online {
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        .category-filter {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
         }
         
-        .api-status-offline {
-            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        .category-filter.active {
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            border-color: #8b5cf6;
         }
         
-        .api-status-slow {
-            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-        }
-        
-        .api-status-cached {
-            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
-        }
-        
-        .data-source-badge {
-            font-size: 0.7rem;
-            padding: 2px 8px;
-            border-radius: 10px;
+        .universe-icon {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-size: 1.5rem;
+            margin: 0 auto 12px;
             background: rgba(255, 255, 255, 0.1);
         }
         
-        .cache-indicator {
-            position: absolute;
-            top: 8px;
-            right: 8px;
+        .api-status-dot {
             width: 8px;
             height: 8px;
             border-radius: 50%;
-            background: #8b5cf6;
+            position: absolute;
+            top: 12px;
+            right: 12px;
         }
         
-        .error-boundary {
-            border-left: 4px solid #ef4444;
-            background: rgba(239, 68, 68, 0.1);
+        .api-status-online { background: #10b981; }
+        .api-status-offline { background: #ef4444; }
+        .api-status-slow { background: #f59e0b; }
+        
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 8px;
+            color: white;
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
         }
         
-        .retry-button {
+        .toast.show {
+            transform: translateX(0);
+        }
+        
+        .toast.success { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+        .toast.error { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
+        .toast.warning { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+        .toast.info { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); }
+        
+        .battle-power {
             background: rgba(239, 68, 68, 0.2);
             border: 1px solid rgba(239, 68, 68, 0.4);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
         }
         
-        .retry-button:hover {
-            background: rgba(239, 68, 68, 0.3);
-        }
-        
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1rem;
-        }
-        
-        .data-quality-indicator {
-            height: 4px;
-            border-radius: 2px;
-            background: rgba(255, 255, 255, 0.1);
-            overflow: hidden;
-            margin-top: 4px;
-        }
-        
-        .quality-fill {
-            height: 100%;
-            transition: width 0.5s ease;
+        .fallback-badge {
+            background: rgba(245, 158, 11, 0.2);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
         }
     </style>
 </head>
@@ -136,18 +135,12 @@
                 </div>
                 
                 <div class="flex items-center space-x-4">
-                    <div class="hidden md:flex items-center space-x-2 text-sm">
-                        <div class="flex items-center">
-                            <div class="w-2 h-2 rounded-full bg-green-400 mr-1"></div>
-                            <span id="onlineCount">0</span> Online
-                        </div>
-                        <div class="flex items-center">
-                            <div class="w-2 h-2 rounded-full bg-red-400 mr-1"></div>
-                            <span id="offlineCount">0</span> Offline
-                        </div>
+                    <div id="serverStatus" class="flex items-center space-x-2 text-sm">
+                        <div class="w-2 h-2 rounded-full bg-red-500"></div>
+                        <span>Conectando...</span>
                     </div>
-                    <button id="dataManagerBtn" class="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white text-sm py-2 px-4 rounded-full transition-all transform hover:scale-105 flex items-center">
-                        <i class="fas fa-database mr-2"></i> Gerenciar Dados
+                    <button id="setupGuideBtn" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-sm py-2 px-4 rounded-full transition-all">
+                        <i class="fas fa-cog mr-2"></i> Configurar APIs
                     </button>
                 </div>
             </div>
@@ -155,195 +148,159 @@
     </header>
 
     <main class="flex-grow container mx-auto px-4 py-8">
-        <!-- Sistema de Status de Dados em Tempo Real -->
+        <!-- Status dos Dados -->
+        <section class="glass p-6 rounded-2xl mb-8">
+            <h2 class="text-2xl font-bold mb-6">
+                <i class="fas fa-chart-line text-blue-400 mr-2"></i>Status dos Dados
+            </h2>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                <div class="glass-card p-4 rounded-xl text-center">
+                    <div class="text-2xl font-bold text-green-400 mb-1" id="dataQuality">100%</div>
+                    <div class="text-sm text-gray-400">Qualidade dos Dados</div>
+                </div>
+                
+                <div class="glass-card p-4 rounded-xl text-center">
+                    <div class="text-2xl font-bold text-blue-400 mb-1" id="requestsToday">0</div>
+                    <div class="text-sm text-gray-400">Requisições Hoje</div>
+                    <div class="text-xs text-gray-500 mt-1">Limite: <span id="rateLimit">∞</span></div>
+                </div>
+                
+                <div class="glass-card p-4 rounded-xl text-center">
+                    <div class="text-2xl font-bold text-purple-400 mb-1" id="cachedItems">0</div>
+                    <div class="text-sm text-gray-400">Dados em Cache</div>
+                    <div class="text-xs text-gray-500 mt-1" id="cacheSize">0 KB</div>
+                </div>
+                
+                <div class="glass-card p-4 rounded-xl text-center">
+                    <div class="text-2xl font-bold text-yellow-400 mb-1" id="fallbacksUsed">0</div>
+                    <div class="text-sm text-gray-400">Fallbacks Usados</div>
+                    <div class="text-xs text-gray-500 mt-1">Últimas 24h</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Explorar Universos -->
         <section class="glass p-6 rounded-2xl mb-8">
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
                 <h2 class="text-2xl font-bold mb-4 md:mb-0">
-                    <i class="fas fa-chart-line text-blue-400 mr-2"></i>Status dos Dados
+                    <i class="fas fa-compass text-blue-400 mr-2"></i>Explorar Universos
                 </h2>
-                <div class="flex space-x-3">
-                    <div class="bg-gray-800 rounded-lg px-4 py-2 text-center">
-                        <div class="text-2xl font-bold text-green-400" id="dataSuccessRate">100%</div>
-                        <div class="text-xs text-gray-400">Taxa de Sucesso</div>
-                    </div>
-                    <div class="bg-gray-800 rounded-lg px-4 py-2 text-center">
-                        <div class="text-2xl font-bold text-blue-400" id="cacheHitRate">0%</div>
-                        <div class="text-xs text-gray-400">Cache</div>
-                    </div>
-                    <div class="bg-gray-800 rounded-lg px-4 py-2 text-center">
-                        <div class="text-2xl font-bold text-yellow-400" id="avgResponseTime">0ms</div>
-                        <div class="text-xs text-gray-400">Tempo Médio</div>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-                <div class="glass-card p-4 rounded-xl">
-                    <div class="flex justify-between items-center mb-2">
-                        <h3 class="font-bold">Qualidade dos Dados</h3>
-                        <span class="text-sm text-green-400" id="dataQuality">100%</span>
-                    </div>
-                    <div class="data-quality-indicator">
-                        <div class="quality-fill bg-green-500" id="dataQualityBar" style="width: 100%"></div>
-                    </div>
-                </div>
-                
-                <div class="glass-card p-4 rounded-xl">
-                    <div class="flex justify-between items-center mb-2">
-                        <h3 class="font-bold">Requisições Hoje</h3>
-                        <span class="text-sm text-blue-400" id="requestsToday">0</span>
-                    </div>
-                    <div class="text-xs text-gray-400">Limite: <span id="rateLimit">∞</span></div>
-                </div>
-                
-                <div class="glass-card p-4 rounded-xl">
-                    <div class="flex justify-between items-center mb-2">
-                        <h3 class="font-bold">Dados em Cache</h3>
-                        <span class="text-sm text-purple-400" id="cachedItems">0</span>
-                    </div>
-                    <div class="text-xs text-gray-400" id="cacheSize">0 MB</div>
-                </div>
-                
-                <div class="glass-card p-4 rounded-xl">
-                    <div class="flex justify-between items-center mb-2">
-                        <h3 class="font-bold">Fallbacks Usados</h3>
-                        <span class="text-sm text-yellow-400" id="fallbacksUsed">0</span>
-                    </div>
-                    <div class="text-xs text-gray-400">Últimas 24h</div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Seção de Exploração com Indicadores de Qualidade -->
-        <section class="glass p-6 rounded-2xl mb-8">
-            <h2 class="text-2xl font-bold mb-6">
-                <i class="fas fa-compass text-blue-400 mr-2"></i>Explorar Universos
-            </h2>
-            
-            <div class="flex flex-col md:flex-row gap-4 mb-6">
-                <div class="flex-1">
-                    <div class="relative">
+                <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+                    <div class="relative flex-grow">
                         <input type="text" id="searchInput" placeholder="Pesquisar universo..."
-                                class="w-full p-3 pl-10 rounded-full bg-gray-800 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all">
+                                class="w-full p-3 pl-10 rounded-full bg-gray-800 text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                         <i class="fas fa-search absolute left-3 top-3.5 text-gray-400"></i>
                     </div>
-                </div>
-                <div class="flex gap-3">
-                    <button id="smartExplore" class="bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 text-white font-medium py-3 px-4 rounded-full transition-all transform hover:scale-105 flex items-center">
-                        <i class="fas fa-brain mr-2"></i> Exploração Inteligente
-                    </button>
-                    <button id="bulkExplore" class="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-medium py-3 px-4 rounded-full transition-all transform hover:scale-105 flex items-center">
-                        <i class="fas fa-layer-group mr-2"></i> Exploração em Massa
-                    </button>
+                    <div class="flex gap-3">
+                        <button id="smartExplore" class="bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 text-white font-medium py-3 px-4 rounded-full transition-all flex items-center">
+                            <i class="fas fa-brain mr-2"></i> Inteligente
+                        </button>
+                        <button id="bulkExplore" class="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-medium py-3 px-4 rounded-full transition-all flex items-center">
+                            <i class="fas fa-layer-group mr-2"></i> Em Massa
+                        </button>
+                    </div>
                 </div>
             </div>
             
-            <div id="filterContainer" class="flex flex-wrap gap-2 mb-6"></div>
+            <!-- Filtros de Categoria -->
+            <div class="flex flex-wrap gap-2 mb-6" id="categoryFilters">
+                <!-- Filtros serão gerados automaticamente -->
+            </div>
             
             <div id="universesGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5">
-                <!-- Cards de universos com status de API -->
+                <!-- Cards de universos serão renderizados aqui -->
             </div>
         </section>
 
-        <!-- Modal de Gerenciamento de Dados -->
-        <div id="dataManagerModal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 hidden">
-            <div class="glass p-6 rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
-                <div class="flex justify-between items-center mb-4">
-                    <h3 class="text-xl font-bold">Gerenciador de Dados e APIs</h3>
-                    <button onclick="closeDataManager()" class="text-gray-400 hover:text-white transition-colors">
+        <!-- Resultados da Exploração -->
+        <section id="resultsSection" class="hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold">
+                    <i class="fas fa-users text-green-400 mr-2"></i>Personagens Encontrados
+                </h2>
+                <button onclick="clearResults()" class="text-sm text-gray-400 hover:text-white transition-colors">
+                    <i class="fas fa-trash mr-1"></i> Limpar
+                </button>
+            </div>
+            <div id="resultsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Resultados serão mostrados aqui -->
+            </div>
+        </section>
+
+        <!-- Configuração do Heroku Modal -->
+        <div id="setupGuideModal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 hidden">
+            <div class="glass p-6 rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold">Configuração das APIs - Heroku</h3>
+                    <button onclick="closeSetupGuide()" class="text-gray-400 hover:text-white">
                         <i class="fas fa-times text-xl"></i>
                     </button>
                 </div>
                 
-                <div class="flex-grow overflow-y-auto scrollbar-thin pr-2">
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                        <!-- Estatísticas de Cache -->
-                        <div class="glass-card p-5 rounded-xl">
-                            <h4 class="font-bold mb-4 text-lg">
-                                <i class="fas fa-database text-purple-400 mr-2"></i>Cache e Performance
-                            </h4>
-                            
-                            <div class="space-y-4">
-                                <div>
-                                    <div class="flex justify-between text-sm mb-1">
-                                        <span>Uso de Cache</span>
-                                        <span id="cacheUsage">0%</span>
-                                    </div>
-                                    <div class="data-quality-indicator">
-                                        <div class="quality-fill bg-purple-500" id="cacheUsageBar" style="width: 0%"></div>
-                                    </div>
-                                </div>
-                                
-                                <div>
-                                    <div class="flex justify-between text-sm mb-1">
-                                        <span>Limpeza Automática</span>
-                                        <span id="autoCleanStatus">Ativa</span>
-                                    </div>
-                                    <div class="text-xs text-gray-400">Próxima limpeza: <span id="nextCleanup">--:--</span></div>
-                                </div>
-                                
-                                <button onclick="clearCache()" class="w-full bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded-lg transition-colors flex items-center justify-center">
-                                    <i class="fas fa-trash-alt mr-2"></i> Limpar Cache
+                <div class="space-y-6">
+                    <!-- URL do Heroku -->
+                    <div class="glass-card p-5 rounded-xl">
+                        <h4 class="font-bold text-lg mb-3 text-blue-400">
+                            <i class="fab fa-heroku mr-2"></i>URL do Seu App Heroku
+                        </h4>
+                        
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium mb-2">Cole a URL do seu app:</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="herokuUrl" 
+                                       placeholder=https://meu-servidor-de-apis-561966030574.herokuapp.com/
+                                       class="flex-1 p-3 rounded-lg bg-gray-800 text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <button onclick="testHerokuConnection()" class="bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 text-white py-3 px-6 rounded-lg transition-all flex items-center">
+                                    <i class="fas fa-plug mr-2"></i> Testar
                                 </button>
                             </div>
                         </div>
+                    </div>
+                    
+                    <!-- Status da Conexão -->
+                    <div class="glass-card p-5 rounded-xl">
+                        <h4 class="font-bold text-lg mb-3 text-green-400">
+                            <i class="fas fa-plug mr-2"></i>Status da Conexão
+                        </h4>
                         
-                        <!-- Configurações de API -->
-                        <div class="glass-card p-5 rounded-xl">
-                            <h4 class="font-bold mb-4 text-lg">
-                                <i class="fas fa-sliders-h text-blue-400 mr-2"></i>Configurações de API
-                            </h4>
-                            
-                            <div class="space-y-4">
-                                <div>
-                                    <label class="flex items-center justify-between cursor-pointer">
-                                        <span class="text-sm">Modo Offline Inteligente</span>
-                                        <div class="relative">
-                                            <input type="checkbox" id="offlineMode" class="sr-only" checked>
-                                            <div class="block bg-gray-600 w-10 h-6 rounded-full"></div>
-                                            <div class="dot absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition transform"></div>
-                                        </div>
-                                    </label>
-                                    <div class="text-xs text-gray-400 mt-1">Usar fallbacks quando APIs falharem</div>
-                                </div>
-                                
-                                <div>
-                                    <label class="flex items-center justify-between cursor-pointer">
-                                        <span class="text-sm">Cache Agressivo</span>
-                                        <div class="relative">
-                                            <input type="checkbox" id="aggressiveCache" class="sr-only" checked>
-                                            <div class="block bg-gray-600 w-10 h-6 rounded-full"></div>
-                                            <div class="dot absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition transform"></div>
-                                        </div>
-                                    </label>
-                                    <div class="text-xs text-gray-400 mt-1">Manter dados em cache por mais tempo</div>
-                                </div>
-                                
-                                <div>
-                                    <label class="text-sm block mb-2">Timeout de API (segundos)</label>
-                                    <input type="range" id="apiTimeout" min="5" max="30" value="15" class="w-full">
-                                    <div class="text-xs text-gray-400 text-center" id="timeoutValue">15 segundos</div>
-                                </div>
+                        <div class="flex items-center mb-4 p-4 bg-gray-800 rounded-lg">
+                            <div id="connectionStatus" class="w-3 h-3 rounded-full bg-red-500 mr-3"></div>
+                            <div>
+                                <span id="connectionText" class="font-medium">Não configurado</span>
+                                <div id="connectionDetails" class="text-sm text-gray-400"></div>
                             </div>
                         </div>
                         
-                        <!-- Logs de API -->
-                        <div class="glass-card p-5 rounded-xl lg:col-span-2">
-                            <h4 class="font-bold mb-4 text-lg">
-                                <i class="fas fa-terminal text-yellow-400 mr-2"></i>Logs de Requisições
-                            </h4>
-                            
-                            <div id="apiLogs" class="bg-gray-900 rounded-lg p-4 max-h-60 overflow-y-auto text-sm font-mono scrollbar-thin">
-                                <!-- Logs serão inseridos aqui -->
+                        <div id="apiEndpoints" class="hidden">
+                            <h5 class="font-bold mb-3">APIs Disponíveis:</h5>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
+                                <div class="flex items-center p-2 bg-gray-800 rounded">
+                                    <div class="w-2 h-2 rounded-full bg-green-500 mr-2"></div>
+                                    <code>/api/pokemon/random</code>
+                                </div>
+                                <div class="flex items-center p-2 bg-gray-800 rounded">
+                                    <div class="w-2 h-2 rounded-full bg-green-500 mr-2"></div>
+                                    <code>/api/rickandmorty/random</code>
+                                </div>
+                                <!-- Mais endpoints serão mostrados -->
                             </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Configuração Rápida -->
+                    <div class="glass-card p-5 rounded-xl">
+                        <h4 class="font-bold text-lg mb-3 text-purple-400">
+                            <i class="fas fa-magic mr-2"></i>Configuração Rápida
+                        </h4>
+                        
+                        <div class="space-y-3">
+                            <button onclick="useDemoServer()" class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white py-3 px-4 rounded-lg transition-all flex items-center justify-center">
+                                <i class="fas fa-rocket mr-2"></i> Usar Servidor de Demonstração
+                            </button>
                             
-                            <div class="flex justify-between mt-4">
-                                <button onclick="exportLogs()" class="bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition-colors flex items-center">
-                                    <i class="fas fa-download mr-2"></i> Exportar Logs
-                                </button>
-                                <button onclick="clearLogs()" class="bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded-lg transition-colors flex items-center">
-                                    <i class="fas fa-broom mr-2"></i> Limpar Logs
-                                </button>
+                            <div class="text-center text-sm text-gray-400">
+                                ⚠️ Dados limitados • Para testes rápidos
                             </div>
                         </div>
                     </div>
@@ -352,182 +309,26 @@
         </div>
     </main>
 
-    <script>
-        // Sistema Avançado de Gestão de Dados
-        const DataManager = {
-            cache: new Map(),
-            apiStats: {
-                totalRequests: 0,
-                successfulRequests: 0,
-                failedRequests: 0,
-                cacheHits: 0,
-                fallbacksUsed: 0,
-                responseTimes: [],
-                dailyRequests: 0,
-                lastReset: new Date()
-            },
-            settings: {
-                offlineMode: true,
-                aggressiveCache: true,
-                apiTimeout: 15000,
-                cacheTTL: 30 * 60 * 1000, // 30 minutos
-                maxCacheSize: 100
-            },
-            logs: [],
-            
-            // Sistema de Cache com TTL
-            setCache(key, data, ttl = null) {
-                const cacheItem = {
-                    data,
-                    timestamp: Date.now(),
-                    ttl: ttl || this.settings.cacheTTL
-                };
-                
-                this.cache.set(key, cacheItem);
-                this.cleanupCache();
-                this.updateStats();
-            },
-            
-            getCache(key) {
-                const item = this.cache.get(key);
-                if (!item) return null;
-                
-                // Verificar se o cache expirou
-                if (Date.now() - item.timestamp > item.ttl) {
-                    this.cache.delete(key);
-                    return null;
-                }
-                
-                this.apiStats.cacheHits++;
-                return item.data;
-            },
-            
-            cleanupCache() {
-                if (this.cache.size > this.settings.maxCacheSize) {
-                    // Remover itens mais antigos primeiro
-                    const entries = Array.from(this.cache.entries());
-                    entries.sort((a, b) => a[1].timestamp - b[1].timestamp);
-                    
-                    const toRemove = entries.slice(0, Math.floor(entries.length * 0.2)); // Remover 20% mais antigos
-                    toRemove.forEach(([key]) => this.cache.delete(key));
-                }
-            },
-            
-            // Sistema de Logs
-            addLog(level, message, universe = null, details = null) {
-                const logEntry = {
-                    timestamp: new Date().toISOString(),
-                    level,
-                    message,
-                    universe,
-                    details
-                };
-                
-                this.logs.unshift(logEntry);
-                
-                // Manter apenas os 100 logs mais recentes
-                if (this.logs.length > 100) {
-                    this.logs.pop();
-                }
-                
-                this.updateLogDisplay();
-            },
-            
-            updateLogDisplay() {
-                const logsContainer = document.getElementById('apiLogs');
-                if (!logsContainer) return;
-                
-                logsContainer.innerHTML = this.logs.map(log => `
-                    <div class="mb-2 ${this.getLogColor(log.level)}">
-                        <span class="text-gray-500">[${new Date(log.timestamp).toLocaleTimeString()}]</span>
-                        <span class="font-bold">${log.universe ? `[${log.universe}]` : '[Sistema]'}</span>
-                        ${log.message}
-                    </div>
-                `).join('');
-            },
-            
-            getLogColor(level) {
-                const colors = {
-                    'info': 'text-blue-400',
-                    'success': 'text-green-400',
-                    'warning': 'text-yellow-400',
-                    'error': 'text-red-400',
-                    'cache': 'text-purple-400'
-                };
-                return colors[level] || 'text-gray-400';
-            },
-            
-            // Sistema de Métricas
-            updateStats() {
-                // Atualizar contadores de API
-                document.getElementById('onlineCount').textContent = 
-                    Object.values(AppState.apiStatus).filter(s => s.status === 'online').length;
-                document.getElementById('offlineCount').textContent = 
-                    Object.values(AppState.apiStatus).filter(s => s.status === 'offline').length;
-                
-                // Calcular taxas de sucesso
-                const total = this.apiStats.successfulRequests + this.apiStats.failedRequests;
-                const successRate = total > 0 ? 
-                    Math.round((this.apiStats.successfulRequests / total) * 100) : 100;
-                
-                document.getElementById('dataSuccessRate').textContent = `${successRate}%`;
-                document.getElementById('dataQuality').textContent = `${successRate}%`;
-                document.getElementById('dataQualityBar').style.width = `${successRate}%`;
-                
-                // Atualizar cor da barra de qualidade
-                const qualityBar = document.getElementById('dataQualityBar');
-                if (successRate >= 90) qualityBar.className = 'quality-fill bg-green-500';
-                else if (successRate >= 70) qualityBar.className = 'quality-fill bg-yellow-500';
-                else qualityBar.className = 'quality-fill bg-red-500';
-                
-                // Cache stats
-                const cacheRate = this.apiStats.totalRequests > 0 ?
-                    Math.round((this.apiStats.cacheHits / this.apiStats.totalRequests) * 100) : 0;
-                
-                document.getElementById('cacheHitRate').textContent = `${cacheRate}%`;
-                document.getElementById('cacheUsage').textContent = `${cacheRate}%`;
-                document.getElementById('cacheUsageBar').style.width = `${cacheRate}%`;
-                
-                // Outras estatísticas
-                document.getElementById('requestsToday').textContent = this.apiStats.dailyRequests;
-                document.getElementById('cachedItems').textContent = this.cache.size;
-                document.getElementById('fallbacksUsed').textContent = this.apiStats.fallbacksUsed;
-                
-                // Tempo médio de resposta
-                const avgTime = this.apiStats.responseTimes.length > 0 ?
-                    Math.round(this.apiStats.responseTimes.reduce((a, b) => a + b, 0) / this.apiStats.responseTimes.length) : 0;
-                document.getElementById('avgResponseTime').textContent = `${avgTime}ms`;
-                
-                // Tamanho do cache (estimado)
-                const cacheSize = Math.round((JSON.stringify(Array.from(this.cache)).length / 1024) * 100) / 100;
-                document.getElementById('cacheSize').textContent = `${cacheSize} KB`;
-            },
-            
-            // Reset diário
-            resetDailyStats() {
-                const now = new Date();
-                if (now.getDate() !== this.apiStats.lastReset.getDate()) {
-                    this.apiStats.dailyRequests = 0;
-                    this.apiStats.lastReset = now;
-                }
-            }
-        };
+    <!-- Sistema de Toast -->
+    <div id="toastContainer"></div>
 
-        // Configuração global para todas as APIs
-        const CONFIG = {
-            apiUrl: window.location.origin,
+    <script>
+        // CONFIGURAÇÃO COMPLETA DAS 30 APIS
+        const HEROKU_CONFIG = {
+            baseUrl: '',
+            demoServer: 'https://nexus-battle-demo.herokuapp.com',
+            
+            // TODAS AS 30 APIS CONFIGURADAS
             universes: {
+                // APIs ORIGINAIS
                 "Pokemon": { 
                     icon: "⚡", 
                     description: "Capture e treine criaturas místicas", 
                     endpoint: "/api/pokemon/random", 
                     source: "PokeAPI", 
                     color: "from-yellow-400 to-orange-500", 
-                    hasImage: true, 
-                    category: "games", 
-                    powerKey: "stats",
-                    rateLimit: 100,
-                    fallbackData: {
+                    category: "games",
+                    fallback: {
                         name: "Pikachu",
                         description: "Um Pokémon elétrico fofo que gosta de ketchup",
                         image_url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png",
@@ -540,346 +341,690 @@
                     endpoint: "/api/rickandmorty/random", 
                     source: "Rick and Morty API", 
                     color: "from-green-400 to-blue-500", 
-                    hasImage: true, 
-                    category: "tv", 
-                    powerKey: "id",
-                    fallbackData: {
+                    category: "tv",
+                    fallback: {
                         name: "Rick Sanchez",
                         description: "O cientista mais inteligente do multiverso",
                         image_url: "https://rickandmortyapi.com/api/character/avatar/1.jpeg",
                         battlePower: 95
                     }
                 },
-                // ... outros universos com configurações similares
+                "Dragon Ball": { 
+                    icon: "🐉", 
+                    description: "Guerreiros poderosos com ki infinito", 
+                    endpoint: "/api/dragonball/random", 
+                    source: "Dragon Ball API", 
+                    color: "from-orange-400 to-red-500", 
+                    category: "anime",
+                    fallback: {
+                        name: "Goku",
+                        description: "O guerreiro Sayajin mais forte da Terra",
+                        image_url: "https://static.wikia.nocookie.net/dragonball/images/6/6e/Goku_%28Super_Saiyan_Blue%29.png",
+                        battlePower: 90
+                    }
+                },
+                "Valorant Agent": { 
+                    icon: "🔫", 
+                    description: "Agentes táticos com habilidades únicas", 
+                    endpoint: "/api/valorant/random", 
+                    source: "Valorant API", 
+                    color: "from-red-400 to-pink-500", 
+                    category: "games",
+                    fallback: {
+                        name: "Jett",
+                        description: "Ágil e letal, especialista em mobilidade",
+                        image_url: "https://static.wikia.nocookie.net/valorant/images/3/35/Jett_icon.png",
+                        battlePower: 85
+                    }
+                },
+                "Naruto Character": { 
+                    icon: "🥷", 
+                    description: "Ninjas com jutsus extraordinários", 
+                    endpoint: "/api/naruto/random", 
+                    source: "Dattebayo API", 
+                    color: "from-purple-400 to-indigo-500", 
+                    category: "anime",
+                    fallback: {
+                        name: "Naruto Uzumaki",
+                        description: "O ninja mais imprevisível da Vila da Folha",
+                        image_url: "https://static.wikia.nocookie.net/naruto/images/3/33/Naruto_Uzumaki_Part_I.png",
+                        battlePower: 88
+                    }
+                },
+                "Studio Ghibli": { 
+                    icon: "🎬", 
+                    description: "Personagens de animação japonesa", 
+                    endpoint: "/api/ghibli/random", 
+                    source: "Studio Ghibli API", 
+                    color: "from-pink-400 to-purple-500", 
+                    category: "movies",
+                    fallback: {
+                        name: "Totoro",
+                        description: "Espírito da floresta amigável e gigante",
+                        image_url: "https://www.studioghibli.com.au/wp-content/uploads/2017/07/totoro.png",
+                        battlePower: 75
+                    }
+                },
+                "NASA APOD": { 
+                    icon: "🛰️", 
+                    description: "Imagem astronômica do dia", 
+                    endpoint: "/api/nasa-apod/random", 
+                    source: "NASA API", 
+                    color: "from-blue-400 to-indigo-500", 
+                    category: "science",
+                    fallback: {
+                        name: "Nebulosa do Anel",
+                        description: "Uma das nebulosas planetárias mais famosas",
+                        image_url: "https://apod.nasa.gov/apod/image/2301/RingNebula_Hubble_960.jpg",
+                        battlePower: 60
+                    }
+                },
+                "RAWG Game": { 
+                    icon: "🕹️", 
+                    description: "Jogos do catálogo RAWG", 
+                    endpoint: "/api/rawg/random", 
+                    source: "RAWG API", 
+                    color: "from-gray-700 to-gray-900", 
+                    category: "games",
+                    fallback: {
+                        name: "The Witcher 3",
+                        description: "RPG de mundo aberto aclamado pela crítica",
+                        image_url: "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b6bcdbc.jpg",
+                        battlePower: 92
+                    }
+                },
+                "Star Wars Character": { 
+                    icon: "⭐", 
+                    description: "Heróis e vilões de uma galáxia distante", 
+                    endpoint: "/api/starwars-character/random", 
+                    source: "SWAPI", 
+                    color: "from-blue-400 to-purple-500", 
+                    category: "movies",
+                    fallback: {
+                        name: "Luke Skywalker",
+                        description: "O último Jedi destinado a trazer equilíbrio à Força",
+                        image_url: "https://static.wikia.nocookie.net/starwars/images/2/2c/Luke-rotjpromo.png",
+                        battlePower: 85
+                    }
+                },
+                "Game of Thrones": { 
+                    icon: "👑", 
+                    description: "Nobres e guerreiros de Westeros", 
+                    endpoint: "/api/got/random", 
+                    source: "An API of Ice and Fire", 
+                    color: "from-gray-400 to-yellow-500", 
+                    category: "tv",
+                    fallback: {
+                        name: "Jon Snow",
+                        description: "Rei do Norte que sabe de nada",
+                        image_url: "https://static.wikia.nocookie.net/gameofthrones/images/d/d0/JonSnow8x06.PNG",
+                        battlePower: 82
+                    }
+                },
+                "D&D Race": { 
+                    icon: "🧝", 
+                    description: "Raças fantásticas de mundos mágicos", 
+                    endpoint: "/api/dnd-race/random", 
+                    source: "D&D 5e API", 
+                    color: "from-indigo-400 to-blue-500", 
+                    category: "games",
+                    fallback: {
+                        name: "Elfo",
+                        description: "Raça graciosa e longeva com afinidade mágica",
+                        image_url: "https://www.dndbeyond.com/avatars/thumbnails/6/342/420/618/636272680339895080.png",
+                        battlePower: 78
+                    }
+                },
+                "D&D Class": { 
+                    icon: "⚔️", 
+                    description: "Classes lendárias do universo de D&D", 
+                    endpoint: "/api/dnd-class/random", 
+                    source: "D&D 5e API", 
+                    color: "from-green-400 to-yellow-500", 
+                    category: "games",
+                    fallback: {
+                        name: "Guerreiro",
+                        description: "Mestre do combate corpo a corpo",
+                        image_url: "https://www.dndbeyond.com/avatars/thumbnails/6/369/420/618/636272705936709430.png",
+                        battlePower: 80
+                    }
+                },
+                "D&D Spell": { 
+                    icon: "📜", 
+                    description: "Magias poderosas do universo de D&D", 
+                    endpoint: "/api/dnd-spell/random", 
+                    source: "D&D 5e API", 
+                    color: "from-purple-400 to-pink-500", 
+                    category: "games",
+                    fallback: {
+                        name: "Bola de Fogo",
+                        description: "Conjura uma explosão flamejante devastadora",
+                        image_url: "https://www.dndbeyond.com/avatars/thumbnails/7/728/420/618/636287024236174439.png",
+                        battlePower: 75
+                    }
+                },
+                "Amiibo": { 
+                    icon: "🎮", 
+                    description: "Figuras interativas da Nintendo", 
+                    endpoint: "/api/amiibo/random", 
+                    source: "Amiibo API", 
+                    color: "from-blue-400 to-purple-500", 
+                    category: "games",
+                    fallback: {
+                        name: "Mario",
+                        description: "Encanador bigodudo do Reino do Cogumelo",
+                        image_url: "https://m.media-amazon.com/images/I/61M+Wh-+NCL._AC_SX425_.jpg",
+                        battlePower: 75
+                    }
+                },
+                "Marvel Character": { 
+                    icon: "🦸", 
+                    description: "Heróis e vilões do universo Marvel", 
+                    endpoint: "/api/marvel/random", 
+                    source: "Marvel API", 
+                    color: "from-red-400 to-blue-500", 
+                    category: "comics",
+                    fallback: {
+                        name: "Homem de Ferro",
+                        description: "Gênio, bilionário, playboy, filantropo",
+                        image_url: "https://i.annihil.us/u/prod/marvel/i/mg/9/c0/527bb7b37ff55.jpg",
+                        battlePower: 95
+                    }
+                },
+                "Digimon": { 
+                    icon: "🦖", 
+                    description: "Monstros digitais evoluindo para a batalha", 
+                    endpoint: "/api/digimon/random", 
+                    source: "Digimon API", 
+                    color: "from-blue-500 to-indigo-700", 
+                    category: "anime",
+                    fallback: {
+                        name: "Agumon",
+                        description: "Dinossauro digital que evolui para Greymon",
+                        image_url: "https://digimon.shadowsmith.com/img/agumon.jpg",
+                        battlePower: 65
+                    }
+                },
+                "Superhero": { 
+                    icon: "🦸‍♂️", 
+                    description: "Heróis e vilões com superpoderes", 
+                    endpoint: "/api/superhero/random", 
+                    source: "Superhero API", 
+                    color: "from-red-500 to-blue-600", 
+                    category: "comics",
+                    fallback: {
+                        name: "Superman",
+                        description: "O Homem de Aço de Krypton",
+                        image_url: "https://www.superherodb.com/pictures2/portraits/10/100/791.jpg",
+                        battlePower: 98
+                    }
+                },
+                
+                // NOVAS APIS ADICIONADAS
+                "D&D Character": { 
+                    icon: "🏰", 
+                    description: "Personagens completos de D&D", 
+                    endpoint: "/api/dnd-character/random", 
+                    source: "D&D 5e API", 
+                    color: "from-indigo-500 to-purple-600", 
+                    category: "games",
+                    fallback: {
+                        name: "Eldrin, o Elfo Mago",
+                        description: "Estudioso das artes arcanas por séculos",
+                        image_url: "https://www.dndbeyond.com/avatars/thumbnails/6/484/420/618/636274697766746553.png",
+                        battlePower: 82
+                    }
+                },
+                "One Piece": { 
+                    icon: "🏴‍☠️", 
+                    description: "Piratas em busca do tesouro supremo", 
+                    endpoint: "/api/onepiece/random", 
+                    source: "One Piece API", 
+                    color: "from-yellow-500 to-red-600", 
+                    category: "anime",
+                    fallback: {
+                        name: "Monkey D. Luffy",
+                        description: "Capitão dos Piratas do Chapéu de Palha",
+                        image_url: "https://static.wikia.nocookie.net/onepiece/images/6/6d/Monkey_D._Luffy_Anime_Post_Timeskip_Infobox.png",
+                        battlePower: 90
+                    }
+                },
+                "Greek Gods": { 
+                    icon: "⚡", 
+                    description: "Deuses e heróis da mitologia grega", 
+                    endpoint: "/api/greekgods/random", 
+                    source: "Greek Mythology API", 
+                    color: "from-yellow-400 to-orange-500", 
+                    category: "mythology",
+                    fallback: {
+                        name: "Zeus",
+                        description: "Rei dos deuses do Olimpo, deus do trovão",
+                        image_url: "https://static.wikia.nocookie.net/mythology/images/8/8e/Zeus.png",
+                        battlePower: 99
+                    }
+                },
+                "Street Fighter": { 
+                    icon: "🥊", 
+                    description: "Lutadores de artes marciais", 
+                    endpoint: "/api/streetfighter/random", 
+                    source: "Street Fighter API", 
+                    color: "from-red-500 to-blue-600", 
+                    category: "games",
+                    fallback: {
+                        name: "Ryu",
+                        description: "Mestre do Ansatsuken em busca de força",
+                        image_url: "https://www.fightersgeneration.com/np5/char/ssf2t/ryu-sf2-special.jpg",
+                        battlePower: 85
+                    }
+                },
+                "Magic The Gathering": { 
+                    icon: "🃏", 
+                    description: "Cartas do famoso jogo de estratégia", 
+                    endpoint: "/api/mtg/random", 
+                    source: "Scryfall API", 
+                    color: "from-purple-500 to-indigo-600", 
+                    category: "games",
+                    fallback: {
+                        name: "Black Lotus",
+                        description: "A carta mais lendária de Magic",
+                        image_url: "https://c1.scryfall.com/file/scryfall-cards/large/front/0/c/0c082aa8-bf7f-47f2-baf8-43ad253fd7d4.jpg",
+                        battlePower: 99
+                    }
+                },
+                "Astronauts": { 
+                    icon: "👨‍🚀", 
+                    description: "Exploradores do espaço", 
+                    endpoint: "/api/astronauts/random", 
+                    source: "Open Notify API", 
+                    color: "from-blue-400 to-gray-600", 
+                    category: "science",
+                    fallback: {
+                        name: "Neil Armstrong",
+                        description: "Primeiro homem a pisar na Lua",
+                        image_url: "https://www.nasa.gov/sites/default/files/thumbnails/image/neil-armstrong-1969_0.jpg",
+                        battlePower: 65
+                    }
+                },
+                "Historical Figures": { 
+                    icon: "📜", 
+                    description: "Personagens históricos famosos", 
+                    endpoint: "/api/history/random", 
+                    source: "Historical API", 
+                    color: "from-brown-500 to-yellow-700", 
+                    category: "history",
+                    fallback: {
+                        name: "Leonardo da Vinci",
+                        description: "Gênio do Renascimento, artista e inventor",
+                        image_url: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Leonardo_self.jpg/440px-Leonardo_self.jpg",
+                        battlePower: 88
+                    }
+                },
+                "Roblox": { 
+                    icon: "🧱", 
+                    description: "Personagens e avatares do Roblox", 
+                    endpoint: "/api/roblox/random", 
+                    source: "Roblox API", 
+                    color: "from-red-400 to-orange-500", 
+                    category: "games",
+                    fallback: {
+                        name: "Roblox Player",
+                        description: "Jogador criativo do universo Roblox",
+                        image_url: "https://tr.rbxcdn.com/7d7b7fe2e92f53d6025d569e045e1a61/420/420/Avatar/Png",
+                        battlePower: 60
+                    }
+                },
+                "Minecraft": { 
+                    icon: "⛏️", 
+                    description: "Mobs e criaturas do Minecraft", 
+                    endpoint: "/api/minecraft/random", 
+                    source: "Minecraft Wiki", 
+                    color: "from-green-500 to-green-700", 
+                    category: "games",
+                    fallback: {
+                        name: "Creeper",
+                        description: "Criatura explosiva que sussurra perigo",
+                        image_url: "https://static.wikia.nocookie.net/minecraft/images/9/9c/Creeper.png",
+                        battlePower: 70
+                    }
+                },
+                "NASA NEO": { 
+                    icon: "🌍", 
+                    description: "Objetos Próximos à Terra da NASA", 
+                    endpoint: "/api/nasa-neo/random", 
+                    source: "NASA SSD API", 
+                    color: "from-blue-500 to-green-500", 
+                    category: "science",
+                    fallback: {
+                        name: "Asteroide 2023 TL",
+                        description: "Objeto próximo à Terra monitorado pela NASA",
+                        image_url: "https://www.jpl.nasa.gov/images/asteroid/20150812/asteroid20150812-16.jpg",
+                        battlePower: 75
+                    }
+                },
+                "NASA Small Bodies": { 
+                    icon: "🪐", 
+                    description: "Corpos Celestes do Sistema Solar", 
+                    endpoint: "/api/nasa-sbdb/random", 
+                    source: "NASA SBDB API", 
+                    color: "from-purple-500 to-pink-500", 
+                    category: "science",
+                    fallback: {
+                        name: "Ceres",
+                        description: "Planeta anão no cinturão de asteroides",
+                        image_url: "https://solarsystem.nasa.gov/system/resources/detail_files/926_Ceres_Very_Occator_Still_.jpg",
+                        battlePower: 80
+                    }
+                },
+                "NASA Fireballs": { 
+                    icon: "🔥", 
+                    description: "Bolas de Fogo e Meteoros da NASA", 
+                    endpoint: "/api/nasa-fireball/random", 
+                    source: "NASA Fireball API", 
+                    color: "from-orange-500 to-red-500", 
+                    category: "science",
+                    fallback: {
+                        name: "Fireball Event",
+                        description: "Bola de fogo atmosférica detectada pela NASA",
+                        image_url: "https://www.nasa.gov/sites/default/files/thumbnails/image/fireball.jpg",
+                        battlePower: 85
+                    }
+                },
+                "NASA Scout": { 
+                    icon: "🛰️", 
+                    description: "Sistema de Monitoramento de Objetos", 
+                    endpoint: "/api/nasa-scout/random", 
+                    source: "NASA Scout API", 
+                    color: "from-red-500 to-yellow-500", 
+                    category: "science",
+                    fallback: {
+                        name: "Scout Object",
+                        description: "Objeto espacial monitorado pelo sistema Scout",
+                        image_url: "https://www.nasa.gov/sites/default/files/thumbnails/image/scout.jpg",
+                        battlePower: 70
+                    }
+                }
             }
         };
 
-        // Estado global da aplicação
-        const AppState = {
-            totalGenerated: 0,
-            universesExplored: new Set(),
-            apiStatus: {},
-            currentFilter: 'all',
-            selectedForBattle: [null, null],
-            generatedItems: [],
-            battleHistory: [],
-            currentSelectionSlot: 1,
-            battlesFought: 0
-        };
-
-        // Sistema de Requisições com Cache e Fallback
-        async function fetchFromFlaskAPI(universe, useCache = true) {
-            const universeData = CONFIG.universes[universe];
-            if (!universeData || !universeData.endpoint) {
-                throw new Error(`Universo ${universe} não configurado.`);
+        // GERENCIADOR DE API
+        class HerokuAPIManager {
+            constructor() {
+                this.stats = {
+                    requests: 0,
+                    success: 0,
+                    errors: 0,
+                    cacheHits: 0,
+                    fallbacks: 0
+                };
+                this.cache = new Map();
+                this.isOnline = false;
+                this.baseUrl = this.getStoredBaseUrl();
+                this.apiStatus = {};
+                this.updateServerStatus();
             }
 
-            const cacheKey = `api_${universe}_${Date.now() % 1000}`; // Cache por segundo
-            
-            // Tentar cache primeiro
-            if (useCache) {
-                const cached = DataManager.getCache(cacheKey);
-                if (cached) {
-                    DataManager.addLog('cache', `Cache hit para ${universe}`, universe);
-                    return cached;
+            getStoredBaseUrl() {
+                return localStorage.getItem('nexus_heroku_url') || HEROKU_CONFIG.demoServer;
+            }
+
+            setBaseUrl(url) {
+                this.baseUrl = url;
+                localStorage.setItem('nexus_heroku_url', url);
+                this.updateServerStatus();
+            }
+
+            async testConnection() {
+                try {
+                    const startTime = Date.now();
+                    const response = await fetch(`${this.baseUrl}/api/status`, {
+                        method: 'GET',
+                        headers: { 'Accept': 'application/json' }
+                    });
+                    
+                    const responseTime = Date.now() - startTime;
+                    this.isOnline = response.ok;
+                    
+                    return {
+                        success: response.ok,
+                        responseTime,
+                        status: response.status,
+                        url: this.baseUrl
+                    };
+                } catch (error) {
+                    this.isOnline = false;
+                    return {
+                        success: false,
+                        error: error.message,
+                        url: this.baseUrl
+                    };
                 }
             }
 
-            DataManager.apiStats.totalRequests++;
-            DataManager.apiStats.dailyRequests++;
-            
-            const startTime = Date.now();
-            
-            try {
-                const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), DataManager.settings.apiTimeout);
-
-                DataManager.addLog('info', `Requisição iniciada`, universe);
-                
-                const response = await fetch(`${CONFIG.apiUrl}${universeData.endpoint}`, {
-                    method: 'GET',
-                    headers: { 
-                        'Content-Type': 'application/json', 
-                        'Accept': 'application/json' 
-                    },
-                    signal: controller.signal
-                });
-
-                clearTimeout(timeoutId);
-
-                const responseTime = Date.now() - startTime;
-                DataManager.apiStats.responseTimes.push(responseTime);
-                
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            async fetchFromAPI(universe) {
+                const universeConfig = HEROKU_CONFIG.universes[universe];
+                if (!universeConfig) {
+                    throw new Error(`Universo ${universe} não configurado`);
                 }
-                
-                const data = await response.json();
-                
-                // Verificar se a API retornou um erro
-                if (data && data.error) {
-                    throw new Error(`API Error: ${data.error}`);
+
+                this.stats.requests++;
+
+                // Verificar cache primeiro
+                const cacheKey = `${universe}_${this.baseUrl}`;
+                if (this.cache.has(cacheKey)) {
+                    this.stats.cacheHits++;
+                    return this.cache.get(cacheKey);
                 }
-                
-                // Verificar se retornou dados válidos
-                if (!data || (typeof data === 'object' && Object.keys(data).length === 0)) {
-                    throw new Error('API retornou dados vazios');
+
+                try {
+                    const startTime = Date.now();
+                    const response = await fetch(`${this.baseUrl}${universeConfig.endpoint}`, {
+                        method: 'GET',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json'
+                        }
+                    });
+
+                    const responseTime = Date.now() - startTime;
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status} - ${response.statusText}`);
+                    }
+
+                    const data = await response.json();
+                    
+                    if (!data || Object.keys(data).length === 0) {
+                        throw new Error('Dados vazios da API');
+                    }
+
+                    this.stats.success++;
+                    this.apiStatus[universe] = { status: 'online', responseTime };
+                    
+                    // Armazenar em cache por 5 minutos
+                    this.cache.set(cacheKey, data);
+                    setTimeout(() => this.cache.delete(cacheKey), 5 * 60 * 1000);
+                    
+                    return data;
+
+                } catch (error) {
+                    this.stats.errors++;
+                    this.apiStatus[universe] = { status: 'offline', error: error.message };
+                    throw error;
                 }
-                
-                // Marcar como online e armazenar em cache
-                AppState.apiStatus[universe] = { 
-                    status: 'online', 
-                    lastUpdate: new Date().toISOString(), 
-                    source: universeData.source,
-                    responseTime 
+            }
+
+            getFallbackData(universe) {
+                this.stats.fallbacks++;
+                const universeConfig = HEROKU_CONFIG.universes[universe];
+                return {
+                    ...universeConfig.fallback,
+                    universe: universe,
+                    isFallback: true,
+                    timestamp: new Date().toISOString()
                 };
-                
-                DataManager.setCache(cacheKey, data);
-                DataManager.apiStats.successfulRequests++;
-                
-                DataManager.addLog('success', `Requisição bem-sucedida (${responseTime}ms)`, universe);
-                
-                return data;
+            }
 
-            } catch (error) {
-                const responseTime = Date.now() - startTime;
-                DataManager.apiStats.failedRequests++;
+            updateStatsDisplay() {
+                document.getElementById('dataQuality').textContent = 
+                    this.stats.requests > 0 ? 
+                    `${Math.round((this.stats.success / this.stats.requests) * 100)}%` : '100%';
                 
-                DataManager.addLog('error', `Falha na requisição: ${error.message}`, universe, { responseTime });
+                document.getElementById('requestsToday').textContent = this.stats.requests;
+                document.getElementById('cachedItems').textContent = this.cache.size;
+                document.getElementById('fallbacksUsed').textContent = this.stats.fallbacks;
                 
-                AppState.apiStatus[universe] = { 
-                    status: 'offline', 
-                    lastUpdate: new Date().toISOString(), 
-                    error: error.message, 
-                    source: universeData.source,
-                    responseTime 
-                };
-                
-                throw error;
+                const cacheSize = Math.round((JSON.stringify(Array.from(this.cache)).length / 1024) * 100) / 100;
+                document.getElementById('cacheSize').textContent = `${cacheSize} KB`;
+            }
+
+            updateServerStatus() {
+                const statusElement = document.getElementById('serverStatus');
+                if (this.baseUrl === HEROKU_CONFIG.demoServer) {
+                    statusElement.innerHTML = '<div class="w-2 h-2 rounded-full bg-yellow-500 mr-2"></div><span>Modo Demonstração</span>';
+                } else if (this.isOnline) {
+                    statusElement.innerHTML = '<div class="w-2 h-2 rounded-full bg-green-500 mr-2"></div><span>Conectado</span>';
+                } else {
+                    statusElement.innerHTML = '<div class="w-2 h-2 rounded-full bg-red-500 mr-2"></div><span>Offline</span>';
+                }
+            }
+
+            getApiStatus(universe) {
+                return this.apiStatus[universe] || { status: 'unknown' };
             }
         }
 
-        // Sistema de Fallback Inteligente
-        async function exploreUniverseWithFallback(universe) {
-            const universeData = CONFIG.universes[universe];
+        // INSTÂNCIA GLOBAL
+        const apiManager = new HerokuAPIManager();
+
+        // FUNÇÕES PRINCIPAIS
+        async function exploreUniverse(universe) {
+            const card = document.getElementById(`card-${universe}`);
             const loader = document.getElementById(`loader-${universe}`);
             
             if (loader) loader.classList.remove('hidden');
+            if (card) card.classList.add('opacity-50');
 
             try {
-                // Tentar API primeiro
-                const result = await fetchFromFlaskAPI(universe);
+                let result;
                 
-                if (result && !result.error) {
-                    const standardizedResult = standardizeResponse(result, universe);
-                    processSuccessfulResult(universe, standardizedResult);
-                    return standardizedResult;
+                try {
+                    result = await apiManager.fetchFromAPI(universe);
+                    result = standardizeResponse(result, universe);
+                    showToast(`✅ ${universe} carregado!`, 'success');
+                } catch (apiError) {
+                    console.warn(`API ${universe} falhou:`, apiError);
+                    result = apiManager.getFallbackData(universe);
+                    showToast(`⚠️ ${universe} - usando dados de fallback`, 'warning');
                 }
                 
-                throw new Error('Dados inválidos da API');
+                processExplorationResult(result);
                 
             } catch (error) {
-                DataManager.addLog('warning', `Usando fallback para ${universe}`, universe);
-                
-                // Usar fallback
-                let fallbackResult;
-                
-                if (universeData.fallbackData) {
-                    // Usar fallback específico do universo
-                    fallbackResult = {
-                        ...universeData.fallbackData,
-                        universe: universe,
-                        isFallback: true,
-                        timestamp: new Date().toISOString()
-                    };
-                } else {
-                    // Fallback genérico
-                    fallbackResult = generateIntelligentFallback(universe, universeData.source);
-                }
-                
-                DataManager.apiStats.fallbacksUsed++;
-                processSuccessfulResult(universe, fallbackResult);
-                return fallbackResult;
-                
+                console.error(`Erro ao explorar ${universe}:`, error);
+                showToast(`❌ Erro ao carregar ${universe}`, 'error');
             } finally {
                 if (loader) loader.classList.add('hidden');
-                DataManager.updateStats();
+                if (card) card.classList.remove('opacity-50');
+                apiManager.updateStatsDisplay();
+                updateUniverseStatus(universe);
             }
         }
 
-        function processSuccessfulResult(universe, result) {
-            AppState.universesExplored.add(universe);
-            AppState.totalGenerated++;
-            AppState.generatedItems.push(result);
+        function processExplorationResult(result) {
+            if (!window.explorationResults) window.explorationResults = [];
+            window.explorationResults.unshift(result);
             
-            updateStats();
-            renderResult(result, AppState.generatedItems.length - 1);
+            if (window.explorationResults.length > 12) {
+                window.explorationResults.pop();
+            }
+            
+            showExplorationResult(result);
+            document.getElementById('resultsSection').classList.remove('hidden');
         }
 
-        // Exploração Inteligente
-        async function smartExplore() {
-            DataManager.addLog('info', 'Iniciando exploração inteligente');
+        function standardizeResponse(data, universe) {
+            return {
+                name: data.name || data.title || 'Nome desconhecido',
+                description: data.description || data.bio || `Personagem do universo ${universe}`,
+                image_url: data.image_url || data.image || data.sprites?.front_default,
+                universe: universe,
+                timestamp: new Date().toISOString(),
+                battlePower: calculateBattlePower(data),
+                rawData: data
+            };
+        }
+
+        function calculateBattlePower(data) {
+            if (data.battlePower) return data.battlePower;
+            if (data.stats) return Object.values(data.stats).reduce((a, b) => a + b, 0) / 10;
+            if (data.ki) return data.ki / 100;
+            if (data.power) return data.power;
+            return Math.floor(Math.random() * 50) + 50;
+        }
+
+        // CONEXÃO COM HEROKU
+        async function testHerokuConnection() {
+            const urlInput = document.getElementById('herokuUrl');
+            const url = urlInput.value.trim();
             
-            // Priorizar APIs online
-            const onlineUniverses = Object.entries(AppState.apiStatus)
-                .filter(([_, status]) => status.status === 'online')
-                .map(([universe]) => universe);
-            
-            if (onlineUniverses.length === 0) {
-                // Se nenhuma API está online, usar fallbacks
-                const allUniverses = Object.keys(CONFIG.universes);
-                const randomUniverse = allUniverses[Math.floor(Math.random() * allUniverses.length)];
-                await exploreUniverseWithFallback(randomUniverse);
+            if (!url) {
+                showToast('❌ Por favor, insira a URL do Heroku', 'error');
                 return;
             }
-            
-            // Escolher API mais rápida
-            const fastestUniverse = onlineUniverses.reduce((fastest, universe) => {
-                const currentTime = AppState.apiStatus[universe].responseTime || Infinity;
-                const fastestTime = AppState.apiStatus[fastest].responseTime || Infinity;
-                return currentTime < fastestTime ? universe : fastest;
-            }, onlineUniverses[0]);
-            
-            await exploreUniverseWithFallback(fastestUniverse);
-        }
 
-        // Exploração em Massa
-        async function bulkExplore() {
-            DataManager.addLog('info', 'Iniciando exploração em massa');
+            apiManager.setBaseUrl(url);
             
-            const onlineUniverses = Object.entries(AppState.apiStatus)
-                .filter(([_, status]) => status.status === 'online')
-                .map(([universe]) => universe);
+            const statusElement = document.getElementById('connectionStatus');
+            const textElement = document.getElementById('connectionText');
+            const detailsElement = document.getElementById('connectionDetails');
             
-            // Limitar a 3 requisições simultâneas
-            const batchSize = 3;
-            const batches = [];
+            statusElement.className = 'w-3 h-3 rounded-full bg-yellow-500 mr-3';
+            textElement.textContent = 'Testando conexão...';
+            detailsElement.textContent = '';
             
-            for (let i = 0; i < onlineUniverses.length; i += batchSize) {
-                batches.push(onlineUniverses.slice(i, i + batchSize));
-            }
+            const result = await apiManager.testConnection();
             
-            for (const batch of batches) {
-                await Promise.allSettled(
-                    batch.map(universe => exploreUniverseWithFallback(universe))
-                );
+            if (result.success) {
+                statusElement.className = 'w-3 h-3 rounded-full bg-green-500 mr-3';
+                textElement.textContent = 'Conectado com sucesso!';
+                detailsElement.textContent = `Tempo de resposta: ${result.responseTime}ms`;
+                document.getElementById('apiEndpoints').classList.remove('hidden');
                 
-                // Pequena pausa entre batches para não sobrecarregar
-                await new Promise(resolve => setTimeout(resolve, 1000));
+                showToast('✅ Conectado ao Heroku!', 'success');
+                closeSetupGuide();
+            } else {
+                statusElement.className = 'w-3 h-3 rounded-full bg-red-500 mr-3';
+                textElement.textContent = 'Falha na conexão';
+                detailsElement.textContent = result.error || 'Verifique sua URL';
+                
+                showToast('❌ Falha ao conectar com o Heroku', 'error');
             }
         }
 
-        // Inicialização da aplicação
-        document.addEventListener('DOMContentLoaded', function() {
-            initializeApp();
-            setupEventListeners();
-            
-            // Reset diário às 00:00
-            setInterval(() => DataManager.resetDailyStats(), 60000);
-            
-            // Atualizar estatísticas a cada 5 segundos
-            setInterval(() => DataManager.updateStats(), 5000);
-        });
-
-        function initializeApp() {
-            setupCategoryFilters();
-            renderUniversesGrid();
-            updateStats();
-            renderBattleHistory();
-            renderHallOfFame();
-            
-            // Testar APIs em segundo plano
-            setTimeout(() => {
-                testAllAPIs(true);
-            }, 1000);
+        function useDemoServer() {
+            apiManager.setBaseUrl(HEROKU_CONFIG.demoServer);
+            document.getElementById('herokuUrl').value = HEROKU_CONFIG.demoServer;
+            showToast('🔧 Usando servidor de demonstração', 'info');
+            closeSetupGuide();
         }
 
-        function setupEventListeners() {
-            // Gerenciador de dados
-            document.getElementById('dataManagerBtn').addEventListener('click', openDataManager);
-            
-            // Exploração inteligente
-            document.getElementById('smartExplore').addEventListener('click', smartExplore);
-            
-            // Exploração em massa
-            document.getElementById('bulkExplore').addEventListener('click', bulkExplore);
-            
-            // Configurações
-            document.getElementById('apiTimeout').addEventListener('input', function(e) {
-                const value = e.target.value;
-                document.getElementById('timeoutValue').textContent = `${value} segundos`;
-                DataManager.settings.apiTimeout = value * 1000;
-            });
-            
-            document.getElementById('offlineMode').addEventListener('change', function(e) {
-                DataManager.settings.offlineMode = e.target.checked;
-            });
-            
-            document.getElementById('aggressiveCache').addEventListener('change', function(e) {
-                DataManager.settings.aggressiveCache = e.target.checked;
-                DataManager.settings.cacheTTL = e.target.checked ? 
-                    60 * 60 * 1000 : // 1 hora
-                    30 * 60 * 1000;  // 30 minutos
-            });
-        }
-
-        function openDataManager() {
-            document.getElementById('dataManagerModal').classList.remove('hidden');
-            DataManager.updateStats();
-            DataManager.updateLogDisplay();
-        }
-
-        function closeDataManager() {
-            document.getElementById('dataManagerModal').classList.add('hidden');
-        }
-
-        function clearCache() {
-            if (confirm('Tem certeza que deseja limpar todo o cache?')) {
-                DataManager.cache.clear();
-                DataManager.addLog('info', 'Cache limpo manualmente');
-                DataManager.updateStats();
-            }
-        }
-
-        function exportLogs() {
-            const dataStr = JSON.stringify(DataManager.logs, null, 2);
-            const dataBlob = new Blob([dataStr], {type: 'application/json'});
-            
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(dataBlob);
-            link.download = `nexus-logs-${new Date().toISOString().split('T')[0]}.json`;
-            link.click();
-        }
-
-        function clearLogs() {
-            if (confirm('Tem certeza que deseja limpar todos os logs?')) {
-                DataManager.logs = [];
-                DataManager.updateLogDisplay();
-            }
-        }
-
-        // ... outras funções do sistema anterior
-
-        // Renderização de universos com indicadores de status
+        // RENDERIZAÇÃO
         function renderUniversesGrid() {
             const grid = document.getElementById('universesGrid');
             grid.innerHTML = '';
             
-            Object.entries(CONFIG.universes).forEach(([universe, data]) => {
-                if (AppState.currentFilter !== 'all' && data.category !== AppState.currentFilter) {
-                    return;
-                }
-                
-                const apiStatus = AppState.apiStatus[universe];
-                const statusClass = apiStatus ? 
-                    `api-status-${apiStatus.status}` : 'api-status-offline';
-                
+            Object.entries(HEROKU_CONFIG.universes).forEach(([universe, data]) => {
                 const card = document.createElement('div');
-                card.className = `glass-card p-6 rounded-xl flex flex-col items-center text-center transition-all duration-300 transform hover:scale-105 cursor-pointer relative card-hover`;
-                card.onclick = () => exploreUniverseWithFallback(universe);
+                card.id = `card-${universe}`;
+                card.className = `glass-card p-6 rounded-xl flex flex-col items-center text-center transition-all duration-300 cursor-pointer relative`;
+                card.onclick = () => exploreUniverse(universe);
+                
+                const apiStatus = apiManager.getApiStatus(universe);
+                const statusClass = apiStatus.status === 'online' ? 'api-status-online' : 
+                                  apiStatus.status === 'offline' ? 'api-status-offline' : 'api-status-slow';
                 
                 card.innerHTML = `
-                    <div class="absolute top-3 right-3 w-3 h-3 rounded-full ${statusClass}"></div>
+                    <div class="api-status-dot ${statusClass}"></div>
                     
                     <div class="universe-icon bg-gradient-to-br ${data.color}">
                         ${data.icon}
@@ -893,11 +1038,9 @@
                         <div id="loader-${universe}" class="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-6 w-6 hidden"></div>
                     </div>
                     
-                    ${apiStatus ? `
-                        <div class="text-xs mt-2 ${apiStatus.status === 'online' ? 'text-green-400' : 'text-red-400'}">
-                            ${apiStatus.status === 'online' ? 
-                                `Online • ${apiStatus.responseTime || '?'}ms` : 
-                                'Offline'}
+                    ${apiStatus.responseTime ? `
+                        <div class="text-xs mt-2 text-green-400">
+                            ${apiStatus.responseTime}ms
                         </div>
                     ` : ''}
                 `;
@@ -906,69 +1049,213 @@
             });
         }
 
-        // Renderização de resultados com indicador de fonte
-        function renderResult(result, index) {
+        function renderCategoryFilters() {
+            const categories = [...new Set(Object.values(HEROKU_CONFIG.universes).map(u => u.category))];
+            const container = document.getElementById('categoryFilters');
+            
+            container.innerHTML = `
+                <button class="category-filter active px-4 py-2 rounded-full text-sm transition-all" data-category="all">
+                    🌌 Todos
+                </button>
+                ${categories.map(category => `
+                    <button class="category-filter px-4 py-2 rounded-full text-sm transition-all" data-category="${category}">
+                        ${getCategoryIcon(category)} ${category.charAt(0).toUpperCase() + category.slice(1)}
+                    </button>
+                `).join('')}
+            `;
+            
+            // Event listeners para filtros
+            container.querySelectorAll('.category-filter').forEach(button => {
+                button.addEventListener('click', function() {
+                    const category = this.getAttribute('data-category');
+                    
+                    // Atualizar botões ativos
+                    container.querySelectorAll('.category-filter').forEach(btn => 
+                        btn.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Filtrar universos
+                    filterUniversesByCategory(category);
+                });
+            });
+        }
+
+        function getCategoryIcon(category) {
+            const icons = {
+                'games': '🎮',
+                'anime': '🎎',
+                'movies': '🎬',
+                'tv': '📺',
+                'science': '🔬',
+                'comics': '🦸',
+                'mythology': '⚡',
+                'history': '📜'
+            };
+            return icons[category] || '🌐';
+        }
+
+        function filterUniversesByCategory(category) {
+            const cards = document.querySelectorAll('#universesGrid > div');
+            
+            cards.forEach(card => {
+                const universeName = card.querySelector('h3').textContent;
+                const universeData = HEROKU_CONFIG.universes[universeName];
+                
+                if (category === 'all' || universeData.category === category) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function showExplorationResult(result) {
             const container = document.getElementById('resultsContainer');
             
             const card = document.createElement('div');
-            card.className = 'glass-card p-6 rounded-xl result-animation relative';
-            
-            if (result.isFallback) {
-                card.classList.add('error-boundary');
-            }
+            card.className = `glass-card p-6 rounded-xl ${result.isFallback ? 'border-l-4 border-yellow-500' : ''}`;
             
             card.innerHTML = `
-                ${result.isFallback ? '<div class="cache-indicator"></div>' : ''}
-                
-                <div class="flex items-start justify-between mb-4">
+                <div class="flex justify-between items-start mb-4">
                     <div>
                         <h3 class="text-xl font-bold">${result.name}</h3>
                         <p class="text-sm text-gray-400">${result.universe}</p>
                     </div>
                     <div class="flex flex-col items-end">
-                        <span class="battle-power">${Math.round(result.battlePower)} BP</span>
-                        ${result.isFallback ? 
-                            '<span class="data-source-badge text-yellow-400 mt-1">Fallback</span>' : 
-                            '<span class="data-source-badge text-green-400 mt-1">API</span>'
-                        }
+                        <span class="battle-power">${result.battlePower} BP</span>
+                        ${result.isFallback ? '<span class="fallback-badge text-yellow-400 text-xs mt-1">Fallback</span>' : ''}
                     </div>
                 </div>
                 
                 ${result.image_url ? `
-                    <img src="${result.image_url}" alt="${result.name}" 
-                         class="w-full h-48 object-cover rounded-lg mb-4">
+                    <img src="${result.image_url}" alt="${result.name}" class="w-full h-48 object-cover rounded-lg mb-4">
                 ` : `
                     <div class="w-full h-48 bg-gray-700 rounded-lg mb-4 flex items-center justify-center">
                         <span class="text-gray-500">Sem imagem</span>
                     </div>
                 `}
                 
-                <p class="text-gray-300 text-sm mb-4 line-clamp-3">${result.description}</p>
+                <p class="text-gray-300 text-sm mb-4">${result.description}</p>
                 
                 <div class="flex justify-between items-center">
-                    <button onclick="selectForBattle(${index})" 
-                            class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm transition-colors flex items-center">
-                        <i class="fas fa-crosshairs mr-2"></i> Batalhar
-                    </button>
                     <span class="text-xs text-gray-500">${new Date(result.timestamp).toLocaleTimeString()}</span>
+                    <button class="bg-blue-500 hover:bg-blue-600 text-white text-xs px-3 py-1 rounded transition-colors">
+                        Batalhar
+                    </button>
                 </div>
-                
-                ${result.isFallback ? `
-                    <div class="mt-3 p-2 bg-yellow-500 bg-opacity-10 rounded text-xs text-yellow-400">
-                        <i class="fas fa-exclamation-triangle mr-1"></i>
-                        Dados de fallback - API indisponível
-                    </div>
-                ` : ''}
             `;
             
             container.insertBefore(card, container.firstChild);
+        }
+
+        function updateUniverseStatus(universe) {
+            const card = document.getElementById(`card-${universe}`);
+            if (!card) return;
             
-            if (container.children.length > 9) {
-                container.removeChild(container.lastChild);
+            const statusDot = card.querySelector('.api-status-dot');
+            const apiStatus = apiManager.getApiStatus(universe);
+            
+            statusDot.className = `api-status-dot api-status-${apiStatus.status}`;
+        }
+
+        function clearResults() {
+            if (confirm('Tem certeza que deseja limpar todos os resultados?')) {
+                window.explorationResults = [];
+                document.getElementById('resultsContainer').innerHTML = '';
+                document.getElementById('resultsSection').classList.add('hidden');
+                showToast('🗑️ Resultados limpos', 'info');
             }
         }
 
-        // ... implementar outras funções conforme necessário
+        // TOAST SYSTEM
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            
+            document.getElementById('toastContainer').appendChild(toast);
+            
+            setTimeout(() => toast.classList.add('show'), 100);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // MODAL FUNCTIONS
+        function openSetupGuide() {
+            document.getElementById('setupGuideModal').classList.remove('hidden');
+            document.getElementById('herokuUrl').value = apiManager.baseUrl;
+        }
+
+        function closeSetupGuide() {
+            document.getElementById('setupGuideModal').classList.add('hidden');
+        }
+
+        // EXPLORAÇÃO EM MASSA E INTELIGENTE
+        async function smartExplore() {
+            const universes = Object.keys(HEROKU_CONFIG.universes);
+            const randomUniverse = universes[Math.floor(Math.random() * universes.length)];
+            await exploreUniverse(randomUniverse);
+        }
+
+        async function bulkExplore() {
+            const universes = Object.keys(HEROKU_CONFIG.universes);
+            const selected = [];
+            
+            while (selected.length < 3 && selected.length < universes.length) {
+                const randomUniverse = universes[Math.floor(Math.random() * universes.length)];
+                if (!selected.includes(randomUniverse)) {
+                    selected.push(randomUniverse);
+                }
+            }
+            
+            showToast(`🚀 Explorando ${selected.length} universos...`, 'info');
+            
+            for (const universe of selected) {
+                await exploreUniverse(universe);
+                await new Promise(resolve => setTimeout(resolve, 800));
+            }
+        }
+
+        // BUSCA
+        function setupSearch() {
+            const searchInput = document.getElementById('searchInput');
+            searchInput.addEventListener('input', function(e) {
+                const searchTerm = e.target.value.toLowerCase();
+                const cards = document.querySelectorAll('#universesGrid > div');
+                
+                cards.forEach(card => {
+                    const universeName = card.querySelector('h3').textContent.toLowerCase();
+                    if (universeName.includes(searchTerm)) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        }
+
+        // INICIALIZAÇÃO
+        document.addEventListener('DOMContentLoaded', function() {
+            renderUniversesGrid();
+            renderCategoryFilters();
+            setupSearch();
+            
+            // Event Listeners
+            document.getElementById('setupGuideBtn').addEventListener('click', openSetupGuide);
+            document.getElementById('smartExplore').addEventListener('click', smartExplore);
+            document.getElementById('bulkExplore').addEventListener('click', bulkExplore);
+            
+            // Carregar URL salva
+            const savedUrl = localStorage.getItem('nexus_heroku_url');
+            if (savedUrl) {
+                apiManager.setBaseUrl(savedUrl);
+                setTimeout(() => apiManager.testConnection(), 1000);
+            }
+            
+            apiManager.updateServerStatus();
+        });
     </script>
 </body>
 </html>
