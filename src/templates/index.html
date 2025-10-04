@@ -89,6 +89,7 @@
         .api-status-slow { background: #f59e0b; }
         .api-status-unknown { background: #6b7280; }
         .api-status-placeholder { background: #8b5cf6; }
+        .api-status-external { background: #f59e0b; }
         
         .toast {
             position: fixed;
@@ -131,6 +132,14 @@
         .placeholder-badge {
             background: rgba(139, 92, 246, 0.2);
             border: 1px solid rgba(139, 92, 246, 0.4);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+        }
+        
+        .external-badge {
+            background: rgba(245, 158, 11, 0.2);
+            border: 1px solid rgba(245, 158, 11, 0.4);
             padding: 2px 8px;
             border-radius: 12px;
             font-size: 0.7rem;
@@ -266,6 +275,7 @@
         .api-stat-online { border-left-color: #10b981; }
         .api-stat-offline { border-left-color: #ef4444; }
         .api-stat-placeholder { border-left-color: #8b5cf6; }
+        .api-stat-external { border-left-color: #f59e0b; }
 
         .placeholder-warning {
             background: rgba(139, 92, 246, 0.1);
@@ -274,6 +284,28 @@
             padding: 12px;
             margin-bottom: 16px;
         }
+
+        .external-warning {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 16px;
+        }
+
+        .api-key-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            margin-left: 8px;
+        }
+
+        .api-key-ok { background: rgba(16, 185, 129, 0.2); color: #10b981; }
+        .api-key-missing { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+        .api-key-external { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
     </style>
 </head>
 <body class="flex flex-col min-h-screen">
@@ -340,16 +372,28 @@
                 </div>
             </div>
 
+            <!-- Aviso sobre APIs Externas -->
+            <div class="external-warning mb-4">
+                <div class="flex items-center mb-2">
+                    <i class="fas fa-key text-yellow-400 mr-2"></i>
+                    <span class="font-bold text-yellow-400">APIs que Requerem Chaves Externas</span>
+                </div>
+                <p class="text-sm text-gray-300">
+                    As seguintes APIs precisam de chaves de API configuradas no servidor: 
+                    <span class="text-yellow-400">RAWG, NASA APOD, NASA NEO, NASA Small Bodies</span>.
+                    Atualmente usando dados de placeholder. Para ativar estas APIs, configure as chaves no servidor Heroku.
+                </p>
+            </div>
+
             <!-- Aviso sobre Placeholders -->
             <div class="placeholder-warning">
                 <div class="flex items-center mb-2">
                     <i class="fas fa-info-circle text-purple-400 mr-2"></i>
-                    <span class="font-bold text-purple-400">APIs com Placeholder</span>
+                    <span class="font-bold text-purple-400">Sistema de Fallback Ativo</span>
                 </div>
                 <p class="text-sm text-gray-300">
-                    APIs NASA e RAWG possuem problemas com chaves de API externas. Quando isso acontece, o sistema automaticamente usa dados de placeholder 
-                    para garantir que você possa continuar explorando todos os universos. Os placeholders são indicados com 
-                    <span class="text-purple-400">● roxo</span>.
+                    Quando uma API está offline ou requer chaves externas não configuradas, o sistema automaticamente 
+                    usa dados de placeholder para garantir que você possa continuar explorando todos os universos.
                 </p>
             </div>
 
@@ -415,17 +459,18 @@
     <div id="toastContainer"></div>
 
     <script>
-        // CONFIGURAÇÃO COMPLETA DAS APIS
+        // CONFIGURAÇÃO COMPLETA DAS APIS - ATUALIZADA
         const HEROKU_CONFIG = {
             baseUrl: 'https://meu-servidor-de-apis-561966030574.herokuapp.com',
             
             universes: {
-                // APIS IMPLEMENTADAS
+                // APIS IMPLEMENTADAS E FUNCIONAIS
                 "Pokemon": { 
                     icon: "⚡", description: "Capture e treine criaturas místicas", 
                     endpoint: "/api/pokemon/random", source: "PokeAPI", 
                     color: "from-yellow-400 to-orange-500", category: "games",
                     hasImplementation: true,
+                    requiresApiKey: false,
                     fallback: { name: "Pikachu", description: "Um Pokémon elétrico fofo que gosta de ketchup", image_url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png", battlePower: 70 }
                 },
                 "Rick and Morty": { 
@@ -433,6 +478,7 @@
                     endpoint: "/api/rickandmorty/random", source: "Rick and Morty API", 
                     color: "from-green-400 to-blue-500", category: "tv",
                     hasImplementation: true,
+                    requiresApiKey: false,
                     fallback: { name: "Rick Sanchez", description: "O cientista mais inteligente do multiverso", image_url: "https://rickandmortyapi.com/api/character/avatar/1.jpeg", battlePower: 95 }
                 },
                 "Dragon Ball": { 
@@ -440,6 +486,7 @@
                     endpoint: "/api/dragonball/random", source: "Dragon Ball API", 
                     color: "from-orange-400 to-red-500", category: "anime",
                     hasImplementation: true,
+                    requiresApiKey: false,
                     fallback: { name: "Goku", description: "O guerreiro Sayajin mais forte da Terra", image_url: "https://static.wikia.nocookie.net/dragonball/images/6/6e/Goku_%28Super_Saiyan_Blue%29.png", battlePower: 90 }
                 },
                 "Valorant Agent": { 
@@ -447,6 +494,7 @@
                     endpoint: "/api/valorant/random", source: "Valorant API", 
                     color: "from-red-400 to-pink-500", category: "games",
                     hasImplementation: true,
+                    requiresApiKey: false,
                     fallback: { name: "Jett", description: "Ágil e letal, especialista em mobilidade", image_url: "https://static.wikia.nocookie.net/valorant/images/3/35/Jett_icon.png", battlePower: 85 }
                 },
                 "Naruto Character": { 
@@ -454,6 +502,7 @@
                     endpoint: "/api/naruto/random", source: "Dattebayo API", 
                     color: "from-purple-400 to-indigo-500", category: "anime",
                     hasImplementation: true,
+                    requiresApiKey: false,
                     fallback: { name: "Naruto Uzumaki", description: "O ninja mais imprevisível da Vila da Folha", image_url: "https://static.wikia.nocookie.net/naruto/images/3/33/Naruto_Uzumaki_Part_I.png", battlePower: 88 }
                 },
                 "Studio Ghibli": { 
@@ -461,6 +510,7 @@
                     endpoint: "/api/ghibli/random", source: "Studio Ghibli API", 
                     color: "from-pink-400 to-purple-500", category: "movies",
                     hasImplementation: true,
+                    requiresApiKey: false,
                     fallback: { name: "Totoro", description: "Espírito da floresta amigável e gigante", image_url: "https://www.studioghibli.com.au/wp-content/uploads/2017/07/totoro.png", battlePower: 75 }
                 },
                 "Star Wars Character": { 
@@ -468,6 +518,7 @@
                     endpoint: "/api/starwars-character/random", source: "SWAPI", 
                     color: "from-blue-400 to-purple-500", category: "movies",
                     hasImplementation: true,
+                    requiresApiKey: false,
                     fallback: { name: "Luke Skywalker", description: "O último Jedi destinado a trazer equilíbrio à Força", image_url: "https://static.wikia.nocookie.net/starwars/images/2/2c/Luke-rotjpromo.png", battlePower: 85 }
                 },
                 "Game of Thrones": { 
@@ -475,6 +526,7 @@
                     endpoint: "/api/got/random", source: "An API of Ice and Fire", 
                     color: "from-gray-400 to-yellow-500", category: "tv",
                     hasImplementation: true,
+                    requiresApiKey: false,
                     fallback: { name: "Jon Snow", description: "Rei do Norte que sabe de nada", image_url: "https://static.wikia.nocookie.net/gameofthrones/images/d/d0/JonSnow8x06.PNG", battlePower: 82 }
                 },
                 "D&D Race": { 
@@ -482,6 +534,7 @@
                     endpoint: "/api/dnd-race/random", source: "D&D 5e API", 
                     color: "from-indigo-400 to-blue-500", category: "games",
                     hasImplementation: true,
+                    requiresApiKey: false,
                     fallback: { name: "Elfo", description: "Raça graciosa e longeva com afinidade mágica", image_url: "https://www.dndbeyond.com/avatars/thumbnails/6/342/420/618/636272680339895080.png", battlePower: 78 }
                 },
                 "D&D Class": { 
@@ -489,6 +542,7 @@
                     endpoint: "/api/dnd-class/random", source: "D&D 5e API", 
                     color: "from-green-400 to-yellow-500", category: "games",
                     hasImplementation: true,
+                    requiresApiKey: false,
                     fallback: { name: "Guerreiro", description: "Mestre do combate corpo a corpo", image_url: "https://www.dndbeyond.com/avatars/thumbnails/6/369/420/618/636272705936709430.png", battlePower: 80 }
                 },
                 "D&D Spell": { 
@@ -496,6 +550,7 @@
                     endpoint: "/api/dnd-spell/random", source: "D&D 5e API", 
                     color: "from-purple-400 to-pink-500", category: "games",
                     hasImplementation: true,
+                    requiresApiKey: false,
                     fallback: { name: "Bola de Fogo", description: "Conjura uma explosão flamejante devastadora", image_url: "https://www.dndbeyond.com/avatars/thumbnails/7/728/420/618/636287024236174439.png", battlePower: 75 }
                 },
                 "D&D Character": { 
@@ -503,6 +558,7 @@
                     endpoint: "/api/dnd-character/random", source: "D&D 5e API", 
                     color: "from-indigo-500 to-purple-600", category: "games",
                     hasImplementation: true,
+                    requiresApiKey: false,
                     fallback: { name: "Eldrin, o Elfo Mago", description: "Estudioso das artes arcanas por séculos", image_url: "https://www.dndbeyond.com/avatars/thumbnails/6/484/420/618/636274697766746553.png", battlePower: 82 }
                 },
                 "Marvel Character": { 
@@ -510,6 +566,7 @@
                     endpoint: "/api/marvel/random", source: "Marvel API", 
                     color: "from-red-400 to-blue-500", category: "comics",
                     hasImplementation: true,
+                    requiresApiKey: false,
                     fallback: { name: "Homem de Ferro", description: "Gênio, bilionário, playboy, filantropo", image_url: "https://i.annihil.us/u/prod/marvel/i/mg/9/c0/527bb7b37ff55.jpg", battlePower: 95 }
                 },
                 "Superhero": { 
@@ -517,6 +574,7 @@
                     endpoint: "/api/superhero/random", source: "Superhero API", 
                     color: "from-red-500 to-blue-600", category: "comics",
                     hasImplementation: true,
+                    requiresApiKey: false,
                     fallback: { name: "Superman", description: "O Homem de Aço de Krypton", image_url: "https://www.superherodb.com/pictures2/portraits/10/100/791.jpg", battlePower: 98 }
                 },
                 "One Piece": { 
@@ -524,6 +582,7 @@
                     endpoint: "/api/onepiece/random", source: "One Piece API", 
                     color: "from-yellow-500 to-red-600", category: "anime",
                     hasImplementation: true,
+                    requiresApiKey: false,
                     fallback: { name: "Monkey D. Luffy", description: "Capitão dos Piratas do Chapéu de Palha", image_url: "https://static.wikia.nocookie.net/onepiece/images/6/6d/Monkey_D._Luffy_Anime_Post_Timeskip_Infobox.png", battlePower: 90 }
                 },
                 "Amiibo": { 
@@ -531,6 +590,7 @@
                     endpoint: "/api/amiibo/random", source: "Amiibo API", 
                     color: "from-blue-400 to-purple-500", category: "games",
                     hasImplementation: true,
+                    requiresApiKey: false,
                     fallback: { name: "Mario", description: "Encanador bigodudo do Reino do Cogumelo", image_url: "https://m.media-amazon.com/images/I/61M+Wh-+NCL._AC_SX425_.jpg", battlePower: 75 }
                 },
                 "Digimon": { 
@@ -538,6 +598,7 @@
                     endpoint: "/api/digimon/random", source: "Digimon API", 
                     color: "from-blue-500 to-indigo-700", category: "anime",
                     hasImplementation: true,
+                    requiresApiKey: false,
                     fallback: { name: "Agumon", description: "Dinossauro digital que evolui para Greymon", image_url: "https://digimon.shadowsmith.com/img/agumon.jpg", battlePower: 65 }
                 },
                 "Greek Gods": { 
@@ -545,6 +606,7 @@
                     endpoint: "/api/greekgods/random", source: "Greek Mythology API", 
                     color: "from-yellow-400 to-orange-500", category: "mythology",
                     hasImplementation: true,
+                    requiresApiKey: false,
                     fallback: { name: "Zeus", description: "Rei dos deuses do Olimpo, deus do trovão", image_url: "https://static.wikia.nocookie.net/mythology/images/8/8e/Zeus.png", battlePower: 99 }
                 },
                 "Street Fighter": { 
@@ -552,6 +614,7 @@
                     endpoint: "/api/streetfighter/random", source: "Street Fighter API", 
                     color: "from-red-500 to-blue-600", category: "games",
                     hasImplementation: true,
+                    requiresApiKey: false,
                     fallback: { name: "Ryu", description: "Mestre do Ansatsuken em busca de força", image_url: "https://www.fightersgeneration.com/np5/char/ssf2t/ryu-sf2-special.jpg", battlePower: 85 }
                 },
                 "Magic The Gathering": { 
@@ -559,6 +622,7 @@
                     endpoint: "/api/mtg/random", source: "Scryfall API", 
                     color: "from-purple-500 to-indigo-600", category: "games",
                     hasImplementation: true,
+                    requiresApiKey: false,
                     fallback: { name: "Black Lotus", description: "A carta mais lendária de Magic", image_url: "https://c1.scryfall.com/file/scryfall-cards/large/front/0/c/0c082aa8-bf7f-47f2-baf8-43ad253fd7d4.jpg", battlePower: 99 }
                 },
                 "Astronauts": { 
@@ -566,6 +630,7 @@
                     endpoint: "/api/astronauts/random", source: "Open Notify API", 
                     color: "from-blue-400 to-gray-600", category: "science",
                     hasImplementation: true,
+                    requiresApiKey: false,
                     fallback: { name: "Neil Armstrong", description: "Primeiro homem a pisar na Lua", image_url: "https://www.nasa.gov/sites/default/files/thumbnails/image/neil-armstrong-1969_0.jpg", battlePower: 65 }
                 },
                 "Historical Figures": { 
@@ -573,6 +638,7 @@
                     endpoint: "/api/history/random", source: "Historical API", 
                     color: "from-brown-500 to-yellow-700", category: "history",
                     hasImplementation: true,
+                    requiresApiKey: false,
                     fallback: { name: "Leonardo da Vinci", description: "Gênio do Renascimento, artista e inventor", image_url: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Leonardo_self.jpg/440px-Leonardo_self.jpg", battlePower: 88 }
                 },
                 "Roblox": { 
@@ -580,6 +646,7 @@
                     endpoint: "/api/roblox/random", source: "Roblox API", 
                     color: "from-red-400 to-orange-500", category: "games",
                     hasImplementation: true,
+                    requiresApiKey: false,
                     fallback: { name: "Roblox Player", description: "Jogador criativo do universo Roblox", image_url: "https://tr.rbxcdn.com/7d7b7fe2e92f53d6025d569e045e1a61/420/420/Avatar/Png", battlePower: 60 }
                 },
                 "Minecraft": { 
@@ -587,6 +654,7 @@
                     endpoint: "/api/minecraft/random", source: "Minecraft Wiki", 
                     color: "from-green-500 to-green-700", category: "games",
                     hasImplementation: true,
+                    requiresApiKey: false,
                     fallback: { name: "Creeper", description: "Criatura explosiva que sussurra perigo", image_url: "https://static.wikia.nocookie.net/minecraft/images/9/9c/Creeper.png", battlePower: 70 }
                 },
                 "NASA Fireballs": { 
@@ -594,6 +662,7 @@
                     endpoint: "/api/nasa-fireball/random", source: "NASA Fireball API", 
                     color: "from-orange-500 to-red-500", category: "science",
                     hasImplementation: true,
+                    requiresApiKey: false,
                     fallback: { name: "Fireball Event", description: "Bola de fogo atmosférica detectada pela NASA", image_url: "https://www.nasa.gov/sites/default/files/thumbnails/image/fireball.jpg", battlePower: 85 }
                 },
                 "NASA Scout": { 
@@ -601,42 +670,51 @@
                     endpoint: "/api/nasa-scout/random", source: "NASA Scout API", 
                     color: "from-red-500 to-yellow-500", category: "science",
                     hasImplementation: true,
+                    requiresApiKey: false,
                     fallback: { name: "Scout Object", description: "Objeto espacial monitorado pelo sistema Scout", image_url: "https://www.nasa.gov/sites/default/files/thumbnails/image/scout.jpg", battlePower: 70 }
                 },
 
-                // APIS COM PROBLEMAS DE CHAVES - PLACEHOLDERS
-                "NASA APOD": { 
-                    icon: "🛰️", description: "Imagem astronômica do dia", 
-                    endpoint: "/api/nasa-apod/random", source: "NASA API", 
-                    color: "from-blue-400 to-indigo-500", category: "science",
-                    hasImplementation: false,
-                    fallback: { name: "Nebulosa do Anel", description: "Uma das nebulosas planetárias mais famosas", image_url: "https://apod.nasa.gov/apod/image/2301/RingNebula_Hubble_960.jpg", battlePower: 60 }
-                },
+                // APIS QUE REQUEREM CHAVES EXTERNAS
                 "RAWG Game": { 
                     icon: "🕹️", description: "Jogos do catálogo RAWG", 
                     endpoint: "/api/rawg/random", source: "RAWG API", 
                     color: "from-gray-700 to-gray-900", category: "games",
-                    hasImplementation: false,
+                    hasImplementation: true,
+                    requiresApiKey: true,
+                    apiKeyStatus: "missing",
                     fallback: { name: "The Witcher 3", description: "RPG de mundo aberto aclamado pela crítica", image_url: "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b6bcdbc.jpg", battlePower: 92 }
+                },
+                "NASA APOD": { 
+                    icon: "🛰️", description: "Imagem astronômica do dia", 
+                    endpoint: "/api/nasa-apod/random", source: "NASA API", 
+                    color: "from-blue-400 to-indigo-500", category: "science",
+                    hasImplementation: true,
+                    requiresApiKey: true,
+                    apiKeyStatus: "missing",
+                    fallback: { name: "Nebulosa do Anel", description: "Uma das nebulosas planetárias mais famosas", image_url: "https://apod.nasa.gov/apod/image/2301/RingNebula_Hubble_960.jpg", battlePower: 60 }
                 },
                 "NASA NEO": { 
                     icon: "🌍", description: "Objetos Próximos à Terra da NASA", 
                     endpoint: "/api/nasa-neo/random", source: "NASA SSD API", 
                     color: "from-blue-500 to-green-500", category: "science",
-                    hasImplementation: false,
+                    hasImplementation: true,
+                    requiresApiKey: true,
+                    apiKeyStatus: "missing",
                     fallback: { name: "Asteroide 2023 TL", description: "Objeto próximo à Terra monitorado pela NASA", image_url: "https://www.jpl.nasa.gov/images/asteroid/20150812/asteroid20150812-16.jpg", battlePower: 75 }
                 },
                 "NASA Small Bodies": { 
                     icon: "🪐", description: "Corpos Celestes do Sistema Solar", 
                     endpoint: "/api/nasa-sbdb/random", source: "NASA SBDB API", 
                     color: "from-purple-500 to-pink-500", category: "science",
-                    hasImplementation: false,
+                    hasImplementation: true,
+                    requiresApiKey: true,
+                    apiKeyStatus: "missing",
                     fallback: { name: "Ceres", description: "Planeta anão no cinturão de asteroides", image_url: "https://solarsystem.nasa.gov/system/resources/detail_files/926_Ceres_Very_Occator_Still_.jpg", battlePower: 80 }
                 }
             }
         };
 
-        // GERENCIADOR DE API
+        // GERENCIADOR DE API ATUALIZADO
         class SmartAPIManager {
             constructor() {
                 this.stats = { requests: 0, success: 0, errors: 0, cacheHits: 0, fallbacks: 0 };
@@ -651,10 +729,13 @@
 
             initializeAPIStatus() {
                 Object.keys(HEROKU_CONFIG.universes).forEach(universe => {
+                    const universeConfig = HEROKU_CONFIG.universes[universe];
                     this.apiStatus[universe] = { 
                         status: 'unknown', 
                         tested: false,
-                        implementation: HEROKU_CONFIG.universes[universe].hasImplementation
+                        implementation: universeConfig.hasImplementation,
+                        requiresApiKey: universeConfig.requiresApiKey,
+                        apiKeyStatus: universeConfig.apiKeyStatus || 'not_required'
                     };
                 });
             }
@@ -669,12 +750,26 @@
                 for (const universe of apisToTest) {
                     const universeConfig = HEROKU_CONFIG.universes[universe];
                     
+                    // APIs que requerem chaves são marcadas como externas
+                    if (universeConfig.requiresApiKey) {
+                        this.apiStatus[universe] = { 
+                            status: 'external', 
+                            tested: true,
+                            implementation: true,
+                            requiresApiKey: true,
+                            apiKeyStatus: 'missing',
+                            reason: 'API requer chave externa não configurada'
+                        };
+                        completed++;
+                        continue;
+                    }
+
                     if (!universeConfig.hasImplementation) {
                         this.apiStatus[universe] = { 
                             status: 'placeholder', 
                             tested: true,
                             implementation: false,
-                            reason: 'API requer chaves externas'
+                            reason: 'API não implementada no servidor'
                         };
                         completed++;
                         continue;
@@ -720,6 +815,7 @@
                                 responseTime,
                                 tested: true,
                                 implementation: true,
+                                requiresApiKey: universeConfig.requiresApiKey,
                                 lastTest: new Date().toISOString()
                             };
                             return true;
@@ -732,6 +828,7 @@
                         error: error.message,
                         tested: true,
                         implementation: true,
+                        requiresApiKey: universeConfig.requiresApiKey,
                         lastTest: new Date().toISOString()
                     };
                     return false;
@@ -751,6 +848,12 @@
             getPlaceholderCount() {
                 return Object.values(this.apiStatus).filter(status => 
                     !status.implementation
+                ).length;
+            }
+
+            getExternalCount() {
+                return Object.values(this.apiStatus).filter(status => 
+                    status.requiresApiKey && status.apiKeyStatus === 'missing'
                 ).length;
             }
 
@@ -776,10 +879,17 @@
 
             renderAPIStatusGrid() {
                 const grid = document.getElementById('apiStatusGrid');
-                const apisByStatus = { online: [], offline: [], placeholder: [] };
+                const apisByStatus = { 
+                    online: [], 
+                    offline: [], 
+                    placeholder: [],
+                    external: []
+                };
 
                 Object.entries(this.apiStatus).forEach(([universe, status]) => {
-                    if (!status.implementation) {
+                    if (status.requiresApiKey && status.apiKeyStatus === 'missing') {
+                        apisByStatus.external.push({ universe, status });
+                    } else if (!status.implementation) {
                         apisByStatus.placeholder.push({ universe, status });
                     } else if (status.status === 'online') {
                         apisByStatus.online.push({ universe, status });
@@ -827,6 +937,26 @@
                     grid.appendChild(offlineCard);
                 }
 
+                if (apisByStatus.external.length > 0) {
+                    const externalCard = document.createElement('div');
+                    externalCard.className = 'api-stat-card api-stat-external';
+                    externalCard.innerHTML = `
+                        <div class="flex items-center mb-2">
+                            <div class="w-3 h-3 rounded-full bg-yellow-500 mr-2"></div>
+                            <span class="font-bold text-yellow-400">🔑 APIs com Chaves Externas (${apisByStatus.external.length})</span>
+                        </div>
+                        <div class="text-sm text-gray-300 space-y-1">
+                            ${apisByStatus.external.map(api => 
+                                `<div class="flex justify-between items-center">
+                                    <span>${api.universe}</span>
+                                    <span class="api-key-status api-key-missing">Chave Ausente</span>
+                                </div>`
+                            ).join('')}
+                        </div>
+                    `;
+                    grid.appendChild(externalCard);
+                }
+
                 if (apisByStatus.placeholder.length > 0) {
                     const placeholderCard = document.createElement('div');
                     placeholderCard.className = 'api-stat-card api-stat-placeholder';
@@ -848,6 +978,11 @@
             async fetchFromAPI(universe) {
                 const universeConfig = HEROKU_CONFIG.universes[universe];
                 
+                // Se a API requer chave externa, usa fallback
+                if (universeConfig.requiresApiKey) {
+                    return this.getFallbackData(universe);
+                }
+
                 if (!universeConfig.hasImplementation) {
                     return this.getFallbackData(universe);
                 }
@@ -891,6 +1026,7 @@
                     universe: universe,
                     isFallback: true,
                     isPlaceholder: !universeConfig.hasImplementation,
+                    requiresApiKey: universeConfig.requiresApiKey,
                     timestamp: new Date().toISOString()
                 };
             }
@@ -912,12 +1048,10 @@
 
         // FUNÇÃO CORRIGIDA: copyToClipboard
         function copyToClipboard(jsonText) {
-            // Se o parâmetro já for uma string, usa diretamente
             if (typeof jsonText === 'string') {
                 navigator.clipboard.writeText(jsonText).then(() => {
                     showToast('✅ JSON copiado!', 'success');
                 }).catch(err => {
-                    // Fallback para navegadores mais antigos
                     const textArea = document.createElement('textarea');
                     textArea.value = jsonText;
                     document.body.appendChild(textArea);
@@ -947,7 +1081,13 @@
                 try {
                     result = await apiManager.fetchFromAPI(universe);
                     result = standardizeResponse(result, universe);
-                    showToast(`✅ ${universe} carregado!`, 'success');
+                    
+                    const universeConfig = HEROKU_CONFIG.universes[universe];
+                    if (universeConfig.requiresApiKey) {
+                        showToast(`🔑 ${universe} - usando dados de fallback (chave API necessária)`, 'warning');
+                    } else {
+                        showToast(`✅ ${universe} carregado!`, 'success');
+                    }
                 } catch (apiError) {
                     result = apiManager.getFallbackData(universe);
                     showToast(`⚠️ ${universe} - usando fallback`, 'warning');
@@ -988,7 +1128,10 @@
                 rawData: data,
                 type: data.type || data.species || data.role || 'Desconhecido',
                 origin: data.origin || data.affiliation || data.gameSeries || universe,
-                abilities: data.abilities || data.moves || data.special_moves || ['Habilidade padrão']
+                abilities: data.abilities || data.moves || data.special_moves || ['Habilidade padrão'],
+                isFallback: data.isFallback,
+                isPlaceholder: data.isPlaceholder,
+                requiresApiKey: data.requiresApiKey
             };
         }
 
@@ -1005,7 +1148,15 @@
             const formattedJson = JSON.stringify(result.rawData, null, 2);
             
             const card = document.createElement('div');
-            card.className = `glass-card p-6 rounded-xl ${result.isFallback ? 'border-l-4 border-yellow-500' : 'border-l-4 border-green-500'}`;
+            
+            let borderClass = 'border-l-4 border-green-500';
+            if (result.requiresApiKey) {
+                borderClass = 'border-l-4 border-yellow-500';
+            } else if (result.isFallback) {
+                borderClass = 'border-l-4 border-purple-500';
+            }
+            
+            card.className = `glass-card p-6 rounded-xl ${borderClass}`;
             
             card.innerHTML = `
                 <div class="flex justify-between items-start mb-4">
@@ -1015,11 +1166,13 @@
                     </div>
                     <div class="flex flex-col items-end">
                         <span class="battle-power">${result.battlePower} BP</span>
-                        ${result.isFallback ? 
-                            result.isPlaceholder ?
-                            '<span class="placeholder-badge text-purple-400 text-xs mt-1">Placeholder</span>' :
-                            '<span class="fallback-badge text-yellow-400 text-xs mt-1">Fallback</span>' : 
-                            '<span class="text-green-400 text-xs mt-1">✓ API</span>'
+                        ${result.requiresApiKey ? 
+                            '<span class="external-badge text-yellow-400 text-xs mt-1">Chave API</span>' :
+                            result.isFallback ? 
+                                result.isPlaceholder ?
+                                '<span class="placeholder-badge text-purple-400 text-xs mt-1">Placeholder</span>' :
+                                '<span class="fallback-badge text-yellow-400 text-xs mt-1">Fallback</span>' : 
+                                '<span class="text-green-400 text-xs mt-1">✓ API</span>'
                         }
                     </div>
                 </div>
@@ -1052,7 +1205,7 @@
                     </div>
                     <div class="info-item">
                         <span class="info-label">Fonte</span>
-                        <span class="info-value">${result.isPlaceholder ? 'Placeholder' : result.isFallback ? 'Fallback' : 'API'}</span>
+                        <span class="info-value">${result.requiresApiKey ? 'Chave API' : result.isPlaceholder ? 'Placeholder' : result.isFallback ? 'Fallback' : 'API'}</span>
                     </div>
                 </div>
                 
@@ -1112,7 +1265,15 @@
                 card.onclick = () => exploreUniverse(universe);
                 
                 const apiStatus = apiManager.getApiStatus(universe);
-                const statusClass = !data.hasImplementation ? 'api-status-placeholder' : `api-status-${apiStatus.status}`;
+                
+                let statusClass = 'api-status-unknown';
+                if (data.requiresApiKey) {
+                    statusClass = 'api-status-external';
+                } else if (!data.hasImplementation) {
+                    statusClass = 'api-status-placeholder';
+                } else {
+                    statusClass = `api-status-${apiStatus.status}`;
+                }
                 
                 card.innerHTML = `
                     <div class="api-status-dot ${statusClass}"></div>
@@ -1123,7 +1284,9 @@
                         <div class="text-xs text-gray-400">${data.source}</div>
                         <div id="loader-${universe}" class="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-6 w-6 hidden"></div>
                     </div>
-                    ${!data.hasImplementation ? `
+                    ${data.requiresApiKey ? `
+                        <div class="text-xs mt-2 text-yellow-400"><i class="fas fa-key mr-1"></i>Chave API</div>
+                    ` : !data.hasImplementation ? `
                         <div class="text-xs mt-2 text-purple-400"><i class="fas fa-cube mr-1"></i>Placeholder</div>
                     ` : apiStatus.responseTime ? `
                         <div class="text-xs mt-2 ${apiStatus.status === 'online' ? 'text-green-400' : 'text-red-400'}">
@@ -1241,7 +1404,7 @@
             const apiStatus = apiManager.getApiStatus(universe);
             const universeConfig = HEROKU_CONFIG.universes[universe];
             
-            if (!universeConfig.hasImplementation) return;
+            if (universeConfig.requiresApiKey || !universeConfig.hasImplementation) return;
             
             statusDot.className = `api-status-dot api-status-${apiStatus.status}`;
             if (statusText) {
