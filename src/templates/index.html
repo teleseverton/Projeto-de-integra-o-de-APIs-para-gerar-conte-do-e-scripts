@@ -910,6 +910,29 @@
         // INSTÂNCIA GLOBAL
         const apiManager = new SmartAPIManager();
 
+        // FUNÇÃO CORRIGIDA: copyToClipboard
+        function copyToClipboard(jsonText) {
+            // Se o parâmetro já for uma string, usa diretamente
+            if (typeof jsonText === 'string') {
+                navigator.clipboard.writeText(jsonText).then(() => {
+                    showToast('✅ JSON copiado!', 'success');
+                }).catch(err => {
+                    // Fallback para navegadores mais antigos
+                    const textArea = document.createElement('textarea');
+                    textArea.value = jsonText;
+                    document.body.appendChild(textArea);
+                    textArea.select();
+                    try {
+                        document.execCommand('copy');
+                        showToast('✅ JSON copiado!', 'success');
+                    } catch (fallbackErr) {
+                        showToast('❌ Erro ao copiar JSON', 'error');
+                    }
+                    document.body.removeChild(textArea);
+                });
+            }
+        }
+
         // FUNÇÕES PRINCIPAIS
         async function exploreUniverse(universe) {
             const card = document.getElementById(`card-${universe}`);
@@ -977,14 +1000,6 @@
             return Math.floor(Math.random() * 50) + 50;
         }
 
-        function copyToClipboard(text) {
-            navigator.clipboard.writeText(text).then(() => {
-                showToast('✅ JSON copiado!', 'success');
-            }).catch(err => {
-                showToast('❌ Erro ao copiar JSON', 'error');
-            });
-        }
-
         function showExplorationResult(result) {
             const container = document.getElementById('resultsContainer');
             const formattedJson = JSON.stringify(result.rawData, null, 2);
@@ -1049,7 +1064,7 @@
                 </div>
                 
                 <div class="action-buttons">
-                    <button class="action-btn copy-btn" onclick="copyToClipboard('${formattedJson.replace(/'/g, "\\'")}')">
+                    <button class="action-btn copy-btn" onclick="copyToClipboard(this.closest('.glass-card').querySelector('.json-viewer').textContent)">
                         <i class="fas fa-copy"></i>
                         Copiar JSON
                     </button>
