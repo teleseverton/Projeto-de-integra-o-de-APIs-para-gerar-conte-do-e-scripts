@@ -62,6 +62,203 @@ def sum_stats_dict(stats_dict):
     except Exception:
         return None
 
+# --- FUNÇÃO RAWG CORRIGIDA ---
+def get_random_rawg_game():
+    """
+    Busca um jogo aleatório da API RAWG - CORRIGIDA E MELHORADA
+    """
+    try:
+        # Verificação mais robusta da chave
+        if not RAWG_API_KEY or RAWG_API_KEY == "sua_chave_rawg_aqui":
+            logging.error("RAWG_API_KEY não configurada ou está com valor padrão")
+            return {"error": "RAWG_API_KEY não está configurada no servidor"}
+        
+        logging.info(f"Usando RAWG_API_KEY: {RAWG_API_KEY[:8]}...")  # Log parcial para debug
+        
+        # Parâmetros otimizados para a API RAWG
+        params = {
+            "key": RAWG_API_KEY,
+            "page_size": 20,
+            "page": random.randint(1, 10),
+            "ordering": "-rating",  # Jogos melhor avaliados primeiro
+        }
+        
+        logging.info(f"Fazendo requisição para RAWG API: https://api.rawg.io/api/games")
+        
+        # Fazer a requisição com tratamento mais robusto
+        try:
+            response = requests.get(
+                "https://api.rawg.io/api/games", 
+                params=params, 
+                timeout=20,
+                headers={'User-Agent': 'CrossoverApp/1.0'}
+            )
+            logging.info(f"Status code: {response.status_code}")
+            
+            if response.status_code == 401:
+                return {"error": "Chave RAWG API inválida ou expirada"}
+            elif response.status_code == 429:
+                return {"error": "Limite de requisições excedido na API RAWG"}
+            elif response.status_code != 200:
+                return {"error": f"Erro HTTP {response.status_code} da API RAWG"}
+                
+            resp = response.json()
+            
+        except requests.exceptions.Timeout:
+            logging.error("Timeout na requisição para RAWG API")
+            return {"error": "Timeout ao conectar com a API RAWG"}
+        except requests.exceptions.ConnectionError:
+            logging.error("Erro de conexão com RAWG API")
+            return {"error": "Erro de conexão com a API RAWG"}
+        except requests.exceptions.RequestException as e:
+            logging.error(f"Erro na requisição: {e}")
+            return {"error": f"Erro na requisição: {str(e)}"}
+        except ValueError as e:
+            logging.error(f"Resposta JSON inválida: {e}")
+            return {"error": "Resposta inválida da API RAWG"}
+        
+        if not resp:
+            logging.error("Resposta vazia da API RAWG")
+            return {"error": "Não foi possível conectar à API RAWG - resposta vazia"}
+            
+        if "error" in resp:
+            logging.error(f"Erro da API RAWG: {resp['error']}")
+            return {"error": f"Erro na API RAWG: {resp['error']}"}
+            
+        results = resp.get('results', [])
+        if not results:
+            logging.warning("Nenhum resultado encontrado na API RAWG")
+            # Tentar uma abordagem alternativa
+            return get_random_rawg_game_fallback()
+            
+        # Escolher um jogo aleatório
+        game = random.choice(results)
+        
+        # Extrair informações com fallbacks
+        name = game.get("name", "Jogo desconhecido")
+        released = game.get("released", "Data desconhecida")
+        background_image = game.get("background_image")
+        
+        # Extrair gêneros com tratamento seguro
+        genres = []
+        for genre in game.get("genres", [])[:3]:
+            genre_name = genre.get("name")
+            if genre_name:
+                genres.append(genre_name)
+        
+        # Extrair plataformas com tratamento seguro
+        platforms = []
+        for platform_obj in game.get("platforms", [])[:3]:
+            platform_data = platform_obj.get("platform", {})
+            platform_name = platform_data.get("name")
+            if platform_name:
+                platforms.append(platform_name)
+        
+        # Calcular battle power
+        metacritic = game.get("metacritic")
+        rating = game.get("rating")
+        
+        if metacritic:
+            bp = min(100, metacritic)
+        elif rating:
+            bp = min(100, int(rating * 20))
+        else:
+            bp = random.randint(50, 85)
+        
+        # Garantir que BP está dentro dos limites
+        bp = max(10, min(100, bp))
+        
+        result_data = {
+            "name": name,
+            "description": f"Lançamento: {released} | Gêneros: {', '.join(genres) if genres else 'N/A'}",
+            "image_url": background_image,
+            "genres": genres,
+            "platforms": platforms,
+            "metacritic": metacritic,
+            "rating": rating,
+            "released": released,
+            "battle_power": bp,
+            "raw": game
+        }
+        
+        logging.info(f"Sucesso ao obter jogo RAWG: {name}")
+        return result_data
+        
+    except Exception as e:
+        logging.error(f"Erro crítico ao obter dados da RAWG: {str(e)}")
+        # Fallback para dados de exemplo
+        return get_random_rawg_game_fallback()
+
+def get_random_rawg_game_fallback():
+    """
+    Fallback com dados de jogos populares quando a API falha
+    """
+    popular_games = [
+        {
+            "name": "The Witcher 3: Wild Hunt",
+            "released": "2015-05-19",
+            "background_image": "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b6bcdbc.jpg",
+            "genres": ["RPG", "Adventure"],
+            "platforms": ["PC", "PlayStation", "Xbox"],
+            "metacritic": 92,
+            "rating": 4.5
+        },
+        {
+            "name": "Grand Theft Auto V",
+            "released": "2013-09-17", 
+            "background_image": "https://media.rawg.io/media/games/84d/84da2ac3fdfc6507807a1808595afb12.jpg",
+            "genres": ["Action", "Adventure"],
+            "platforms": ["PC", "PlayStation", "Xbox"],
+            "metacritic": 96,
+            "rating": 4.4
+        },
+        {
+            "name": "The Elder Scrolls V: Skyrim",
+            "released": "2011-11-11",
+            "background_image": "https://media.rawg.io/media/games/7cf/7cfc9220b401b7a300e409e539c9afd5.jpg",
+            "genres": ["RPG", "Adventure"], 
+            "platforms": ["PC", "PlayStation", "Xbox", "Nintendo"],
+            "metacritic": 94,
+            "rating": 4.3
+        },
+        {
+            "name": "Red Dead Redemption 2",
+            "released": "2018-10-26",
+            "background_image": "https://media.rawg.io/media/games/511/5118aff5091cb3efec399c808f8c598f.jpg",
+            "genres": ["Action", "Adventure"],
+            "platforms": ["PC", "PlayStation", "Xbox"],
+            "metacritic": 93,
+            "rating": 4.5
+        },
+        {
+            "name": "Cyberpunk 2077",
+            "released": "2020-12-10",
+            "background_image": "https://media.rawg.io/media/games/26d/26d4437715bee60138dab4a7c8c59c92.jpg",
+            "genres": ["RPG", "Action"],
+            "platforms": ["PC", "PlayStation", "Xbox"],
+            "metacritic": 75,
+            "rating": 4.0
+        }
+    ]
+    
+    game = random.choice(popular_games)
+    
+    bp = game.get("metacritic", random.randint(60, 90))
+    
+    return {
+        "name": game["name"],
+        "description": f"Lançamento: {game['released']} | Gêneros: {', '.join(game['genres'])}",
+        "image_url": game["background_image"],
+        "genres": game["genres"],
+        "platforms": game["platforms"],
+        "metacritic": game.get("metacritic"),
+        "rating": game.get("rating"),
+        "released": game["released"],
+        "battle_power": bp,
+        "raw": game,
+        "is_fallback": True
+    }
+
 # --- NOVAS FUNÇÕES DE API ---
 
 def get_random_one_piece_character():
@@ -1399,100 +1596,6 @@ def get_random_amiibo_real():
         logging.error(f"Erro ao obter dados de Amiibo: {e}")
         return {"error": f"Erro na API Amiibo: {str(e)}"}
 
-def get_random_rawg_game():
-    """
-    Busca um jogo aleatório da API RAWG - CORRIGIDA
-    """
-    try:
-        # Verificação mais robusta da chave
-        if not RAWG_API_KEY or RAWG_API_KEY == "sua_chave_rawg_aqui":
-            logging.error("RAWG_API_KEY não configurada ou está com valor padrão")
-            return {"error": "RAWG_API_KEY não está configurada no servidor"}
-        
-        logging.info(f"Usando RAWG_API_KEY: {RAWG_API_KEY[:8]}...")  # Log parcial para debug
-        
-        # Parâmetros simplificados e mais eficientes
-        params = {
-            "key": RAWG_API_KEY,
-            "page_size": 20,
-            "page": random.randint(1, 5),  # Reduzido para páginas mais populares
-            "ordering": "-added",  # Ordenar por jogos mais adicionados
-        }
-        
-        logging.info(f"Fazendo requisição para RAWG API com params: {params}")
-        
-        resp = safe_get("https://api.rawg.io/api/games", params=params, timeout=15)
-        
-        if not resp:
-            logging.error("Resposta vazia da API RAWG")
-            return {"error": "Não foi possível conectar à API RAWG - resposta vazia"}
-            
-        if "error" in resp:
-            logging.error(f"Erro da API RAWG: {resp['error']}")
-            return {"error": f"Erro na API RAWG: {resp['error']}"}
-            
-        results = resp.get('results', [])
-        if not results:
-            logging.warning("Nenhum resultado encontrado na API RAWG")
-            return {"error": "Nenhum jogo encontrado na API RAWG"}
-            
-        # Escolher um jogo aleatório
-        game = random.choice(results)
-        
-        # Extrair informações com fallbacks
-        name = game.get("name", "Jogo desconhecido")
-        released = game.get("released", "Data desconhecida")
-        background_image = game.get("background_image")
-        
-        # Extrair gêneros com tratamento seguro
-        genres = []
-        for genre in game.get("genres", [])[:3]:
-            genre_name = genre.get("name")
-            if genre_name:
-                genres.append(genre_name)
-        
-        # Extrair plataformas com tratamento seguro
-        platforms = []
-        for platform_obj in game.get("platforms", [])[:3]:
-            platform_data = platform_obj.get("platform", {})
-            platform_name = platform_data.get("name")
-            if platform_name:
-                platforms.append(platform_name)
-        
-        # Calcular battle power
-        metacritic = game.get("metacritic")
-        rating = game.get("rating")
-        
-        if metacritic:
-            bp = metacritic
-        elif rating:
-            bp = int(rating * 20)
-        else:
-            bp = random.randint(50, 85)
-        
-        # Garantir que BP está dentro dos limites
-        bp = max(10, min(100, bp))
-        
-        result_data = {
-            "name": name,
-            "description": f"Lançamento: {released} | Gêneros: {', '.join(genres) if genres else 'N/A'}",
-            "image_url": background_image,
-            "genres": genres,
-            "platforms": platforms,
-            "metacritic": metacritic,
-            "rating": rating,
-            "released": released,
-            "battle_power": bp,
-            "raw": game
-        }
-        
-        logging.info(f"Sucesso ao obter jogo RAWG: {name}")
-        return result_data
-        
-    except Exception as e:
-        logging.error(f"Erro crítico ao obter dados da RAWG: {str(e)}")
-        return {"error": f"Erro na API RAWG: {str(e)}"}
-
 def get_random_marvel_character():
     """
     Busca um personagem aleatório da API da Marvel - CORRIGIDA
@@ -1680,6 +1783,46 @@ def get_digimon_details(digimon_id):
     except Exception as e:
         logging.error(f"Erro ao obter detalhes do Digimon {digimon_id}: {e}")
         return None
+
+# --- ROTA DE DEBUG PARA TESTAR RAWG ---
+@app.route("/api/debug/rawg-test", methods=["GET"])
+def debug_rawg_test():
+    """
+    Rota de debug para testar a conexão com a API RAWG
+    """
+    if not RAWG_API_KEY:
+        return jsonify({"error": "RAWG_API_KEY não configurada"})
+    
+    # Teste simples
+    test_params = {
+        "key": RAWG_API_KEY,
+        "page_size": 1
+    }
+    
+    try:
+        response = requests.get("https://api.rawg.io/api/games", params=test_params, timeout=10)
+        
+        debug_info = {
+            "status_code": response.status_code,
+            "headers": dict(response.headers),
+            "raw_response": response.text[:500] if response.text else "VAZIO",
+            "api_key_length": len(RAWG_API_KEY),
+            "api_key_prefix": RAWG_API_KEY[:8] + "..."
+        }
+        
+        if response.status_code == 200:
+            try:
+                data = response.json()
+                debug_info["json_response"] = data
+                return jsonify({"success": True, "debug": debug_info})
+            except ValueError:
+                debug_info["json_error"] = "Resposta não é JSON válido"
+                return jsonify({"error": "Resposta não é JSON", "debug": debug_info})
+        else:
+            return jsonify({"error": f"Status code: {response.status_code}", "debug": debug_info})
+            
+    except Exception as e:
+        return jsonify({"error": str(e), "debug": {"api_key_length": len(RAWG_API_KEY)}})
 
 # --- ORGANIZAÇÃO DAS APIS POR FAIXA ETÁRIA (ATUALIZADA) ---
 app = Flask(__name__)
