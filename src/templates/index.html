@@ -995,7 +995,7 @@
                     endpoint: "/api/marvel/random", source: "Marvel API", 
                     color: "from-red-400 to-blue-500", category: "comics",
                     hasImplementation: true,
-                    requiresApiKey: false,
+                    requiresApiKey: true,
                     fallback: { name: "Homem de Ferro", description: "Gênio, bilionário, playboy, filantropo", image_url: "https://i.annihil.us/u/prod/marvel/i/mg/9/c0/527bb7b37ff55.jpg", battlePower: 95 }
                 },
                 "Superhero": { 
@@ -1003,7 +1003,7 @@
                     endpoint: "/api/superhero/random", source: "Superhero API", 
                     color: "from-red-500 to-blue-600", category: "comics",
                     hasImplementation: true,
-                    requiresApiKey: false,
+                    requiresApiKey: true,
                     fallback: { name: "Superman", description: "O Homem de Aço de Krypton", image_url: "https://www.superherodb.com/pictures2/portraits/10/100/791.jpg", battlePower: 98 }
                 },
                 "One Piece": { 
@@ -1091,7 +1091,7 @@
                     endpoint: "/api/nasa-fireball/random", source: "NASA Fireball API", 
                     color: "from-orange-500 to-red-500", category: "science",
                     hasImplementation: true,
-                    requiresApiKey: false,
+                    requiresApiKey: true,
                     fallback: { name: "Fireball Event", description: "Bola de fogo atmosférica detectada pela NASA", image_url: "https://www.nasa.gov/sites/default/files/thumbnails/image/fireball.jpg", battlePower: 85 }
                 },
                 "NASA Scout": { 
@@ -1099,7 +1099,7 @@
                     endpoint: "/api/nasa-scout/random", source: "NASA Scout API", 
                     color: "from-red-500 to-yellow-500", category: "science",
                     hasImplementation: true,
-                    requiresApiKey: false,
+                    requiresApiKey: true,
                     fallback: { name: "Scout Object", description: "Objeto espacial monitorado pelo sistema Scout", image_url: "https://www.nasa.gov/sites/default/files/thumbnails/image/scout.jpg", battlePower: 70 }
                 },
                 "RAWG Game": { 
@@ -1107,7 +1107,7 @@
                     endpoint: "/api/rawg/random", source: "RAWG API", 
                     color: "from-gray-700 to-gray-900", category: "games",
                     hasImplementation: true,
-                    requiresApiKey: false,
+                    requiresApiKey: true,
                     fallback: { name: "The Witcher 3", description: "RPG de mundo aberto aclamado pela crítica", image_url: "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b6bcdbc.jpg", battlePower: 92 }
                 },
                 "NASA APOD": { 
@@ -1115,7 +1115,7 @@
                     endpoint: "/api/nasa-apod/random", source: "NASA API", 
                     color: "from-blue-400 to-indigo-500", category: "science",
                     hasImplementation: true,
-                    requiresApiKey: false,
+                    requiresApiKey: true,
                     fallback: { name: "Nebulosa do Anel", description: "Uma das nebulosas planetárias mais famosas", image_url: "https://apod.nasa.gov/apod/image/2301/RingNebula_Hubble_960.jpg", battlePower: 60 }
                 },
                 "NASA NEO": { 
@@ -1123,7 +1123,7 @@
                     endpoint: "/api/nasa-neo/random", source: "NASA SSD API", 
                     color: "from-blue-500 to-green-500", category: "science",
                     hasImplementation: true,
-                    requiresApiKey: false,
+                    requiresApiKey: true,
                     fallback: { name: "Asteroide 2023 TL", description: "Objeto próximo à Terra monitorado pela NASA", image_url: "https://www.jpl.nasa.gov/images/asteroid/20150812/asteroid20150812-16.jpg", battlePower: 75 }
                 },
                 "NASA Small Bodies": { 
@@ -1131,7 +1131,7 @@
                     endpoint: "/api/nasa-sbdb/random", source: "NASA SBDB API", 
                     color: "from-purple-500 to-pink-500", category: "science",
                     hasImplementation: true,
-                    requiresApiKey: false,
+                    requiresApiKey: true,
                     fallback: { name: "Ceres", description: "Planeta anão no cinturão de asteroides", image_url: "https://solarsystem.nasa.gov/system/resources/detail_files/926_Ceres_Very_Occator_Still_.jpg", battlePower: 80 }
                 },
                 "Harry Potter": { 
@@ -1174,7 +1174,7 @@
                         tested: false,
                         implementation: universeConfig.hasImplementation,
                         requiresApiKey: universeConfig.requiresApiKey,
-                        apiKeyStatus: universeConfig.apiKeyStatus || 'not_required'
+                        apiKeyStatus: universeConfig.requiresApiKey ? 'missing' : 'not_required'
                     };
                 });
             }
