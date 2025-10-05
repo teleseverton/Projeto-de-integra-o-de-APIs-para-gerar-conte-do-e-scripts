@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nexus Battle Arena</title>
+    <title>Nexus Battle Arena - Sistema de Batalha</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -90,6 +90,7 @@
         .api-status-unknown { background: #6b7280; }
         .api-status-placeholder { background: #8b5cf6; }
         .api-status-external { background: #f59e0b; }
+        .api-status-key-ok { background: #10b981; }
         
         .toast {
             position: fixed;
@@ -140,6 +141,14 @@
         .external-badge {
             background: rgba(245, 158, 11, 0.2);
             border: 1px solid rgba(245, 158, 11, 0.4);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+        }
+        
+        .key-ok-badge {
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid rgba(16, 185, 129, 0.4);
             padding: 2px 8px;
             border-radius: 12px;
             font-size: 0.7rem;
@@ -276,6 +285,7 @@
         .api-stat-offline { border-left-color: #ef4444; }
         .api-stat-placeholder { border-left-color: #8b5cf6; }
         .api-stat-external { border-left-color: #f59e0b; }
+        .api-stat-key-ok { border-left-color: #10b981; }
 
         .placeholder-warning {
             background: rgba(139, 92, 246, 0.1);
@@ -288,6 +298,14 @@
         .external-warning {
             background: rgba(245, 158, 11, 0.1);
             border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 16px;
+        }
+
+        .success-warning {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
             border-radius: 8px;
             padding: 12px;
             margin-bottom: 16px;
@@ -306,6 +324,182 @@
         .api-key-ok { background: rgba(16, 185, 129, 0.2); color: #10b981; }
         .api-key-missing { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
         .api-key-external { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
+
+        /* Estilos para o sistema de batalha */
+        .battle-arena {
+            background: linear-gradient(135deg, #1e3a8a 0%, #7e22ce 100%);
+            border-radius: 16px;
+            padding: 24px;
+            margin-top: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .battle-character {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .battle-character.active {
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+
+        .battle-character.winner {
+            box-shadow: 0 0 25px rgba(34, 197, 94, 0.5);
+            border: 2px solid rgba(34, 197, 94, 0.5);
+        }
+
+        .battle-character.loser {
+            box-shadow: 0 0 25px rgba(239, 68, 68, 0.5);
+            border: 2px solid rgba(239, 68, 68, 0.5);
+        }
+
+        .battle-character-image {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 12px;
+            overflow: hidden;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .battle-character-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .stat-bar {
+            height: 8px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            margin-bottom: 8px;
+            overflow: hidden;
+        }
+
+        .stat-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .stat-fill.advantage {
+            background: linear-gradient(90deg, #10b981, #34d399);
+        }
+
+        .stat-fill.disadvantage {
+            background: linear-gradient(90deg, #ef4444, #f87171);
+        }
+
+        .stat-fill.equal {
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+        }
+
+        .comparison-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            margin-bottom: 6px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .comparison-item.advantage {
+            background: rgba(16, 185, 129, 0.1);
+            border-left: 3px solid #10b981;
+        }
+
+        .comparison-item.disadvantage {
+            background: rgba(239, 68, 68, 0.1);
+            border-left: 3px solid #ef4444;
+        }
+
+        .comparison-item.equal {
+            background: rgba(245, 158, 11, 0.1);
+            border-left: 3px solid #f59e0b;
+        }
+
+        .battle-animation {
+            position: relative;
+            height: 100px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 20px 0;
+        }
+
+        .battle-effect {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0;
+            animation: battleEffect 1s ease-out forwards;
+        }
+
+        @keyframes battleEffect {
+            0% { transform: scale(0.5); opacity: 0; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 0; }
+        }
+
+        .team-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .team-selector {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .team-option {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .team-option.active {
+            background: rgba(59, 130, 246, 0.2);
+            border: 1px solid rgba(59, 130, 246, 0.5);
+        }
+
+        .battle-history-item {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 4px solid;
+        }
+
+        .battle-history-item.win {
+            border-left-color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .battle-history-item.loss {
+            border-left-color: #ef4444;
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .battle-history-item.draw {
+            border-left-color: #f59e0b;
+            background: rgba(245, 158, 11, 0.1);
+        }
     </style>
 </head>
 <body class="flex flex-col min-h-screen">
@@ -372,16 +566,14 @@
                 </div>
             </div>
 
-            <!-- Aviso sobre APIs Externas -->
-            <div class="external-warning mb-4">
+            <!-- Aviso sobre APIs com Chaves -->
+            <div id="apiKeysWarning" class="external-warning mb-4">
                 <div class="flex items-center mb-2">
                     <i class="fas fa-key text-yellow-400 mr-2"></i>
-                    <span class="font-bold text-yellow-400">APIs que Requerem Chaves Externas</span>
+                    <span class="font-bold text-yellow-400">Verificando APIs com Chaves...</span>
                 </div>
-                <p class="text-sm text-gray-300">
-                    As seguintes APIs precisam de chaves de API configuradas no servidor: 
-                    <span class="text-yellow-400">RAWG, NASA APOD, NASA NEO, NASA Small Bodies</span>.
-                    Atualmente usando dados de placeholder. Para ativar estas APIs, configure as chaves no servidor Heroku.
+                <p class="text-sm text-gray-300" id="apiKeysMessage">
+                    Testando APIs que requerem chaves externas: NASA, RAWG, Marvel, Superhero...
                 </p>
             </div>
 
@@ -403,6 +595,55 @@
             </div>
         </section>
 
+        <!-- Sistema de Batalha -->
+        <section id="battleSection" class="hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold">
+                    <i class="fas fa-fist-raised text-red-400 mr-2"></i>Arena de Batalha
+                </h2>
+                <div class="flex gap-2">
+                    <button onclick="clearBattle()" class="text-sm text-gray-400 hover:text-white transition-colors flex items-center">
+                        <i class="fas fa-trash mr-1"></i> Limpar
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Seletor de Modo de Batalha -->
+            <div class="glass p-6 rounded-2xl mb-6">
+                <h3 class="text-xl font-bold mb-4">Modo de Batalha</h3>
+                <div class="team-selector">
+                    <div class="team-option active" data-team="1v1" onclick="selectBattleMode('1v1')">
+                        <i class="fas fa-user vs-user text-2xl mb-2"></i>
+                        <div>1 vs 1</div>
+                        <div class="text-xs text-gray-400">Duelo Individual</div>
+                    </div>
+                    <div class="team-option" data-team="2v2" onclick="selectBattleMode('2v2')">
+                        <i class="fas fa-users text-2xl mb-2"></i>
+                        <div>2 vs 2</div>
+                        <div class="text-xs text-gray-400">Batalha em Dupla</div>
+                    </div>
+                    <div class="team-option" data-team="3v3" onclick="selectBattleMode('3v3')">
+                        <i class="fas fa-people-group text-2xl mb-2"></i>
+                        <div>3 vs 3</div>
+                        <div class="text-xs text-gray-400">Batalha em Equipe</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Arena de Batalha -->
+            <div id="battleArena" class="battle-arena">
+                <!-- Conteúdo da batalha será gerado aqui -->
+            </div>
+            
+            <!-- Histórico de Batalhas -->
+            <div id="battleHistory" class="mt-8 hidden">
+                <h3 class="text-xl font-bold mb-4">Histórico de Batalhas</h3>
+                <div id="battleHistoryList" class="space-y-3">
+                    <!-- Histórico será gerado aqui -->
+                </div>
+            </div>
+        </section>
+
         <!-- Explorar Universos -->
         <section class="glass p-6 rounded-2xl mb-8">
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
@@ -421,6 +662,9 @@
                         </button>
                         <button id="bulkExplore" class="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-medium py-3 px-4 rounded-full transition-all flex items-center">
                             <i class="fas fa-layer-group mr-2"></i> Em Massa
+                        </button>
+                        <button id="battleMode" class="bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 text-white font-medium py-3 px-4 rounded-full transition-all flex items-center">
+                            <i class="fas fa-fist-raised mr-2"></i> Modo Batalha
                         </button>
                     </div>
                 </div>
@@ -566,7 +810,8 @@
                     endpoint: "/api/marvel/random", source: "Marvel API", 
                     color: "from-red-400 to-blue-500", category: "comics",
                     hasImplementation: true,
-                    requiresApiKey: false,
+                    requiresApiKey: true,  // AGORA COM CHAVE CONFIGURADA
+                    apiKeyStatus: "testing",
                     fallback: { name: "Homem de Ferro", description: "Gênio, bilionário, playboy, filantropo", image_url: "https://i.annihil.us/u/prod/marvel/i/mg/9/c0/527bb7b37ff55.jpg", battlePower: 95 }
                 },
                 "Superhero": { 
@@ -574,7 +819,8 @@
                     endpoint: "/api/superhero/random", source: "Superhero API", 
                     color: "from-red-500 to-blue-600", category: "comics",
                     hasImplementation: true,
-                    requiresApiKey: false,
+                    requiresApiKey: true,  // AGORA COM CHAVE CONFIGURADA
+                    apiKeyStatus: "testing",
                     fallback: { name: "Superman", description: "O Homem de Aço de Krypton", image_url: "https://www.superherodb.com/pictures2/portraits/10/100/791.jpg", battlePower: 98 }
                 },
                 "One Piece": { 
@@ -674,14 +920,14 @@
                     fallback: { name: "Scout Object", description: "Objeto espacial monitorado pelo sistema Scout", image_url: "https://www.nasa.gov/sites/default/files/thumbnails/image/scout.jpg", battlePower: 70 }
                 },
 
-                // APIS QUE REQUEREM CHAVES EXTERNAS
+                // APIS QUE REQUEREM CHAVES EXTERNAS - AGORA TESTANDO
                 "RAWG Game": { 
                     icon: "🕹️", description: "Jogos do catálogo RAWG", 
                     endpoint: "/api/rawg/random", source: "RAWG API", 
                     color: "from-gray-700 to-gray-900", category: "games",
                     hasImplementation: true,
                     requiresApiKey: true,
-                    apiKeyStatus: "missing",
+                    apiKeyStatus: "testing",
                     fallback: { name: "The Witcher 3", description: "RPG de mundo aberto aclamado pela crítica", image_url: "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b6bcdbc.jpg", battlePower: 92 }
                 },
                 "NASA APOD": { 
@@ -690,7 +936,7 @@
                     color: "from-blue-400 to-indigo-500", category: "science",
                     hasImplementation: true,
                     requiresApiKey: true,
-                    apiKeyStatus: "missing",
+                    apiKeyStatus: "testing",
                     fallback: { name: "Nebulosa do Anel", description: "Uma das nebulosas planetárias mais famosas", image_url: "https://apod.nasa.gov/apod/image/2301/RingNebula_Hubble_960.jpg", battlePower: 60 }
                 },
                 "NASA NEO": { 
@@ -699,7 +945,7 @@
                     color: "from-blue-500 to-green-500", category: "science",
                     hasImplementation: true,
                     requiresApiKey: true,
-                    apiKeyStatus: "missing",
+                    apiKeyStatus: "testing",
                     fallback: { name: "Asteroide 2023 TL", description: "Objeto próximo à Terra monitorado pela NASA", image_url: "https://www.jpl.nasa.gov/images/asteroid/20150812/asteroid20150812-16.jpg", battlePower: 75 }
                 },
                 "NASA Small Bodies": { 
@@ -708,7 +954,7 @@
                     color: "from-purple-500 to-pink-500", category: "science",
                     hasImplementation: true,
                     requiresApiKey: true,
-                    apiKeyStatus: "missing",
+                    apiKeyStatus: "testing",
                     fallback: { name: "Ceres", description: "Planeta anão no cinturão de asteroides", image_url: "https://solarsystem.nasa.gov/system/resources/detail_files/926_Ceres_Very_Occator_Still_.jpg", battlePower: 80 }
                 }
             }
@@ -747,20 +993,12 @@
                 let completed = 0;
                 const total = apisToTest.length;
 
+                // Primeiro testa APIs sem chaves
                 for (const universe of apisToTest) {
                     const universeConfig = HEROKU_CONFIG.universes[universe];
                     
-                    // APIs que requerem chaves são marcadas como externas
                     if (universeConfig.requiresApiKey) {
-                        this.apiStatus[universe] = { 
-                            status: 'external', 
-                            tested: true,
-                            implementation: true,
-                            requiresApiKey: true,
-                            apiKeyStatus: 'missing',
-                            reason: 'API requer chave externa não configurada'
-                        };
-                        completed++;
+                        // APIs com chaves serão testadas depois
                         continue;
                     }
 
@@ -786,6 +1024,27 @@
                     await new Promise(resolve => setTimeout(resolve, 300));
                 }
 
+                // Agora testa APIs com chaves
+                showToast('🔑 Testando APIs com chaves configuradas...', 'info');
+                for (const universe of apisToTest) {
+                    const universeConfig = HEROKU_CONFIG.universes[universe];
+                    
+                    if (!universeConfig.requiresApiKey) {
+                        continue;
+                    }
+
+                    try {
+                        await this.testAPI(universe);
+                        completed++;
+                        this.updateAPIStats();
+                    } catch (error) {
+                        completed++;
+                    }
+                    
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                }
+
+                this.updateApiKeysWarning();
                 const onlineCount = this.getOnlineCount();
                 showToast(`✅ Teste completo! ${onlineCount} APIs online`, 'success');
             }
@@ -796,7 +1055,7 @@
                 try {
                     const startTime = Date.now();
                     const controller = new AbortController();
-                    const timeoutId = setTimeout(() => controller.abort(), 8000);
+                    const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 segundos para APIs com chaves
 
                     const response = await fetch(`${this.baseUrl}${universeConfig.endpoint}`, {
                         method: 'GET',
@@ -816,6 +1075,7 @@
                                 tested: true,
                                 implementation: true,
                                 requiresApiKey: universeConfig.requiresApiKey,
+                                apiKeyStatus: universeConfig.requiresApiKey ? 'ok' : 'not_required',
                                 lastTest: new Date().toISOString()
                             };
                             return true;
@@ -829,9 +1089,48 @@
                         tested: true,
                         implementation: true,
                         requiresApiKey: universeConfig.requiresApiKey,
+                        apiKeyStatus: universeConfig.requiresApiKey ? 'missing' : 'not_required',
                         lastTest: new Date().toISOString()
                     };
                     return false;
+                }
+            }
+
+            updateApiKeysWarning() {
+                const warningElement = document.getElementById('apiKeysWarning');
+                const messageElement = document.getElementById('apiKeysMessage');
+                
+                const apisWithKeys = Object.entries(this.apiStatus).filter(([_, status]) => status.requiresApiKey);
+                const workingKeys = apisWithKeys.filter(([_, status]) => status.status === 'online').length;
+                const totalKeys = apisWithKeys.length;
+
+                if (workingKeys === totalKeys && totalKeys > 0) {
+                    warningElement.className = 'success-warning mb-4';
+                    warningElement.innerHTML = `
+                        <div class="flex items-center mb-2">
+                            <i class="fas fa-check-circle text-green-400 mr-2"></i>
+                            <span class="font-bold text-green-400">✅ Todas as APIs com Chaves Funcionando!</span>
+                        </div>
+                    `;
+                    messageElement.textContent = `Todas as ${totalKeys} APIs que requerem chaves estão online e funcionando perfeitamente.`;
+                } else if (workingKeys > 0) {
+                    warningElement.className = 'external-warning mb-4';
+                    warningElement.innerHTML = `
+                        <div class="flex items-center mb-2">
+                            <i class="fas fa-key text-yellow-400 mr-2"></i>
+                            <span class="font-bold text-yellow-400">🔑 APIs com Chaves: ${workingKeys}/${totalKeys} Funcionando</span>
+                        </div>
+                    `;
+                    messageElement.textContent = `${workingKeys} de ${totalKeys} APIs com chaves estão funcionando. As demais estão usando dados de fallback.`;
+                } else {
+                    warningElement.className = 'external-warning mb-4';
+                    warningElement.innerHTML = `
+                        <div class="flex items-center mb-2">
+                            <i class="fas fa-key text-yellow-400 mr-2"></i>
+                            <span class="font-bold text-yellow-400">🔑 APIs com Chaves: Configure as Chaves no Heroku</span>
+                        </div>
+                    `;
+                    messageElement.textContent = 'Configure as variáveis de ambiente no Heroku para ativar as APIs que requerem chaves.';
                 }
             }
 
@@ -853,7 +1152,13 @@
 
             getExternalCount() {
                 return Object.values(this.apiStatus).filter(status => 
-                    status.requiresApiKey && status.apiKeyStatus === 'missing'
+                    status.requiresApiKey
+                ).length;
+            }
+
+            getWorkingKeysCount() {
+                return Object.values(this.apiStatus).filter(status => 
+                    status.requiresApiKey && status.status === 'online'
                 ).length;
             }
 
@@ -883,11 +1188,14 @@
                     online: [], 
                     offline: [], 
                     placeholder: [],
-                    external: []
+                    external: [],
+                    key_ok: []
                 };
 
                 Object.entries(this.apiStatus).forEach(([universe, status]) => {
-                    if (status.requiresApiKey && status.apiKeyStatus === 'missing') {
+                    if (status.requiresApiKey && status.status === 'online') {
+                        apisByStatus.key_ok.push({ universe, status });
+                    } else if (status.requiresApiKey && status.apiKeyStatus === 'missing') {
                         apisByStatus.external.push({ universe, status });
                     } else if (!status.implementation) {
                         apisByStatus.placeholder.push({ universe, status });
@@ -899,6 +1207,26 @@
                 });
 
                 grid.innerHTML = '';
+
+                if (apisByStatus.key_ok.length > 0) {
+                    const keyOkCard = document.createElement('div');
+                    keyOkCard.className = 'api-stat-card api-stat-key-ok';
+                    keyOkCard.innerHTML = `
+                        <div class="flex items-center mb-2">
+                            <div class="w-3 h-3 rounded-full bg-green-500 mr-2"></div>
+                            <span class="font-bold text-green-400">🔑 APIs com Chaves Ativas (${apisByStatus.key_ok.length})</span>
+                        </div>
+                        <div class="text-sm text-gray-300 space-y-1">
+                            ${apisByStatus.key_ok.map(api => 
+                                `<div class="flex justify-between items-center">
+                                    <span>${api.universe}</span>
+                                    <span class="text-green-400 text-xs">${api.status.responseTime}ms</span>
+                                </div>`
+                            ).join('')}
+                        </div>
+                    `;
+                    grid.appendChild(keyOkCard);
+                }
 
                 if (apisByStatus.online.length > 0) {
                     const onlineCard = document.createElement('div');
@@ -978,11 +1306,6 @@
             async fetchFromAPI(universe) {
                 const universeConfig = HEROKU_CONFIG.universes[universe];
                 
-                // Se a API requer chave externa, usa fallback
-                if (universeConfig.requiresApiKey) {
-                    return this.getFallbackData(universe);
-                }
-
                 if (!universeConfig.hasImplementation) {
                     return this.getFallbackData(universe);
                 }
@@ -1043,10 +1366,536 @@
             }
         }
 
+        // SISTEMA DE BATALHA
+        class BattleSystem {
+            constructor() {
+                this.battleMode = '1v1';
+                this.battleHistory = [];
+                this.team1 = [];
+                this.team2 = [];
+                this.battleStats = {
+                    totalBattles: 0,
+                    team1Wins: 0,
+                    team2Wins: 0,
+                    draws: 0
+                };
+            }
+
+            setBattleMode(mode) {
+                this.battleMode = mode;
+                this.team1 = [];
+                this.team2 = [];
+                this.renderBattleArena();
+            }
+
+            addCharacterToTeam(character, team) {
+                if (team === 1) {
+                    if (this.team1.length < this.getTeamSize()) {
+                        this.team1.push(character);
+                    }
+                } else {
+                    if (this.team2.length < this.getTeamSize()) {
+                        this.team2.push(character);
+                    }
+                }
+                this.renderBattleArena();
+            }
+
+            removeCharacterFromTeam(index, team) {
+                if (team === 1) {
+                    this.team1.splice(index, 1);
+                } else {
+                    this.team2.splice(index, 1);
+                }
+                this.renderBattleArena();
+            }
+
+            getTeamSize() {
+                switch(this.battleMode) {
+                    case '1v1': return 1;
+                    case '2v2': return 2;
+                    case '3v3': return 3;
+                    default: return 1;
+                }
+            }
+
+            canStartBattle() {
+                return this.team1.length === this.getTeamSize() && this.team2.length === this.getTeamSize();
+            }
+
+            startBattle() {
+                if (!this.canStartBattle()) {
+                    showToast('❌ Selecione personagens para ambas as equipes!', 'error');
+                    return;
+                }
+
+                this.battleStats.totalBattles++;
+                const result = this.calculateBattleResult();
+                this.battleHistory.unshift(result);
+                this.renderBattleResult(result);
+                this.updateBattleHistory();
+                this.renderBattleArena();
+            }
+
+            calculateBattleResult() {
+                // Calcular stats das equipes
+                const team1Stats = this.calculateTeamStats(this.team1);
+                const team2Stats = this.calculateTeamStats(this.team2);
+
+                // Comparar stats
+                const comparison = this.compareStats(team1Stats, team2Stats);
+
+                // Determinar vencedor
+                let winner = null;
+                if (comparison.team1Advantages > comparison.team2Advantages) {
+                    winner = 1;
+                    this.battleStats.team1Wins++;
+                } else if (comparison.team2Advantages > comparison.team1Advantages) {
+                    winner = 2;
+                    this.battleStats.team2Wins++;
+                } else {
+                    // Empate - decidir por força total
+                    const team1TotalPower = this.team1.reduce((sum, char) => sum + char.battlePower, 0);
+                    const team2TotalPower = this.team2.reduce((sum, char) => sum + char.battlePower, 0);
+                    
+                    if (team1TotalPower > team2TotalPower) {
+                        winner = 1;
+                        this.battleStats.team1Wins++;
+                    } else if (team2TotalPower > team1TotalPower) {
+                        winner = 2;
+                        this.battleStats.team2Wins++;
+                    } else {
+                        winner = 0; // Empate
+                        this.battleStats.draws++;
+                    }
+                }
+
+                return {
+                    team1: [...this.team1],
+                    team2: [...this.team2],
+                    team1Stats,
+                    team2Stats,
+                    comparison,
+                    winner,
+                    timestamp: new Date().toISOString()
+                };
+            }
+
+            calculateTeamStats(team) {
+                const stats = {
+                    attack: 0,
+                    defense: 0,
+                    speed: 0,
+                    intelligence: 0,
+                    power: 0,
+                    agility: 0
+                };
+
+                team.forEach(character => {
+                    // Gerar stats baseados no battlePower com alguma variação
+                    const base = character.battlePower / 10;
+                    stats.attack += base + Math.random() * 20;
+                    stats.defense += base + Math.random() * 15;
+                    stats.speed += base + Math.random() * 25;
+                    stats.intelligence += base + Math.random() * 18;
+                    stats.power += base + Math.random() * 22;
+                    stats.agility += base + Math.random() * 20;
+                });
+
+                // Normalizar para a quantidade de membros
+                const teamSize = team.length;
+                Object.keys(stats).forEach(stat => {
+                    stats[stat] = Math.round(stats[stat] / teamSize);
+                });
+
+                return stats;
+            }
+
+            compareStats(stats1, stats2) {
+                const advantages = {
+                    team1: [],
+                    team2: [],
+                    equal: []
+                };
+
+                let team1Advantages = 0;
+                let team2Advantages = 0;
+
+                Object.keys(stats1).forEach(stat => {
+                    const diff = stats1[stat] - stats2[stat];
+                    
+                    if (diff > 5) {
+                        advantages.team1.push({
+                            stat,
+                            value1: stats1[stat],
+                            value2: stats2[stat],
+                            difference: diff
+                        });
+                        team1Advantages++;
+                    } else if (diff < -5) {
+                        advantages.team2.push({
+                            stat,
+                            value1: stats1[stat],
+                            value2: stats2[stat],
+                            difference: Math.abs(diff)
+                        });
+                        team2Advantages++;
+                    } else {
+                        advantages.equal.push({
+                            stat,
+                            value1: stats1[stat],
+                            value2: stats2[stat]
+                        });
+                    }
+                });
+
+                return {
+                    ...advantages,
+                    team1Advantages,
+                    team2Advantages
+                };
+            }
+
+            renderBattleArena() {
+                const arena = document.getElementById('battleArena');
+                if (!arena) return;
+
+                arena.innerHTML = `
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-2xl font-bold">${this.getBattleModeName()}</h3>
+                        <div class="flex gap-2">
+                            <button onclick="battleSystem.startBattle()" 
+                                    class="bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 text-white font-medium py-2 px-4 rounded-full transition-all flex items-center ${!this.canStartBattle() ? 'opacity-50 cursor-not-allowed' : ''}">
+                                <i class="fas fa-fist-raised mr-2"></i> Iniciar Batalha
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Time 1 -->
+                        <div class="battle-character ${this.team1.length > 0 ? 'active' : ''}">
+                            <div class="team-badge">Time 1</div>
+                            <h4 class="text-xl font-bold mb-4">Time 1 (${this.team1.length}/${this.getTeamSize()})</h4>
+                            
+                            ${this.team1.length === 0 ? `
+                                <div class="text-gray-400 text-center py-8">
+                                    <i class="fas fa-user-plus text-3xl mb-2"></i>
+                                    <p>Adicione personagens ao Time 1</p>
+                                </div>
+                            ` : ''}
+                            
+                            <div class="grid grid-cols-1 gap-4">
+                                ${this.team1.map((character, index) => `
+                                    <div class="flex items-center bg-gray-800 rounded-lg p-3">
+                                        <div class="w-12 h-12 rounded-full overflow-hidden mr-3">
+                                            ${character.image_url ? `
+                                                <img src="${character.image_url}" alt="${character.name}" class="w-full h-full object-cover">
+                                            ` : `
+                                                <div class="w-full h-full bg-gray-700 flex items-center justify-center">
+                                                    <i class="fas fa-user text-gray-400"></i>
+                                                </div>
+                                            `}
+                                        </div>
+                                        <div class="flex-grow">
+                                            <div class="font-bold">${character.name}</div>
+                                            <div class="text-sm text-gray-400">${character.universe}</div>
+                                            <div class="text-xs text-red-400">${character.battlePower} BP</div>
+                                        </div>
+                                        <button onclick="battleSystem.removeCharacterFromTeam(${index}, 1)" class="text-red-400 hover:text-red-300">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Time 2 -->
+                        <div class="battle-character ${this.team2.length > 0 ? 'active' : ''}">
+                            <div class="team-badge">Time 2</div>
+                            <h4 class="text-xl font-bold mb-4">Time 2 (${this.team2.length}/${this.getTeamSize()})</h4>
+                            
+                            ${this.team2.length === 0 ? `
+                                <div class="text-gray-400 text-center py-8">
+                                    <i class="fas fa-user-plus text-3xl mb-2"></i>
+                                    <p>Adicione personagens ao Time 2</p>
+                                </div>
+                            ` : ''}
+                            
+                            <div class="grid grid-cols-1 gap-4">
+                                ${this.team2.map((character, index) => `
+                                    <div class="flex items-center bg-gray-800 rounded-lg p-3">
+                                        <div class="w-12 h-12 rounded-full overflow-hidden mr-3">
+                                            ${character.image_url ? `
+                                                <img src="${character.image_url}" alt="${character.name}" class="w-full h-full object-cover">
+                                            ` : `
+                                                <div class="w-full h-full bg-gray-700 flex items-center justify-center">
+                                                    <i class="fas fa-user text-gray-400"></i>
+                                                </div>
+                                            `}
+                                        </div>
+                                        <div class="flex-grow">
+                                            <div class="font-bold">${character.name}</div>
+                                            <div class="text-sm text-gray-400">${character.universe}</div>
+                                            <div class="text-xs text-red-400">${character.battlePower} BP</div>
+                                        </div>
+                                        <button onclick="battleSystem.removeCharacterFromTeam(${index}, 2)" class="text-red-400 hover:text-red-300">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    ${this.canStartBattle() ? `
+                        <div class="text-center mt-6">
+                            <div class="battle-animation">
+                                <div class="battle-effect">⚔️</div>
+                            </div>
+                            <p class="text-gray-300">Equipes prontas para a batalha!</p>
+                        </div>
+                    ` : ''}
+                `;
+            }
+
+            renderBattleResult(result) {
+                const arena = document.getElementById('battleArena');
+                
+                // Animações de batalha
+                this.playBattleAnimation();
+
+                setTimeout(() => {
+                    arena.innerHTML = `
+                        <div class="text-center mb-6">
+                            <h3 class="text-2xl font-bold mb-2">Resultado da Batalha</h3>
+                            ${result.winner === 1 ? `
+                                <div class="text-3xl text-green-400 font-bold">🏆 Vitória do Time 1!</div>
+                            ` : result.winner === 2 ? `
+                                <div class="text-3xl text-green-400 font-bold">🏆 Vitória do Time 2!</div>
+                            ` : `
+                                <div class="text-3xl text-yellow-400 font-bold">🤝 Empate!</div>
+                            `}
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                            <!-- Time 1 -->
+                            <div class="battle-character ${result.winner === 1 ? 'winner' : result.winner === 2 ? 'loser' : ''}">
+                                <div class="team-badge">Time 1</div>
+                                <h4 class="text-xl font-bold mb-4">Time 1</h4>
+                                
+                                <div class="grid grid-cols-1 gap-3">
+                                    ${result.team1.map(character => `
+                                        <div class="flex items-center bg-gray-800 rounded-lg p-3">
+                                            <div class="w-12 h-12 rounded-full overflow-hidden mr-3">
+                                                ${character.image_url ? `
+                                                    <img src="${character.image_url}" alt="${character.name}" class="w-full h-full object-cover">
+                                                ` : `
+                                                    <div class="w-full h-full bg-gray-700 flex items-center justify-center">
+                                                        <i class="fas fa-user text-gray-400"></i>
+                                                    </div>
+                                                `}
+                                            </div>
+                                            <div class="flex-grow">
+                                                <div class="font-bold">${character.name}</div>
+                                                <div class="text-sm text-gray-400">${character.universe}</div>
+                                                <div class="text-xs text-red-400">${character.battlePower} BP</div>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+
+                                <div class="mt-4">
+                                    <h5 class="font-bold mb-2">Estatísticas do Time:</h5>
+                                    ${Object.entries(result.team1Stats).map(([stat, value]) => `
+                                        <div class="flex justify-between items-center mb-1">
+                                            <span class="text-sm capitalize">${stat}:</span>
+                                            <span class="font-bold">${value}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <!-- Time 2 -->
+                            <div class="battle-character ${result.winner === 2 ? 'winner' : result.winner === 1 ? 'loser' : ''}">
+                                <div class="team-badge">Time 2</div>
+                                <h4 class="text-xl font-bold mb-4">Time 2</h4>
+                                
+                                <div class="grid grid-cols-1 gap-3">
+                                    ${result.team2.map(character => `
+                                        <div class="flex items-center bg-gray-800 rounded-lg p-3">
+                                            <div class="w-12 h-12 rounded-full overflow-hidden mr-3">
+                                                ${character.image_url ? `
+                                                    <img src="${character.image_url}" alt="${character.name}" class="w-full h-full object-cover">
+                                                ` : `
+                                                    <div class="w-full h-full bg-gray-700 flex items-center justify-center">
+                                                        <i class="fas fa-user text-gray-400"></i>
+                                                    </div>
+                                                `}
+                                            </div>
+                                            <div class="flex-grow">
+                                                <div class="font-bold">${character.name}</div>
+                                                <div class="text-sm text-gray-400">${character.universe}</div>
+                                                <div class="text-xs text-red-400">${character.battlePower} BP</div>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+
+                                <div class="mt-4">
+                                    <h5 class="font-bold mb-2">Estatísticas do Time:</h5>
+                                    ${Object.entries(result.team2Stats).map(([stat, value]) => `
+                                        <div class="flex justify-between items-center mb-1">
+                                            <span class="text-sm capitalize">${stat}:</span>
+                                            <span class="font-bold">${value}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Comparação Detalhada -->
+                        <div class="glass p-6 rounded-xl">
+                            <h4 class="text-xl font-bold mb-4">Comparação Detalhada</h4>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <!-- Vantagens Time 1 -->
+                                <div>
+                                    <h5 class="font-bold text-green-400 mb-2">Vantagens do Time 1 (${result.comparison.team1Advantages})</h5>
+                                    ${result.comparison.team1.length > 0 ? `
+                                        <div class="space-y-2">
+                                            ${result.comparison.team1.map(adv => `
+                                                <div class="comparison-item advantage">
+                                                    <div>
+                                                        <div class="font-bold capitalize">${adv.stat}</div>
+                                                        <div class="text-sm">${adv.value1} vs ${adv.value2}</div>
+                                                    </div>
+                                                    <div class="text-green-400 font-bold">+${adv.difference}</div>
+                                                </div>
+                                            `).join('')}
+                                        </div>
+                                    ` : '<p class="text-gray-400 text-sm">Nenhuma vantagem significativa</p>'}
+                                </div>
+
+                                <!-- Empates -->
+                                <div>
+                                    <h5 class="font-bold text-yellow-400 mb-2">Estatísticas Equilibradas (${result.comparison.equal.length})</h5>
+                                    ${result.comparison.equal.length > 0 ? `
+                                        <div class="space-y-2">
+                                            ${result.comparison.equal.map(eq => `
+                                                <div class="comparison-item equal">
+                                                    <div>
+                                                        <div class="font-bold capitalize">${eq.stat}</div>
+                                                        <div class="text-sm">${eq.value1} vs ${eq.value2}</div>
+                                                    </div>
+                                                    <div class="text-yellow-400">⚖️</div>
+                                                </div>
+                                            `).join('')}
+                                        </div>
+                                    ` : '<p class="text-gray-400 text-sm">Todas as estatísticas têm diferenças significativas</p>'}
+                                </div>
+
+                                <!-- Vantagens Time 2 -->
+                                <div>
+                                    <h5 class="font-bold text-red-400 mb-2">Vantagens do Time 2 (${result.comparison.team2Advantages})</h5>
+                                    ${result.comparison.team2.length > 0 ? `
+                                        <div class="space-y-2">
+                                            ${result.comparison.team2.map(adv => `
+                                                <div class="comparison-item disadvantage">
+                                                    <div>
+                                                        <div class="font-bold capitalize">${adv.stat}</div>
+                                                        <div class="text-sm">${adv.value1} vs ${adv.value2}</div>
+                                                    </div>
+                                                    <div class="text-red-400 font-bold">+${adv.difference}</div>
+                                                </div>
+                                            `).join('')}
+                                        </div>
+                                    ` : '<p class="text-gray-400 text-sm">Nenhuma vantagem significativa</p>'}
+                                </div>
+                            </div>
+
+                            <div class="mt-6 text-center">
+                                <button onclick="battleSystem.renderBattleArena()" class="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-medium py-2 px-6 rounded-full transition-all">
+                                    <i class="fas fa-redo mr-2"></i> Nova Batalha
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }, 2000);
+            }
+
+            playBattleAnimation() {
+                const animationContainer = document.querySelector('.battle-animation');
+                if (!animationContainer) return;
+
+                const effects = ['⚔️', '💥', '🔥', '⭐', '✨', '🌟'];
+                
+                for (let i = 0; i < 5; i++) {
+                    setTimeout(() => {
+                        const effect = document.createElement('div');
+                        effect.className = 'battle-effect';
+                        effect.textContent = effects[Math.floor(Math.random() * effects.length)];
+                        effect.style.left = `${20 + Math.random() * 60}%`;
+                        effect.style.animationDelay = `${i * 200}ms`;
+                        animationContainer.appendChild(effect);
+                        
+                        setTimeout(() => {
+                            effect.remove();
+                        }, 1000);
+                    }, i * 200);
+                }
+            }
+
+            updateBattleHistory() {
+                const historyContainer = document.getElementById('battleHistory');
+                const historyList = document.getElementById('battleHistoryList');
+                
+                if (this.battleHistory.length > 0) {
+                    historyContainer.classList.remove('hidden');
+                    
+                    historyList.innerHTML = this.battleHistory.slice(0, 5).map(battle => `
+                        <div class="battle-history-item ${battle.winner === 1 ? 'win' : battle.winner === 2 ? 'loss' : 'draw'}">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <div class="font-bold">
+                                        ${battle.team1.map(c => c.name).join(' + ')} 
+                                        <span class="mx-2">vs</span>
+                                        ${battle.team2.map(c => c.name).join(' + ')}
+                                    </div>
+                                    <div class="text-sm text-gray-400">
+                                        ${new Date(battle.timestamp).toLocaleString()}
+                                    </div>
+                                </div>
+                                <div class="text-lg font-bold">
+                                    ${battle.winner === 1 ? '🏆' : battle.winner === 2 ? '💀' : '🤝'}
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            getBattleModeName() {
+                switch(this.battleMode) {
+                    case '1v1': return 'Duelo 1 vs 1';
+                    case '2v2': return 'Batalha 2 vs 2';
+                    case '3v3': return 'Batalha 3 vs 3';
+                    default: return 'Batalha';
+                }
+            }
+
+            clearBattle() {
+                this.team1 = [];
+                this.team2 = [];
+                this.renderBattleArena();
+                showToast('🗑️ Batalha limpa!', 'info');
+            }
+        }
+
         // INSTÂNCIA GLOBAL
         const apiManager = new SmartAPIManager();
+        const battleSystem = new BattleSystem();
 
-        // FUNÇÃO CORRIGIDA: copyToClipboard
+        // FUNÇÕES PRINCIPAIS (mantidas as mesmas do código anterior)
         function copyToClipboard(jsonText) {
             if (typeof jsonText === 'string') {
                 navigator.clipboard.writeText(jsonText).then(() => {
@@ -1067,7 +1916,6 @@
             }
         }
 
-        // FUNÇÕES PRINCIPAIS
         async function exploreUniverse(universe) {
             const card = document.getElementById(`card-${universe}`);
             const loader = document.getElementById(`loader-${universe}`);
@@ -1229,13 +2077,36 @@
                 
                 <div class="flex justify-between items-center mt-3">
                     <span class="text-xs text-gray-500">${new Date(result.timestamp).toLocaleTimeString()}</span>
-                    <button class="bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white text-xs px-3 py-2 rounded transition-all">
-                        ⚔️ Batalhar
-                    </button>
+                    <div class="flex gap-2">
+                        <button onclick="addToBattleTeam(this.closest('.glass-card'), 1)" class="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white text-xs px-3 py-2 rounded transition-all">
+                            ⚔️ Time 1
+                        </button>
+                        <button onclick="addToBattleTeam(this.closest('.glass-card'), 2)" class="bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white text-xs px-3 py-2 rounded transition-all">
+                            ⚔️ Time 2
+                        </button>
+                    </div>
                 </div>
             `;
             
             container.insertBefore(card, container.firstChild);
+        }
+
+        function addToBattleTeam(cardElement, team) {
+            const name = cardElement.querySelector('h3').textContent;
+            const universe = cardElement.querySelector('.text-sm.text-gray-400').textContent;
+            const battlePower = parseInt(cardElement.querySelector('.battle-power').textContent);
+            const imageElement = cardElement.querySelector('.image-container img');
+            const imageUrl = imageElement ? imageElement.src : null;
+            
+            const character = {
+                name,
+                universe,
+                battlePower,
+                image_url: imageUrl
+            };
+            
+            battleSystem.addCharacterToTeam(character, team);
+            showToast(`✅ ${name} adicionado ao Time ${team}`, 'success');
         }
 
         function updateResultsCount() {
@@ -1254,6 +2125,28 @@
             }
         }
 
+        function clearBattle() {
+            battleSystem.clearBattle();
+        }
+
+        function selectBattleMode(mode) {
+            document.querySelectorAll('.team-option').forEach(option => {
+                option.classList.remove('active');
+            });
+            document.querySelector(`[data-team="${mode}"]`).classList.add('active');
+            battleSystem.setBattleMode(mode);
+        }
+
+        function toggleBattleMode() {
+            const battleSection = document.getElementById('battleSection');
+            if (battleSection.classList.contains('hidden')) {
+                battleSection.classList.remove('hidden');
+                showToast('⚔️ Modo Batalha Ativado!', 'success');
+            } else {
+                battleSection.classList.add('hidden');
+            }
+        }
+
         function renderUniversesGrid() {
             const grid = document.getElementById('universesGrid');
             grid.innerHTML = '';
@@ -1267,7 +2160,9 @@
                 const apiStatus = apiManager.getApiStatus(universe);
                 
                 let statusClass = 'api-status-unknown';
-                if (data.requiresApiKey) {
+                if (data.requiresApiKey && apiStatus.status === 'online') {
+                    statusClass = 'api-status-key-ok';
+                } else if (data.requiresApiKey) {
                     statusClass = 'api-status-external';
                 } else if (!data.hasImplementation) {
                     statusClass = 'api-status-placeholder';
@@ -1284,7 +2179,9 @@
                         <div class="text-xs text-gray-400">${data.source}</div>
                         <div id="loader-${universe}" class="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-6 w-6 hidden"></div>
                     </div>
-                    ${data.requiresApiKey ? `
+                    ${data.requiresApiKey && apiStatus.status === 'online' ? `
+                        <div class="text-xs mt-2 text-green-400"><i class="fas fa-key mr-1"></i>Chave Ativa</div>
+                    ` : data.requiresApiKey ? `
                         <div class="text-xs mt-2 text-yellow-400"><i class="fas fa-key mr-1"></i>Chave API</div>
                     ` : !data.hasImplementation ? `
                         <div class="text-xs mt-2 text-purple-400"><i class="fas fa-cube mr-1"></i>Placeholder</div>
@@ -1440,9 +2337,11 @@
             document.getElementById('refreshAPIsBtn').addEventListener('click', () => apiManager.testAllAPIs());
             document.getElementById('smartExplore').addEventListener('click', smartExplore);
             document.getElementById('bulkExplore').addEventListener('click', bulkExplore);
+            document.getElementById('battleMode').addEventListener('click', toggleBattleMode);
             
             setTimeout(() => showToast('🎮 Nexus Battle Arena - 32 APIs carregadas!', 'success'), 1000);
         });
     </script>
 </body>
 </html>
+
