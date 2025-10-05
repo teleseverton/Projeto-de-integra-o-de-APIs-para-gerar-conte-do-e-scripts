@@ -26,6 +26,14 @@ MARVEL_PUBLIC_KEY = os.environ.get("MARVEL_PUBLIC_KEY")
 MARVEL_PRIVATE_KEY = os.environ.get("MARVEL_PRIVATE_KEY")
 SUPERHERO_API_KEY = os.environ.get("SUPERHERO_API_KEY")
 
+# Debug das variáveis de ambiente
+logging.info("=== VERIFICAÇÃO DE VARIÁVEIS DE AMBIENTE ===")
+logging.info(f"NASA_API_KEY: {'***' if NASA_API_KEY else 'NÃO CONFIGURADA'}")
+logging.info(f"GEMINI_API_KEY: {'***' if API_KEY else 'NÃO CONFIGURADA'}")
+logging.info(f"RAWG_API_KEY: {'***' if RAWG_API_KEY else 'NÃO CONFIGURADA'}")
+logging.info(f"MARVEL_PUBLIC_KEY: {'***' if MARVEL_PUBLIC_KEY else 'NÃO CONFIGURADA'}")
+logging.info(f"SUPERHERO_API_KEY: {'***' if SUPERHERO_API_KEY else 'NÃO CONFIGURADA'}")
+
 # URL do endpoint da API do Gemini para texto e visão
 GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent"
 
@@ -1395,54 +1403,77 @@ def get_random_rawg_game():
     """
     Busca um jogo aleatório da API RAWG - CORRIGIDA
     """
-    if not RAWG_API_KEY:
-        return {"error": "RAWG_API_KEY não está configurada."}
-    
     try:
-        # Parâmetros para buscar jogos populares
+        # Verificação mais robusta da chave
+        if not RAWG_API_KEY or RAWG_API_KEY == "sua_chave_rawg_aqui":
+            logging.error("RAWG_API_KEY não configurada ou está com valor padrão")
+            return {"error": "RAWG_API_KEY não está configurada no servidor"}
+        
+        logging.info(f"Usando RAWG_API_KEY: {RAWG_API_KEY[:8]}...")  # Log parcial para debug
+        
+        # Parâmetros simplificados e mais eficientes
         params = {
             "key": RAWG_API_KEY,
-            "page_size": 40,
-            "page": random.randint(1, 10),  # Primeiras páginas têm jogos mais populares
-            "ordering": "-rating",  # Ordenar por avaliação
-            "metacritic": "50,100"  # Jogos com avaliação decente
+            "page_size": 20,
+            "page": random.randint(1, 5),  # Reduzido para páginas mais populares
+            "ordering": "-added",  # Ordenar por jogos mais adicionados
         }
         
-        resp = safe_get("https://api.rawg.io/api/games", params=params)
+        logging.info(f"Fazendo requisição para RAWG API com params: {params}")
+        
+        resp = safe_get("https://api.rawg.io/api/games", params=params, timeout=15)
         
         if not resp:
-            return {"error": "Não foi possível conectar à API RAWG"}
+            logging.error("Resposta vazia da API RAWG")
+            return {"error": "Não foi possível conectar à API RAWG - resposta vazia"}
+            
+        if "error" in resp:
+            logging.error(f"Erro da API RAWG: {resp['error']}")
+            return {"error": f"Erro na API RAWG: {resp['error']}"}
             
         results = resp.get('results', [])
         if not results:
-            return {"error": "Nenhum jogo encontrado"}
+            logging.warning("Nenhum resultado encontrado na API RAWG")
+            return {"error": "Nenhum jogo encontrado na API RAWG"}
             
         # Escolher um jogo aleatório
         game = random.choice(results)
         
-        # Extrair informações
+        # Extrair informações com fallbacks
         name = game.get("name", "Jogo desconhecido")
         released = game.get("released", "Data desconhecida")
         background_image = game.get("background_image")
         
-        genres = [genre.get("name") for genre in game.get("genres", [])[:3]]
-        platforms = [platform.get("platform", {}).get("name") 
-                    for platform in game.get("platforms", [])[:3] 
-                    if platform.get("platform")]
+        # Extrair gêneros com tratamento seguro
+        genres = []
+        for genre in game.get("genres", [])[:3]:
+            genre_name = genre.get("name")
+            if genre_name:
+                genres.append(genre_name)
         
+        # Extrair plataformas com tratamento seguro
+        platforms = []
+        for platform_obj in game.get("platforms", [])[:3]:
+            platform_data = platform_obj.get("platform", {})
+            platform_name = platform_data.get("name")
+            if platform_name:
+                platforms.append(platform_name)
+        
+        # Calcular battle power
         metacritic = game.get("metacritic")
         rating = game.get("rating")
         
-        # Calcular battle power
-        bp = None
         if metacritic:
             bp = metacritic
         elif rating:
-            bp = rating * 20
+            bp = int(rating * 20)
         else:
-            bp = random.randint(60, 95)
+            bp = random.randint(50, 85)
         
-        return {
+        # Garantir que BP está dentro dos limites
+        bp = max(10, min(100, bp))
+        
+        result_data = {
             "name": name,
             "description": f"Lançamento: {released} | Gêneros: {', '.join(genres) if genres else 'N/A'}",
             "image_url": background_image,
@@ -1455,8 +1486,11 @@ def get_random_rawg_game():
             "raw": game
         }
         
+        logging.info(f"Sucesso ao obter jogo RAWG: {name}")
+        return result_data
+        
     except Exception as e:
-        logging.error(f"Erro ao obter dados da RAWG: {e}")
+        logging.error(f"Erro crítico ao obter dados da RAWG: {str(e)}")
         return {"error": f"Erro na API RAWG: {str(e)}"}
 
 def get_random_marvel_character():
