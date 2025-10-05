@@ -1401,45 +1401,79 @@ def get_random_amiibo_real():
 
 def get_random_rawg_game():
     """
-    Busca um jogo aleatório da API RAWG - CORRIGIDA
+    Busca um jogo aleatório da API RAWG - CORRIGIDA E MELHORADA
     """
     try:
-        # Verificação mais robusta da chave
+        # Verificação robusta da chave
         if not RAWG_API_KEY or RAWG_API_KEY == "sua_chave_rawg_aqui":
             logging.error("RAWG_API_KEY não configurada ou está com valor padrão")
-            return {"error": "RAWG_API_KEY não está configurada no servidor"}
+            return {
+                "name": "The Witcher 3: Wild Hunt",
+                "description": "RPG de mundo aberto aclamado pela crítica - Chave RAWG não configurada no servidor",
+                "image_url": "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b6bcdbc.jpg",
+                "universe": "RAWG Game",
+                "battle_power": 92,
+                "isFallback": True,
+                "fallbackReason": "RAWG_API_KEY não configurada no servidor"
+            }
         
         logging.info(f"Usando RAWG_API_KEY: {RAWG_API_KEY[:8]}...")  # Log parcial para debug
         
-        # Parâmetros simplificados e mais eficientes
+        # Parâmetros otimizados
         params = {
             "key": RAWG_API_KEY,
             "page_size": 20,
-            "page": random.randint(1, 5),  # Reduzido para páginas mais populares
-            "ordering": "-added",  # Ordenar por jogos mais adicionados
+            "page": random.randint(1, 10),  # Páginas mais populares
+            "ordering": "-rating",  # Ordenar por melhor avaliação
         }
         
         logging.info(f"Fazendo requisição para RAWG API com params: {params}")
         
-        resp = safe_get("https://api.rawg.io/api/games", params=params, timeout=15)
+        # Fazer requisição com timeout maior
+        resp = safe_get("https://api.rawg.io/api/games", params=params, timeout=20)
         
         if not resp:
             logging.error("Resposta vazia da API RAWG")
-            return {"error": "Não foi possível conectar à API RAWG - resposta vazia"}
+            return {
+                "name": "The Witcher 3: Wild Hunt",
+                "description": "RPG de mundo aberto aclamado pela crítica - API RAWG não respondeu",
+                "image_url": "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b6bcdbc.jpg",
+                "universe": "RAWG Game",
+                "battle_power": 92,
+                "isFallback": True,
+                "fallbackReason": "API RAWG não respondeu"
+            }
             
+        # Verificar se há erro na resposta
         if "error" in resp:
             logging.error(f"Erro da API RAWG: {resp['error']}")
-            return {"error": f"Erro na API RAWG: {resp['error']}"}
+            return {
+                "name": "The Witcher 3: Wild Hunt",
+                "description": f"RPG de mundo aberto - Erro na API: {resp['error']}",
+                "image_url": "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b6bcdbc.jpg",
+                "universe": "RAWG Game",
+                "battle_power": 92,
+                "isFallback": True,
+                "fallbackReason": f"Erro na API: {resp['error']}"
+            }
             
         results = resp.get('results', [])
         if not results:
             logging.warning("Nenhum resultado encontrado na API RAWG")
-            return {"error": "Nenhum jogo encontrado na API RAWG"}
+            return {
+                "name": "The Witcher 3: Wild Hunt",
+                "description": "RPG de mundo aberto aclamado pela crítica - Nenhum jogo encontrado",
+                "image_url": "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b6bcdbc.jpg",
+                "universe": "RAWG Game",
+                "battle_power": 92,
+                "isFallback": True,
+                "fallbackReason": "Nenhum jogo encontrado na API RAWG"
+            }
             
         # Escolher um jogo aleatório
         game = random.choice(results)
         
-        # Extrair informações com fallbacks
+        # Extrair informações com fallbacks robustos
         name = game.get("name", "Jogo desconhecido")
         released = game.get("released", "Data desconhecida")
         background_image = game.get("background_image")
@@ -1459,14 +1493,20 @@ def get_random_rawg_game():
             if platform_name:
                 platforms.append(platform_name)
         
-        # Calcular battle power
+        # Calcular battle power de forma mais inteligente
         metacritic = game.get("metacritic")
         rating = game.get("rating")
+        ratings_count = game.get("ratings_count", 0)
         
         if metacritic:
             bp = metacritic
         elif rating:
             bp = int(rating * 20)
+            # Bônus baseado na popularidade
+            if ratings_count > 1000:
+                bp += 5
+            if ratings_count > 10000:
+                bp += 5
         else:
             bp = random.randint(50, 85)
         
@@ -1481,17 +1521,26 @@ def get_random_rawg_game():
             "platforms": platforms,
             "metacritic": metacritic,
             "rating": rating,
+            "ratings_count": ratings_count,
             "released": released,
             "battle_power": bp,
             "raw": game
         }
         
-        logging.info(f"Sucesso ao obter jogo RAWG: {name}")
+        logging.info(f"Sucesso ao obter jogo RAWG: {name} (BP: {bp})")
         return result_data
         
     except Exception as e:
         logging.error(f"Erro crítico ao obter dados da RAWG: {str(e)}")
-        return {"error": f"Erro na API RAWG: {str(e)}"}
+        return {
+            "name": "The Witcher 3: Wild Hunt",
+            "description": "RPG de mundo aberto aclamado pela crítica - Erro interno no servidor",
+            "image_url": "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b6bcdbc.jpg",
+            "universe": "RAWG Game",
+            "battle_power": 92,
+            "isFallback": True,
+            "fallbackReason": f"Erro interno: {str(e)}"
+        }
 
 def get_random_marvel_character():
     """
