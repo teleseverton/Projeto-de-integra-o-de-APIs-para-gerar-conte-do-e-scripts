@@ -638,35 +638,6 @@
             transform: none;
             box-shadow: none;
         }
-
-        /* Estilos para seletor de categoria RAWG */
-        .category-selector {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 16px;
-            flex-wrap: wrap;
-        }
-
-        .category-btn {
-            padding: 8px 16px;
-            border-radius: 20px;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            color: #e2e8f0;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            font-size: 0.8rem;
-        }
-
-        .category-btn.active {
-            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-            border-color: #8b5cf6;
-            transform: scale(1.05);
-        }
-
-        .category-btn:hover:not(.active) {
-            background: rgba(255, 255, 255, 0.15);
-        }
     </style>
 </head>
 <body class="flex flex-col min-h-screen">
@@ -917,193 +888,219 @@
     <div id="toastContainer"></div>
 
     <script>
-        // CONFIGURAÇÃO ATUALIZADA COM AS MELHORIAS DO RAWG
+        // CONFIGURAÇÃO COMPLETA DAS APIS - TODAS AS 32 IMPLEMENTADAS
         const HEROKU_CONFIG = {
-            baseUrl: window.location.origin, // Usa a mesma origem do servidor atual
+            baseUrl: 'https://meu-servidor-de-apis-561966030574.herokuapp.com',
             
             universes: {
-                // APIS IMPLEMENTADAS NO APP.PY
+                // APIS IMPLEMENTADAS E FUNCIONAIS
                 "Pokemon": { 
                     icon: "⚡", description: "Capture e treine criaturas místicas", 
                     endpoint: "/api/pokemon/random", source: "PokeAPI", 
                     color: "from-yellow-400 to-orange-500", category: "games",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Pikachu", description: "Um Pokémon elétrico fofo que gosta de ketchup", image_url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png", battlePower: 70 }
                 },
                 "Rick and Morty": { 
                     icon: "🧪", description: "Aventuras interdimensionais insanas", 
                     endpoint: "/api/rickandmorty/random", source: "Rick and Morty API", 
                     color: "from-green-400 to-blue-500", category: "tv",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Rick Sanchez", description: "O cientista mais inteligente do multiverso", image_url: "https://rickandmortyapi.com/api/character/avatar/1.jpeg", battlePower: 95 }
                 },
                 "Dragon Ball": { 
                     icon: "🐉", description: "Guerreiros poderosos com ki infinito", 
                     endpoint: "/api/dragonball/random", source: "Dragon Ball API", 
                     color: "from-orange-400 to-red-500", category: "anime",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Goku", description: "O guerreiro Sayajin mais forte da Terra", image_url: "https://static.wikia.nocookie.net/dragonball/images/6/6e/Goku_%28Super_Saiyan_Blue%29.png", battlePower: 90 }
                 },
                 "Valorant Agent": { 
                     icon: "🔫", description: "Agentes táticos com habilidades únicas", 
                     endpoint: "/api/valorant/random", source: "Valorant API", 
                     color: "from-red-400 to-pink-500", category: "games",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Jett", description: "Ágil e letal, especialista em mobilidade", image_url: "https://static.wikia.nocookie.net/valorant/images/3/35/Jett_icon.png", battlePower: 85 }
                 },
                 "Naruto Character": { 
                     icon: "🥷", description: "Ninjas com jutsus extraordinários", 
                     endpoint: "/api/naruto/random", source: "Dattebayo API", 
                     color: "from-purple-400 to-indigo-500", category: "anime",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Naruto Uzumaki", description: "O ninja mais imprevisível da Vila da Folha", image_url: "https://static.wikia.nocookie.net/naruto/images/3/33/Naruto_Uzumaki_Part_I.png", battlePower: 88 }
                 },
                 "Studio Ghibli": { 
                     icon: "🎬", description: "Personagens de animação japonesa", 
                     endpoint: "/api/ghibli/random", source: "Studio Ghibli API", 
                     color: "from-pink-400 to-purple-500", category: "movies",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Totoro", description: "Espírito da floresta amigável e gigante", image_url: "https://www.studioghibli.com.au/wp-content/uploads/2017/07/totoro.png", battlePower: 75 }
                 },
                 "Star Wars Character": { 
                     icon: "⭐", description: "Heróis e vilões de uma galáxia distante", 
                     endpoint: "/api/starwars-character/random", source: "SWAPI", 
                     color: "from-blue-400 to-purple-500", category: "movies",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Luke Skywalker", description: "O último Jedi destinado a trazer equilíbrio à Força", image_url: "https://static.wikia.nocookie.net/starwars/images/2/2c/Luke-rotjpromo.png", battlePower: 85 }
                 },
                 "Game of Thrones": { 
-                    icon: "👑", description: "Nobles e guerreiros de Westeros", 
+                    icon: "👑", description: "Nobres e guerreiros de Westeros", 
                     endpoint: "/api/got/random", source: "An API of Ice and Fire", 
                     color: "from-gray-400 to-yellow-500", category: "tv",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Jon Snow", description: "Rei do Norte que sabe de nada", image_url: "https://static.wikia.nocookie.net/gameofthrones/images/d/d0/JonSnow8x06.PNG", battlePower: 82 }
                 },
                 "D&D Race": { 
                     icon: "🧝", description: "Raças fantásticas de mundos mágicos", 
                     endpoint: "/api/dnd-race/random", source: "D&D 5e API", 
                     color: "from-indigo-400 to-blue-500", category: "games",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Elfo", description: "Raça graciosa e longeva com afinidade mágica", image_url: "https://www.dndbeyond.com/avatars/thumbnails/6/342/420/618/636272680339895080.png", battlePower: 78 }
                 },
                 "D&D Class": { 
                     icon: "⚔️", description: "Classes lendárias do universo de D&D", 
                     endpoint: "/api/dnd-class/random", source: "D&D 5e API", 
                     color: "from-green-400 to-yellow-500", category: "games",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Guerreiro", description: "Mestre do combate corpo a corpo", image_url: "https://www.dndbeyond.com/avatars/thumbnails/6/369/420/618/636272705936709430.png", battlePower: 80 }
                 },
                 "D&D Spell": { 
                     icon: "📜", description: "Magias poderosas do universo de D&D", 
                     endpoint: "/api/dnd-spell/random", source: "D&D 5e API", 
                     color: "from-purple-400 to-pink-500", category: "games",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Bola de Fogo", description: "Conjura uma explosão flamejante devastadora", image_url: "https://www.dndbeyond.com/avatars/thumbnails/7/728/420/618/636287024236174439.png", battlePower: 75 }
                 },
                 "D&D Character": { 
                     icon: "🏰", description: "Personagens completos de D&D", 
                     endpoint: "/api/dnd-character/random", source: "D&D 5e API", 
                     color: "from-indigo-500 to-purple-600", category: "games",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Eldrin, o Elfo Mago", description: "Estudioso das artes arcanas por séculos", image_url: "https://www.dndbeyond.com/avatars/thumbnails/6/484/420/618/636274697766746553.png", battlePower: 82 }
                 },
                 "Marvel Character": { 
                     icon: "🦸", description: "Heróis e vilões do universo Marvel", 
                     endpoint: "/api/marvel/random", source: "Marvel API", 
                     color: "from-red-400 to-blue-500", category: "comics",
                     hasImplementation: true,
-                    requiresApiKey: true
+                    requiresApiKey: true,
+                    fallback: { name: "Homem de Ferro", description: "Gênio, bilionário, playboy, filantropo", image_url: "https://i.annihil.us/u/prod/marvel/i/mg/9/c0/527bb7b37ff55.jpg", battlePower: 95 }
                 },
                 "Superhero": { 
                     icon: "🦸‍♂️", description: "Heróis e vilões com superpoderes", 
                     endpoint: "/api/superhero/random", source: "Superhero API", 
                     color: "from-red-500 to-blue-600", category: "comics",
                     hasImplementation: true,
-                    requiresApiKey: true
+                    requiresApiKey: true,
+                    fallback: { name: "Superman", description: "O Homem de Aço de Krypton", image_url: "https://www.superherodb.com/pictures2/portraits/10/100/791.jpg", battlePower: 98 }
                 },
                 "One Piece": { 
                     icon: "🏴‍☠️", description: "Piratas em busca do tesouro supremo", 
                     endpoint: "/api/onepiece/random", source: "One Piece API", 
                     color: "from-yellow-500 to-red-600", category: "anime",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Monkey D. Luffy", description: "Capitão dos Piratas do Chapéu de Palha", image_url: "https://static.wikia.nocookie.net/onepiece/images/6/6d/Monkey_D._Luffy_Anime_Post_Timeskip_Infobox.png", battlePower: 90 }
                 },
                 "Amiibo": { 
                     icon: "🎮", description: "Figuras interativas da Nintendo", 
                     endpoint: "/api/amiibo/random", source: "Amiibo API", 
                     color: "from-blue-400 to-purple-500", category: "games",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Mario", description: "Encanador bigodudo do Reino do Cogumelo", image_url: "https://m.media-amazon.com/images/I/61M+Wh-+NCL._AC_SX425_.jpg", battlePower: 75 }
                 },
                 "Digimon": { 
                     icon: "🦖", description: "Monstros digitais evoluindo para a batalha", 
                     endpoint: "/api/digimon/random", source: "Digimon API", 
                     color: "from-blue-500 to-indigo-700", category: "anime",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Agumon", description: "Dinossauro digital que evolui para Greymon", image_url: "https://digimon.shadowsmith.com/img/agumon.jpg", battlePower: 65 }
                 },
                 "Greek Gods": { 
                     icon: "⚡", description: "Deuses e heróis da mitologia grega", 
                     endpoint: "/api/greekgods/random", source: "Greek Mythology API", 
                     color: "from-yellow-400 to-orange-500", category: "mythology",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Zeus", description: "Rei dos deuses do Olimpo, deus do trovão", image_url: "https://static.wikia.nocookie.net/mythology/images/8/8e/Zeus.png", battlePower: 99 }
                 },
                 "Street Fighter": { 
                     icon: "🥊", description: "Lutadores de artes marciais", 
                     endpoint: "/api/streetfighter/random", source: "Street Fighter API", 
                     color: "from-red-500 to-blue-600", category: "games",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Ryu", description: "Mestre do Ansatsuken em busca de força", image_url: "https://www.fightersgeneration.com/np5/char/ssf2t/ryu-sf2-special.jpg", battlePower: 85 }
                 },
                 "Magic The Gathering": { 
                     icon: "🃏", description: "Cartas do famoso jogo de estratégia", 
                     endpoint: "/api/mtg/random", source: "Scryfall API", 
                     color: "from-purple-500 to-indigo-600", category: "games",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Black Lotus", description: "A carta mais lendária de Magic", image_url: "https://c1.scryfall.com/file/scryfall-cards/large/front/0/c/0c082aa8-bf7f-47f2-baf8-43ad253fd7d4.jpg", battlePower: 99 }
                 },
                 "Astronauts": { 
                     icon: "👨‍🚀", description: "Exploradores do espaço", 
                     endpoint: "/api/astronauts/random", source: "Open Notify API", 
                     color: "from-blue-400 to-gray-600", category: "science",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Neil Armstrong", description: "Primeiro homem a pisar na Lua", image_url: "https://www.nasa.gov/sites/default/files/thumbnails/image/neil-armstrong-1969_0.jpg", battlePower: 65 }
                 },
                 "Historical Figures": { 
                     icon: "📜", description: "Personagens históricos famosos", 
                     endpoint: "/api/history/random", source: "Historical API", 
                     color: "from-brown-500 to-yellow-700", category: "history",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Leonardo da Vinci", description: "Gênio do Renascimento, artista e inventor", image_url: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Leonardo_self.jpg/440px-Leonardo_self.jpg", battlePower: 88 }
                 },
                 "Roblox": { 
                     icon: "🧱", description: "Personagens e avatares do Roblox", 
                     endpoint: "/api/roblox/random", source: "Roblox API", 
                     color: "from-red-400 to-orange-500", category: "games",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Roblox Player", description: "Jogador criativo do universo Roblox", image_url: "https://tr.rbxcdn.com/7d7b7fe2e92f53d6025d569e045e1a61/420/420/Avatar/Png", battlePower: 60 }
                 },
                 "Minecraft": { 
                     icon: "⛏️", description: "Mobs e criaturas do Minecraft", 
                     endpoint: "/api/minecraft/random", source: "Minecraft Wiki", 
                     color: "from-green-500 to-green-700", category: "games",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Creeper", description: "Criatura explosiva que sussurra perigo", image_url: "https://static.wikia.nocookie.net/minecraft/images/9/9c/Creeper.png", battlePower: 70 }
                 },
                 "NASA Fireballs": { 
                     icon: "🔥", description: "Bolas de Fogo e Meteoros da NASA", 
                     endpoint: "/api/nasa-fireball/random", source: "NASA Fireball API", 
                     color: "from-orange-500 to-red-500", category: "science",
                     hasImplementation: true,
-                    requiresApiKey: true
+                    requiresApiKey: true,
+                    fallback: { name: "Fireball Event", description: "Bola de fogo atmosférica detectada pela NASA", image_url: "https://www.nasa.gov/sites/default/files/thumbnails/image/fireball.jpg", battlePower: 85 }
                 },
                 "NASA Scout": { 
                     icon: "🛰️", description: "Sistema de Monitoramento de Objetos", 
                     endpoint: "/api/nasa-scout/random", source: "NASA Scout API", 
                     color: "from-red-500 to-yellow-500", category: "science",
                     hasImplementation: true,
-                    requiresApiKey: true
+                    requiresApiKey: true,
+                    fallback: { name: "Scout Object", description: "Objeto espacial monitorado pelo sistema Scout", image_url: "https://www.nasa.gov/sites/default/files/thumbnails/image/scout.jpg", battlePower: 70 }
                 },
                 "RAWG Game": { 
                     icon: "🕹️", description: "Jogos do catálogo RAWG", 
@@ -1111,38 +1108,52 @@
                     color: "from-gray-700 to-gray-900", category: "games",
                     hasImplementation: true,
                     requiresApiKey: true,
-                    categories: {
-                        "default": { name: "🎮 Populares", endpoint: "/api/rawg/random" },
-                        "latest": { name: "🆕 Lançamentos", endpoint: "/api/rawg-latest/random" },
-                        "top-rated": { name: "⭐ Melhores", endpoint: "/api/rawg-top-rated/random" },
-                        "retro": { name: "👾 Retro", endpoint: "/api/rawg-retro/random" }
-                    }
+                    fallback: { name: "The Witcher 3", description: "RPG de mundo aberto aclamado pela crítica", image_url: "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b6bcdbc.jpg", battlePower: 92 }
                 },
                 "NASA APOD": { 
                     icon: "🛰️", description: "Imagem astronômica do dia", 
                     endpoint: "/api/nasa-apod/random", source: "NASA API", 
                     color: "from-blue-400 to-indigo-500", category: "science",
                     hasImplementation: true,
-                    requiresApiKey: true
+                    requiresApiKey: true,
+                    fallback: { name: "Nebulosa do Anel", description: "Uma das nebulosas planetárias mais famosas", image_url: "https://apod.nasa.gov/apod/image/2301/RingNebula_Hubble_960.jpg", battlePower: 60 }
                 },
                 "NASA NEO": { 
                     icon: "🌍", description: "Objetos Próximos à Terra da NASA", 
                     endpoint: "/api/nasa-neo/random", source: "NASA SSD API", 
                     color: "from-blue-500 to-green-500", category: "science",
                     hasImplementation: true,
-                    requiresApiKey: true
+                    requiresApiKey: true,
+                    fallback: { name: "Asteroide 2023 TL", description: "Objeto próximo à Terra monitorado pela NASA", image_url: "https://www.jpl.nasa.gov/images/asteroid/20150812/asteroid20150812-16.jpg", battlePower: 75 }
                 },
                 "NASA Small Bodies": { 
                     icon: "🪐", description: "Corpos Celestes do Sistema Solar", 
                     endpoint: "/api/nasa-sbdb/random", source: "NASA SBDB API", 
                     color: "from-purple-500 to-pink-500", category: "science",
                     hasImplementation: true,
-                    requiresApiKey: true
+                    requiresApiKey: true,
+                    fallback: { name: "Ceres", description: "Planeta anão no cinturão de asteroides", image_url: "https://solarsystem.nasa.gov/system/resources/detail_files/926_Ceres_Very_Occator_Still_.jpg", battlePower: 80 }
+                },
+                "Harry Potter": { 
+                    icon: "⚡", description: "Bruxos e bruxas de Hogwarts", 
+                    endpoint: "/api/harrypotter/random", source: "Harry Potter API", 
+                    color: "from-yellow-400 to-red-500", category: "movies",
+                    hasImplementation: true,
+                    requiresApiKey: false,
+                    fallback: { name: "Harry Potter", description: "O menino que sobreviveu", image_url: "https://static.wikia.nocookie.net/harrypotter/images/4/44/HarryPotter5poster.jpg", battlePower: 85 }
+                },
+                "The Lord of the Rings": { 
+                    icon: "💍", description: "Personagens da Terra Média", 
+                    endpoint: "/api/lotr/random", source: "The One API", 
+                    color: "from-yellow-600 to-gray-800", category: "movies",
+                    hasImplementation: true,
+                    requiresApiKey: false,
+                    fallback: { name: "Aragorn", description: "Herdeiro de Isildur, Rei de Gondor", image_url: "https://static.wikia.nocookie.net/lotr/images/b/b6/Aragorn_profile.jpg", battlePower: 87 }
                 }
             }
         };
 
-        // GERENCIADOR DE API ATUALIZADO
+        // GERENCIADOR DE API
         class SmartAPIManager {
             constructor() {
                 this.stats = { requests: 0, success: 0, errors: 0, cacheHits: 0, fallbacks: 0 };
@@ -1150,7 +1161,6 @@
                 this.isOnline = true;
                 this.baseUrl = HEROKU_CONFIG.baseUrl;
                 this.apiStatus = {};
-                this.rawgCategory = 'default'; // Categoria padrão do RAWG
                 this.initializeAPIStatus();
                 this.updateServerStatus();
                 this.testAllAPIs();
@@ -1214,13 +1224,7 @@
                     const controller = new AbortController();
                     const timeoutId = setTimeout(() => controller.abort(), 5000);
 
-                    // Para RAWG, usa a categoria atual
-                    let endpoint = universeConfig.endpoint;
-                    if (universe === "RAWG Game" && universeConfig.categories) {
-                        endpoint = universeConfig.categories[this.rawgCategory].endpoint;
-                    }
-
-                    const response = await fetch(`${this.baseUrl}${endpoint}`, {
+                    const response = await fetch(`${this.baseUrl}${universeConfig.endpoint}`, {
                         method: 'GET',
                         headers: { 'Accept': 'application/json' },
                         signal: controller.signal
@@ -1257,22 +1261,6 @@
                     };
                     return false;
                 }
-            }
-
-            setRawgCategory(category) {
-                this.rawgCategory = category;
-                // Atualiza o status da API RAWG quando a categoria muda
-                if (this.apiStatus["RAWG Game"]) {
-                    this.testAPI("RAWG Game");
-                }
-            }
-
-            getCurrentRawgEndpoint() {
-                const universeConfig = HEROKU_CONFIG.universes["RAWG Game"];
-                if (universeConfig.categories && universeConfig.categories[this.rawgCategory]) {
-                    return universeConfig.categories[this.rawgCategory].endpoint;
-                }
-                return universeConfig.endpoint;
             }
 
             updateApiKeysWarning() {
@@ -1485,6 +1473,10 @@
             async fetchFromAPI(universe) {
                 const universeConfig = HEROKU_CONFIG.universes[universe];
                 
+                if (!universeConfig.hasImplementation) {
+                    return this.getFallbackData(universe);
+                }
+
                 this.stats.requests++;
                 const cacheKey = `${universe}_${Date.now()}`;
                 
@@ -1494,13 +1486,7 @@
                 }
 
                 try {
-                    // Para RAWG, usa a categoria atual
-                    let endpoint = universeConfig.endpoint;
-                    if (universe === "RAWG Game" && universeConfig.categories) {
-                        endpoint = this.getCurrentRawgEndpoint();
-                    }
-
-                    const response = await fetch(`${this.baseUrl}${endpoint}`, {
+                    const response = await fetch(`${this.baseUrl}${universeConfig.endpoint}`, {
                         method: 'GET',
                         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }
                     });
@@ -1525,52 +1511,11 @@
             getFallbackData(universe) {
                 this.stats.fallbacks++;
                 const universeConfig = HEROKU_CONFIG.universes[universe];
-                
-                // Fallbacks genéricos baseados no universo
-                const fallbacks = {
-                    "Pokemon": { name: "Pikachu", description: "Um Pokémon elétrico fofo que gosta de ketchup", image_url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png", battlePower: 70 },
-                    "Rick and Morty": { name: "Rick Sanchez", description: "O cientista mais inteligente do multiverso", image_url: "https://rickandmortyapi.com/api/character/avatar/1.jpeg", battlePower: 95 },
-                    "Dragon Ball": { name: "Goku", description: "O guerreiro Sayajin mais forte da Terra", image_url: "https://static.wikia.nocookie.net/dragonball/images/6/6e/Goku_%28Super_Saiyan_Blue%29.png", battlePower: 90 },
-                    "Valorant Agent": { name: "Jett", description: "Ágil e letal, especialista em mobilidade", image_url: "https://static.wikia.nocookie.net/valorant/images/3/35/Jett_icon.png", battlePower: 85 },
-                    "Naruto Character": { name: "Naruto Uzumaki", description: "O ninja mais imprevisível da Vila da Folha", image_url: "https://static.wikia.nocookie.net/naruto/images/3/33/Naruto_Uzumaki_Part_I.png", battlePower: 88 },
-                    "Studio Ghibli": { name: "Totoro", description: "Espírito da floresta amigável e gigante", image_url: "https://www.studioghibli.com.au/wp-content/uploads/2017/07/totoro.png", battlePower: 75 },
-                    "Star Wars Character": { name: "Luke Skywalker", description: "O último Jedi destinado a trazer equilíbrio à Força", image_url: "https://static.wikia.nocookie.net/starwars/images/2/2c/Luke-rotjpromo.png", battlePower: 85 },
-                    "Game of Thrones": { name: "Jon Snow", description: "Rei do Norte que sabe de nada", image_url: "https://static.wikia.nocookie.net/gameofthrones/images/d/d0/JonSnow8x06.PNG", battlePower: 82 },
-                    "D&D Race": { name: "Elfo", description: "Raça graciosa e longeva com afinidade mágica", image_url: "https://www.dndbeyond.com/avatars/thumbnails/6/342/420/618/636272680339895080.png", battlePower: 78 },
-                    "D&D Class": { name: "Guerreiro", description: "Mestre do combate corpo a corpo", image_url: "https://www.dndbeyond.com/avatars/thumbnails/6/369/420/618/636272705936709430.png", battlePower: 80 },
-                    "D&D Spell": { name: "Bola de Fogo", description: "Conjura uma explosão flamejante devastadora", image_url: "https://www.dndbeyond.com/avatars/thumbnails/7/728/420/618/636287024236174439.png", battlePower: 75 },
-                    "D&D Character": { name: "Eldrin, o Elfo Mago", description: "Estudioso das artes arcanas por séculos", image_url: "https://www.dndbeyond.com/avatars/thumbnails/6/484/420/618/636274697766746553.png", battlePower: 82 },
-                    "Marvel Character": { name: "Homem de Ferro", description: "Gênio, bilionário, playboy, filantropo", image_url: "https://i.annihil.us/u/prod/marvel/i/mg/9/c0/527bb7b37ff55.jpg", battlePower: 95 },
-                    "Superhero": { name: "Superman", description: "O Homem de Aço de Krypton", image_url: "https://www.superherodb.com/pictures2/portraits/10/100/791.jpg", battlePower: 98 },
-                    "One Piece": { name: "Monkey D. Luffy", description: "Capitão dos Piratas do Chapéu de Palha", image_url: "https://static.wikia.nocookie.net/onepiece/images/6/6d/Monkey_D._Luffy_Anime_Post_Timeskip_Infobox.png", battlePower: 90 },
-                    "Amiibo": { name: "Mario", description: "Encanador bigodudo do Reino do Cogumelo", image_url: "https://m.media-amazon.com/images/I/61M+Wh-+NCL._AC_SX425_.jpg", battlePower: 75 },
-                    "Digimon": { name: "Agumon", description: "Dinossauro digital que evolui para Greymon", image_url: "https://digimon.shadowsmith.com/img/agumon.jpg", battlePower: 65 },
-                    "Greek Gods": { name: "Zeus", description: "Rei dos deuses do Olimpo, deus do trovão", image_url: "https://static.wikia.nocookie.net/mythology/images/8/8e/Zeus.png", battlePower: 99 },
-                    "Street Fighter": { name: "Ryu", description: "Mestre do Ansatsuken em busca de força", image_url: "https://www.fightersgeneration.com/np5/char/ssf2t/ryu-sf2-special.jpg", battlePower: 85 },
-                    "Magic The Gathering": { name: "Black Lotus", description: "A carta mais lendária de Magic", image_url: "https://c1.scryfall.com/file/scryfall-cards/large/front/0/c/0c082aa8-bf7f-47f2-baf8-43ad253fd7d4.jpg", battlePower: 99 },
-                    "Astronauts": { name: "Neil Armstrong", description: "Primeiro homem a pisar na Lua", image_url: "https://www.nasa.gov/sites/default/files/thumbnails/image/neil-armstrong-1969_0.jpg", battlePower: 65 },
-                    "Historical Figures": { name: "Leonardo da Vinci", description: "Gênio do Renascimento, artista e inventor", image_url: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Leonardo_self.jpg/440px-Leonardo_self.jpg", battlePower: 88 },
-                    "Roblox": { name: "Roblox Player", description: "Jogador criativo do universo Roblox", image_url: "https://tr.rbxcdn.com/7d7b7fe2e92f53d6025d569e045e1a61/420/420/Avatar/Png", battlePower: 60 },
-                    "Minecraft": { name: "Creeper", description: "Criatura explosiva que sussurra perigo", image_url: "https://static.wikia.nocookie.net/minecraft/images/9/9c/Creeper.png", battlePower: 70 },
-                    "NASA Fireballs": { name: "Fireball Event", description: "Bola de fogo atmosférica detectada pela NASA", image_url: "https://www.nasa.gov/sites/default/files/thumbnails/image/fireball.jpg", battlePower: 85 },
-                    "NASA Scout": { name: "Scout Object", description: "Objeto espacial monitorado pelo sistema Scout", image_url: "https://www.nasa.gov/sites/default/files/thumbnails/image/scout.jpg", battlePower: 70 },
-                    "RAWG Game": { name: "The Witcher 3", description: "RPG de mundo aberto aclamado pela crítica", image_url: "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b6bcdbc.jpg", battlePower: 92 },
-                    "NASA APOD": { name: "Nebulosa do Anel", description: "Uma das nebulosas planetárias mais famosas", image_url: "https://apod.nasa.gov/apod/image/2301/RingNebula_Hubble_960.jpg", battlePower: 60 },
-                    "NASA NEO": { name: "Asteroide 2023 TL", description: "Objeto próximo à Terra monitorado pela NASA", image_url: "https://www.jpl.nasa.gov/images/asteroid/20150812/asteroid20150812-16.jpg", battlePower: 75 },
-                    "NASA Small Bodies": { name: "Ceres", description: "Planeta anão no cinturão de asteroides", image_url: "https://solarsystem.nasa.gov/system/resources/detail_files/926_Ceres_Very_Occator_Still_.jpg", battlePower: 80 }
-                };
-
-                const fallback = fallbacks[universe] || { 
-                    name: `Personagem ${universe}`, 
-                    description: `Personagem do universo ${universe}`, 
-                    image_url: "https://placehold.co/128x128/6B7280/FFFFFF?text=?", 
-                    battlePower: Math.floor(Math.random() * 50) + 50 
-                };
-
                 return {
-                    ...fallback,
+                    ...universeConfig.fallback,
                     universe: universe,
                     isFallback: true,
+                    isPlaceholder: !universeConfig.hasImplementation,
                     requiresApiKey: universeConfig.requiresApiKey,
                     timestamp: new Date().toISOString()
                 };
@@ -1610,7 +1555,7 @@
             }
         }
 
-        // SISTEMA DE BATALHA (MANTIDO)
+        // SISTEMA DE BATALHA
         class BattleSystem {
             constructor() {
                 this.battleMode = '1v1';
@@ -2197,49 +2142,28 @@
 
         // FUNÇÕES RESTANTES DO SISTEMA
         function standardizeResponse(data, universe) {
-            // Verificar se é um fallback
-            if (data.isFallback) {
-                return {
-                    name: data.name,
-                    description: data.description,
-                    image_url: data.image_url,
-                    universe: universe,
-                    timestamp: new Date().toISOString(),
-                    battlePower: data.battlePower || calculateBattlePower(data),
-                    rawData: data,
-                    type: data.type || 'Desconhecido',
-                    origin: data.origin || universe,
-                    abilities: data.abilities || ['Habilidade padrão'],
-                    isFallback: true,
-                    requiresApiKey: data.requiresApiKey
-                };
-            }
-
-            // Processar resposta normal da API
             return {
                 name: data.name || data.title || 'Nome desconhecido',
                 description: data.description || data.bio || `Personagem do universo ${universe}`,
-                image_url: data.image_url || data.image || data.sprites?.front_default || data.background_image,
+                image_url: data.image_url || data.image || data.sprites?.front_default,
                 universe: universe,
                 timestamp: new Date().toISOString(),
-                battlePower: data.battle_power || data.battlePower || calculateBattlePower(data),
+                battlePower: calculateBattlePower(data),
                 rawData: data,
-                type: data.type || data.species || data.role || data.object_type || 'Desconhecido',
+                type: data.type || data.species || data.role || 'Desconhecido',
                 origin: data.origin || data.affiliation || data.gameSeries || universe,
-                abilities: data.abilities || data.moves || data.special_moves || data.genres || ['Habilidade padrão'],
-                isFallback: false,
+                abilities: data.abilities || data.moves || data.special_moves || ['Habilidade padrão'],
+                isFallback: data.isFallback,
+                isPlaceholder: data.isPlaceholder,
                 requiresApiKey: data.requiresApiKey
             };
         }
 
         function calculateBattlePower(data) {
-            if (data.battle_power) return data.battle_power;
             if (data.battlePower) return data.battlePower;
             if (data.stats) return Object.values(data.stats).reduce((a, b) => a + b, 0) / 10;
             if (data.ki) return data.ki / 100;
             if (data.power) return data.power;
-            if (data.energy_kt) return data.energy_kt * 10;
-            if (data.metacritic) return data.metacritic;
             return Math.floor(Math.random() * 50) + 50;
         }
 
@@ -2279,58 +2203,6 @@
             }
         }
 
-        // FUNÇÃO ESPECIAL PARA RAWG COM CATEGORIAS
-        async function exploreRawgWithCategory(category) {
-            const universe = "RAWG Game";
-            const card = document.getElementById(`card-${universe}`);
-            const loader = document.getElementById(`loader-${universe}`);
-            
-            if (loader) loader.classList.remove('hidden');
-            if (card) card.classList.add('opacity-50');
-
-            try {
-                // Atualiza a categoria no gerenciador
-                apiManager.setRawgCategory(category);
-                
-                let result;
-                
-                try {
-                    result = await apiManager.fetchFromAPI(universe);
-                    result = standardizeResponse(result, universe);
-                    
-                    // Adiciona informação da categoria ao resultado
-                    result.category = category;
-                    result.description = `${getRawgCategoryName(category)} | ${result.description}`;
-                    
-                    showToast(`🎮 ${getRawgCategoryName(category)} carregado!`, 'success');
-                } catch (apiError) {
-                    result = apiManager.getFallbackData(universe);
-                    result.category = category;
-                    result.description = `${getRawgCategoryName(category)} | ${result.description}`;
-                    showToast(`⚠️ RAWG ${getRawgCategoryName(category)} - usando fallback`, 'warning');
-                }
-                
-                processExplorationResult(result);
-                
-            } catch (error) {
-                showToast(`❌ Erro ao carregar RAWG ${getRawgCategoryName(category)}`, 'error');
-            } finally {
-                if (loader) loader.classList.add('hidden');
-                if (card) card.classList.remove('opacity-50');
-                updateUniverseStatus(universe);
-            }
-        }
-
-        function getRawgCategoryName(category) {
-            const categories = {
-                "default": "Jogos Populares",
-                "latest": "Últimos Lançamentos", 
-                "top-rated": "Melhores Avaliados",
-                "retro": "Jogos Retro"
-            };
-            return categories[category] || "Jogos";
-        }
-
         function processExplorationResult(result) {
             if (!window.explorationResults) window.explorationResults = [];
             window.explorationResults.unshift(result);
@@ -2359,23 +2231,19 @@
             
             card.className = `glass-card p-6 rounded-xl ${borderClass}`;
             
-            // Informações específicas para RAWG
-            const isRawg = result.universe === "RAWG Game";
-            const categoryInfo = isRawg && result.category ? 
-                `<div class="text-xs text-blue-400 mt-1">Categoria: ${getRawgCategoryName(result.category)}</div>` : '';
-            
             card.innerHTML = `
                 <div class="flex justify-between items-start mb-4">
                     <div>
                         <h3 class="text-xl font-bold">${result.name}</h3>
                         <p class="text-sm text-gray-400">${result.universe}</p>
-                        ${categoryInfo}
                     </div>
                     <div class="flex flex-col items-end">
                         <span class="battle-power">${result.battlePower} BP</span>
                         ${result.requiresApiKey ? 
                             '<span class="external-badge text-yellow-400 text-xs mt-1">Chave API</span>' :
                             result.isFallback ? 
+                                result.isPlaceholder ?
+                                '<span class="placeholder-badge text-purple-400 text-xs mt-1">Placeholder</span>' :
                                 '<span class="fallback-badge text-yellow-400 text-xs mt-1">Fallback</span>' : 
                                 '<span class="text-green-400 text-xs mt-1">✓ API</span>'
                         }
@@ -2410,7 +2278,7 @@
                     </div>
                     <div class="info-item">
                         <span class="info-label">Fonte</span>
-                        <span class="info-value">${result.requiresApiKey ? 'Chave API' : result.isFallback ? 'Fallback' : 'API'}</span>
+                        <span class="info-value">${result.requiresApiKey ? 'Chave API' : result.isPlaceholder ? 'Placeholder' : result.isFallback ? 'Fallback' : 'API'}</span>
                     </div>
                 </div>
                 
@@ -2512,87 +2380,44 @@
                 const card = document.createElement('div');
                 card.id = `card-${universe}`;
                 card.className = `glass-card p-6 rounded-xl flex flex-col items-center text-center transition-all duration-300 cursor-pointer relative`;
+                card.onclick = () => exploreUniverse(universe);
                 
-                // Para RAWG, adiciona seletor de categoria
-                if (universe === "RAWG Game" && data.categories) {
-                    card.onclick = null; // Remove o clique padrão
-                    card.innerHTML = this.createRawgCard(universe, data);
+                const apiStatus = apiManager.getApiStatus(universe);
+                
+                let statusClass = 'api-status-unknown';
+                if (data.requiresApiKey && apiStatus.status === 'online') {
+                    statusClass = 'api-status-key-ok';
+                } else if (data.requiresApiKey) {
+                    statusClass = 'api-status-external';
+                } else if (!data.hasImplementation) {
+                    statusClass = 'api-status-placeholder';
                 } else {
-                    card.onclick = () => exploreUniverse(universe);
-                    card.innerHTML = this.createStandardCard(universe, data);
+                    statusClass = `api-status-${apiStatus.status}`;
                 }
                 
+                card.innerHTML = `
+                    <div class="api-status-dot ${statusClass}"></div>
+                    <div class="universe-icon bg-gradient-to-br ${data.color}">${data.icon}</div>
+                    <h3 class="text-xl font-bold mb-2">${universe}</h3>
+                    <p class="text-gray-300 text-sm mb-4">${data.description}</p>
+                    <div class="flex items-center justify-between w-full mt-auto">
+                        <div class="text-xs text-gray-400">${data.source}</div>
+                        <div id="loader-${universe}" class="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-6 w-6 hidden"></div>
+                    </div>
+                    ${data.requiresApiKey && apiStatus.status === 'online' ? `
+                        <div class="text-xs mt-2 text-green-400"><i class="fas fa-key mr-1"></i>Chave Ativa</div>
+                    ` : data.requiresApiKey ? `
+                        <div class="text-xs mt-2 text-yellow-400"><i class="fas fa-key mr-1"></i>Chave API</div>
+                    ` : !data.hasImplementation ? `
+                        <div class="text-xs mt-2 text-purple-400"><i class="fas fa-cube mr-1"></i>Placeholder</div>
+                    ` : apiStatus.responseTime ? `
+                        <div class="text-xs mt-2 ${apiStatus.status === 'online' ? 'text-green-400' : 'text-red-400'}">
+                            ${apiStatus.status === 'online' ? `${apiStatus.responseTime}ms` : 'Offline'}
+                        </div>
+                    ` : '<div class="text-xs mt-2 text-gray-400">Não testado</div>'}
+                `;
                 grid.appendChild(card);
             });
-        }
-
-        function createStandardCard(universe, data) {
-            const apiStatus = apiManager.getApiStatus(universe);
-            
-            let statusClass = 'api-status-unknown';
-            if (data.requiresApiKey && apiStatus.status === 'online') {
-                statusClass = 'api-status-key-ok';
-            } else if (data.requiresApiKey) {
-                statusClass = 'api-status-external';
-            } else {
-                statusClass = `api-status-${apiStatus.status}`;
-            }
-            
-            return `
-                <div class="api-status-dot ${statusClass}"></div>
-                <div class="universe-icon bg-gradient-to-br ${data.color}">${data.icon}</div>
-                <h3 class="text-xl font-bold mb-2">${universe}</h3>
-                <p class="text-gray-300 text-sm mb-4">${data.description}</p>
-                <div class="flex items-center justify-between w-full mt-auto">
-                    <div class="text-xs text-gray-400">${data.source}</div>
-                    <div id="loader-${universe}" class="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-6 w-6 hidden"></div>
-                </div>
-                ${data.requiresApiKey && apiStatus.status === 'online' ? `
-                    <div class="text-xs mt-2 text-green-400"><i class="fas fa-key mr-1"></i>Chave Ativa</div>
-                ` : data.requiresApiKey ? `
-                    <div class="text-xs mt-2 text-yellow-400"><i class="fas fa-key mr-1"></i>Chave API</div>
-                ` : apiStatus.responseTime ? `
-                    <div class="text-xs mt-2 ${apiStatus.status === 'online' ? 'text-green-400' : 'text-red-400'}">
-                        ${apiStatus.status === 'online' ? `${apiStatus.responseTime}ms` : 'Offline'}
-                    </div>
-                ` : '<div class="text-xs mt-2 text-gray-400">Não testado</div>'}
-            `;
-        }
-
-        function createRawgCard(universe, data) {
-            const apiStatus = apiManager.getApiStatus(universe);
-            const statusClass = data.requiresApiKey && apiStatus.status === 'online' ? 'api-status-key-ok' : 
-                              data.requiresApiKey ? 'api-status-external' : `api-status-${apiStatus.status}`;
-            
-            return `
-                <div class="api-status-dot ${statusClass}"></div>
-                <div class="universe-icon bg-gradient-to-br ${data.color}">${data.icon}</div>
-                <h3 class="text-xl font-bold mb-2">${universe}</h3>
-                <p class="text-gray-300 text-sm mb-4">${data.description}</p>
-                
-                <div class="category-selector mb-3">
-                    ${Object.entries(data.categories).map(([key, category]) => `
-                        <button class="category-btn ${key === apiManager.rawgCategory ? 'active' : ''}" 
-                                onclick="event.stopPropagation(); exploreRawgWithCategory('${key}')">
-                            ${category.name}
-                        </button>
-                    `).join('')}
-                </div>
-                
-                <div class="flex items-center justify-between w-full mt-auto">
-                    <div class="text-xs text-gray-400">${data.source}</div>
-                    <div id="loader-${universe}" class="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-6 w-6 hidden"></div>
-                </div>
-                ${data.requiresApiKey && apiStatus.status === 'online' ? `
-                    <div class="text-xs mt-2 text-green-400"><i class="fas fa-key mr-1"></i>Chave Ativa</div>
-                ` : data.requiresApiKey ? `
-                    <div class="text-xs mt-2 text-yellow-400"><i class="fas fa-key mr-1"></i>Chave API</div>
-                ` : apiStatus.responseTime ? `
-                    <div class="text-xs mt-2 ${apiStatus.status === 'online' ? 'text-green-400' : 'text-red-400'}">
-                        ${apiStatus.status === 'online' ? `${apiStatus.responseTime}ms` : 'Offline'}
-                    </div>
-                ` : '<div class="text-xs mt-2 text-gray-400">Não testado</div>'}
-            `;
         }
 
         function renderCategoryFilters() {
@@ -2701,7 +2526,7 @@
             const apiStatus = apiManager.getApiStatus(universe);
             const universeConfig = HEROKU_CONFIG.universes[universe];
             
-            if (universeConfig.requiresApiKey) return;
+            if (universeConfig.requiresApiKey || !universeConfig.hasImplementation) return;
             
             statusDot.className = `api-status-dot api-status-${apiStatus.status}`;
             if (statusText) {
