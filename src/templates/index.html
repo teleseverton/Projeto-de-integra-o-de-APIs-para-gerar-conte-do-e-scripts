@@ -1,16 +1,15 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nexus Battle Arena - Sistema RAWG Melhorado</title>
+    <title>Nexus Battle Arena - Sistema de Batalha</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        /* Estilos anteriores mantidos */
         body {
             font-family: 'Inter', sans-serif;
             background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
@@ -639,107 +638,6 @@
             transform: none;
             box-shadow: none;
         }
-
-        /* Estilos para seletor de categoria RAWG */
-        .category-selector {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 16px;
-            flex-wrap: wrap;
-        }
-
-        .category-btn {
-            padding: 8px 16px;
-            border-radius: 20px;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            color: #e2e8f0;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            font-size: 0.8rem;
-        }
-
-        .category-btn.active {
-            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-            border-color: #8b5cf6;
-            transform: scale(1.05);
-        }
-
-        .category-btn:hover:not(.active) {
-            background: rgba(255, 255, 255, 0.15);
-        }
-
-        /* Estilos específicos para RAWG */
-        .rawg-category-section {
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 12px;
-            padding: 16px;
-            margin-bottom: 16px;
-            border-left: 4px solid #8b5cf6;
-        }
-
-        .rawg-game-card {
-            background: rgba(255, 255, 255, 0.08);
-            border-radius: 12px;
-            padding: 16px;
-            margin-bottom: 16px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .rawg-meta-info {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 12px;
-            font-size: 0.8rem;
-            color: #9ca3af;
-        }
-
-        .rawg-rating {
-            background: rgba(16, 185, 129, 0.2);
-            color: #10b981;
-            padding: 4px 8px;
-            border-radius: 12px;
-            font-weight: 600;
-        }
-
-        .rawg-date {
-            background: rgba(59, 130, 246, 0.2);
-            color: #3b82f6;
-            padding: 4px 8px;
-            border-radius: 12px;
-            font-weight: 500;
-        }
-
-        .rawg-platforms {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 4px;
-            margin-top: 8px;
-        }
-
-        .rawg-platform {
-            background: rgba(139, 92, 246, 0.2);
-            color: #8b5cf6;
-            padding: 2px 6px;
-            border-radius: 8px;
-            font-size: 0.7rem;
-        }
-
-        .rawg-genres {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 4px;
-            margin-top: 8px;
-        }
-
-        .rawg-genre {
-            background: rgba(245, 158, 11, 0.2);
-            color: #f59e0b;
-            padding: 2px 6px;
-            border-radius: 8px;
-            font-size: 0.7rem;
-        }
     </style>
 </head>
 <body class="flex flex-col min-h-screen">
@@ -931,50 +829,6 @@
             </div>
         </section>
 
-        <!-- Sistema RAWG com Categorias -->
-        <section id="rawgSection" class="glass p-6 rounded-2xl mb-8">
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
-                <h2 class="text-2xl font-bold mb-4 md:mb-0">
-                    <i class="fas fa-gamepad text-green-400 mr-2"></i>Sistema RAWG com Categorias
-                </h2>
-                <div class="flex gap-3">
-                    <button id="exploreRawg" class="bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 text-white font-medium py-3 px-4 rounded-full transition-all flex items-center">
-                        <i class="fas fa-search mr-2"></i> Explorar Jogos
-                    </button>
-                </div>
-            </div>
-            
-            <!-- Seletor de Categoria RAWG -->
-            <div class="rawg-category-section">
-                <h3 class="text-xl font-bold mb-4">Categorias RAWG</h3>
-                <div class="category-selector">
-                    <button class="category-btn active" data-category="default" onclick="selectRawgCategory('default')">
-                        🎮 Jogos Populares
-                    </button>
-                    <button class="category-btn" data-category="latest" onclick="selectRawgCategory('latest')">
-                        🆕 Últimos Lançamentos
-                    </button>
-                    <button class="category-btn" data-category="top-rated" onclick="selectRawgCategory('top-rated')">
-                        ⭐ Melhores Avaliados
-                    </button>
-                    <button class="category-btn" data-category="retro" onclick="selectRawgCategory('retro')">
-                        👾 Jogos Retro
-                    </button>
-                </div>
-                <p class="text-sm text-gray-400 mt-2">
-                    Categoria atual: <span id="currentRawgCategory" class="text-green-400">Jogos Populares</span>
-                </p>
-            </div>
-            
-            <!-- Resultados RAWG -->
-            <div id="rawgResults" class="hidden">
-                <h3 class="text-xl font-bold mb-4">Jogos Encontrados</h3>
-                <div id="rawgResultsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <!-- Resultados RAWG serão mostrados aqui -->
-                </div>
-            </div>
-        </section>
-
         <!-- Explorar Universos -->
         <section class="glass p-6 rounded-2xl mb-8">
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
@@ -1034,193 +888,219 @@
     <div id="toastContainer"></div>
 
     <script>
-        // CONFIGURAÇÃO CORRIGIDA - 32 APIS COMPLETAS
+        // CONFIGURAÇÃO COMPLETA DAS APIS - TODAS AS 32 IMPLEMENTADAS
         const HEROKU_CONFIG = {
-            baseUrl: window.location.origin,
+            baseUrl: 'https://meu-servidor-de-apis-561966030574.herokuapp.com',
             
             universes: {
-                // APIS IMPLEMENTADAS E FUNCIONAIS - TOTAL 32
+                // APIS IMPLEMENTADAS E FUNCIONAIS
                 "Pokemon": { 
                     icon: "⚡", description: "Capture e treine criaturas místicas", 
                     endpoint: "/api/pokemon/random", source: "PokeAPI", 
                     color: "from-yellow-400 to-orange-500", category: "games",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Pikachu", description: "Um Pokémon elétrico fofo que gosta de ketchup", image_url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png", battlePower: 70 }
                 },
                 "Rick and Morty": { 
                     icon: "🧪", description: "Aventuras interdimensionais insanas", 
                     endpoint: "/api/rickandmorty/random", source: "Rick and Morty API", 
                     color: "from-green-400 to-blue-500", category: "tv",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Rick Sanchez", description: "O cientista mais inteligente do multiverso", image_url: "https://rickandmortyapi.com/api/character/avatar/1.jpeg", battlePower: 95 }
                 },
                 "Dragon Ball": { 
                     icon: "🐉", description: "Guerreiros poderosos com ki infinito", 
                     endpoint: "/api/dragonball/random", source: "Dragon Ball API", 
                     color: "from-orange-400 to-red-500", category: "anime",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Goku", description: "O guerreiro Sayajin mais forte da Terra", image_url: "https://static.wikia.nocookie.net/dragonball/images/6/6e/Goku_%28Super_Saiyan_Blue%29.png", battlePower: 90 }
                 },
                 "Valorant Agent": { 
                     icon: "🔫", description: "Agentes táticos com habilidades únicas", 
                     endpoint: "/api/valorant/random", source: "Valorant API", 
                     color: "from-red-400 to-pink-500", category: "games",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Jett", description: "Ágil e letal, especialista em mobilidade", image_url: "https://static.wikia.nocookie.net/valorant/images/3/35/Jett_icon.png", battlePower: 85 }
                 },
                 "Naruto Character": { 
                     icon: "🥷", description: "Ninjas com jutsus extraordinários", 
                     endpoint: "/api/naruto/random", source: "Dattebayo API", 
                     color: "from-purple-400 to-indigo-500", category: "anime",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Naruto Uzumaki", description: "O ninja mais imprevisível da Vila da Folha", image_url: "https://static.wikia.nocookie.net/naruto/images/3/33/Naruto_Uzumaki_Part_I.png", battlePower: 88 }
                 },
                 "Studio Ghibli": { 
                     icon: "🎬", description: "Personagens de animação japonesa", 
                     endpoint: "/api/ghibli/random", source: "Studio Ghibli API", 
                     color: "from-pink-400 to-purple-500", category: "movies",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Totoro", description: "Espírito da floresta amigável e gigante", image_url: "https://www.studioghibli.com.au/wp-content/uploads/2017/07/totoro.png", battlePower: 75 }
                 },
                 "Star Wars Character": { 
                     icon: "⭐", description: "Heróis e vilões de uma galáxia distante", 
                     endpoint: "/api/starwars-character/random", source: "SWAPI", 
                     color: "from-blue-400 to-purple-500", category: "movies",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Luke Skywalker", description: "O último Jedi destinado a trazer equilíbrio à Força", image_url: "https://static.wikia.nocookie.net/starwars/images/2/2c/Luke-rotjpromo.png", battlePower: 85 }
                 },
                 "Game of Thrones": { 
                     icon: "👑", description: "Nobres e guerreiros de Westeros", 
                     endpoint: "/api/got/random", source: "An API of Ice and Fire", 
                     color: "from-gray-400 to-yellow-500", category: "tv",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Jon Snow", description: "Rei do Norte que sabe de nada", image_url: "https://static.wikia.nocookie.net/gameofthrones/images/d/d0/JonSnow8x06.PNG", battlePower: 82 }
                 },
                 "D&D Race": { 
                     icon: "🧝", description: "Raças fantásticas de mundos mágicos", 
                     endpoint: "/api/dnd-race/random", source: "D&D 5e API", 
                     color: "from-indigo-400 to-blue-500", category: "games",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Elfo", description: "Raça graciosa e longeva com afinidade mágica", image_url: "https://www.dndbeyond.com/avatars/thumbnails/6/342/420/618/636272680339895080.png", battlePower: 78 }
                 },
                 "D&D Class": { 
                     icon: "⚔️", description: "Classes lendárias do universo de D&D", 
                     endpoint: "/api/dnd-class/random", source: "D&D 5e API", 
                     color: "from-green-400 to-yellow-500", category: "games",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Guerreiro", description: "Mestre do combate corpo a corpo", image_url: "https://www.dndbeyond.com/avatars/thumbnails/6/369/420/618/636272705936709430.png", battlePower: 80 }
                 },
                 "D&D Spell": { 
                     icon: "📜", description: "Magias poderosas do universo de D&D", 
                     endpoint: "/api/dnd-spell/random", source: "D&D 5e API", 
                     color: "from-purple-400 to-pink-500", category: "games",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Bola de Fogo", description: "Conjura uma explosão flamejante devastadora", image_url: "https://www.dndbeyond.com/avatars/thumbnails/7/728/420/618/636287024236174439.png", battlePower: 75 }
                 },
                 "D&D Character": { 
                     icon: "🏰", description: "Personagens completos de D&D", 
                     endpoint: "/api/dnd-character/random", source: "D&D 5e API", 
                     color: "from-indigo-500 to-purple-600", category: "games",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Eldrin, o Elfo Mago", description: "Estudioso das artes arcanas por séculos", image_url: "https://www.dndbeyond.com/avatars/thumbnails/6/484/420/618/636274697766746553.png", battlePower: 82 }
                 },
                 "Marvel Character": { 
                     icon: "🦸", description: "Heróis e vilões do universo Marvel", 
                     endpoint: "/api/marvel/random", source: "Marvel API", 
                     color: "from-red-400 to-blue-500", category: "comics",
                     hasImplementation: true,
-                    requiresApiKey: true
+                    requiresApiKey: true,
+                    fallback: { name: "Homem de Ferro", description: "Gênio, bilionário, playboy, filantropo", image_url: "https://i.annihil.us/u/prod/marvel/i/mg/9/c0/527bb7b37ff55.jpg", battlePower: 95 }
                 },
                 "Superhero": { 
                     icon: "🦸‍♂️", description: "Heróis e vilões com superpoderes", 
                     endpoint: "/api/superhero/random", source: "Superhero API", 
                     color: "from-red-500 to-blue-600", category: "comics",
                     hasImplementation: true,
-                    requiresApiKey: true
+                    requiresApiKey: true,
+                    fallback: { name: "Superman", description: "O Homem de Aço de Krypton", image_url: "https://www.superherodb.com/pictures2/portraits/10/100/791.jpg", battlePower: 98 }
                 },
                 "One Piece": { 
                     icon: "🏴‍☠️", description: "Piratas em busca do tesouro supremo", 
                     endpoint: "/api/onepiece/random", source: "One Piece API", 
                     color: "from-yellow-500 to-red-600", category: "anime",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Monkey D. Luffy", description: "Capitão dos Piratas do Chapéu de Palha", image_url: "https://static.wikia.nocookie.net/onepiece/images/6/6d/Monkey_D._Luffy_Anime_Post_Timeskip_Infobox.png", battlePower: 90 }
                 },
                 "Amiibo": { 
                     icon: "🎮", description: "Figuras interativas da Nintendo", 
                     endpoint: "/api/amiibo/random", source: "Amiibo API", 
                     color: "from-blue-400 to-purple-500", category: "games",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Mario", description: "Encanador bigodudo do Reino do Cogumelo", image_url: "https://m.media-amazon.com/images/I/61M+Wh-+NCL._AC_SX425_.jpg", battlePower: 75 }
                 },
                 "Digimon": { 
                     icon: "🦖", description: "Monstros digitais evoluindo para a batalha", 
                     endpoint: "/api/digimon/random", source: "Digimon API", 
                     color: "from-blue-500 to-indigo-700", category: "anime",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Agumon", description: "Dinossauro digital que evolui para Greymon", image_url: "https://digimon.shadowsmith.com/img/agumon.jpg", battlePower: 65 }
                 },
                 "Greek Gods": { 
                     icon: "⚡", description: "Deuses e heróis da mitologia grega", 
                     endpoint: "/api/greekgods/random", source: "Greek Mythology API", 
                     color: "from-yellow-400 to-orange-500", category: "mythology",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Zeus", description: "Rei dos deuses do Olimpo, deus do trovão", image_url: "https://static.wikia.nocookie.net/mythology/images/8/8e/Zeus.png", battlePower: 99 }
                 },
                 "Street Fighter": { 
                     icon: "🥊", description: "Lutadores de artes marciais", 
                     endpoint: "/api/streetfighter/random", source: "Street Fighter API", 
                     color: "from-red-500 to-blue-600", category: "games",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Ryu", description: "Mestre do Ansatsuken em busca de força", image_url: "https://www.fightersgeneration.com/np5/char/ssf2t/ryu-sf2-special.jpg", battlePower: 85 }
                 },
                 "Magic The Gathering": { 
                     icon: "🃏", description: "Cartas do famoso jogo de estratégia", 
                     endpoint: "/api/mtg/random", source: "Scryfall API", 
                     color: "from-purple-500 to-indigo-600", category: "games",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Black Lotus", description: "A carta mais lendária de Magic", image_url: "https://c1.scryfall.com/file/scryfall-cards/large/front/0/c/0c082aa8-bf7f-47f2-baf8-43ad253fd7d4.jpg", battlePower: 99 }
                 },
                 "Astronauts": { 
                     icon: "👨‍🚀", description: "Exploradores do espaço", 
                     endpoint: "/api/astronauts/random", source: "Open Notify API", 
                     color: "from-blue-400 to-gray-600", category: "science",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Neil Armstrong", description: "Primeiro homem a pisar na Lua", image_url: "https://www.nasa.gov/sites/default/files/thumbnails/image/neil-armstrong-1969_0.jpg", battlePower: 65 }
                 },
                 "Historical Figures": { 
                     icon: "📜", description: "Personagens históricos famosos", 
                     endpoint: "/api/history/random", source: "Historical API", 
                     color: "from-brown-500 to-yellow-700", category: "history",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Leonardo da Vinci", description: "Gênio do Renascimento, artista e inventor", image_url: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Leonardo_self.jpg/440px-Leonardo_self.jpg", battlePower: 88 }
                 },
                 "Roblox": { 
                     icon: "🧱", description: "Personagens e avatares do Roblox", 
                     endpoint: "/api/roblox/random", source: "Roblox API", 
                     color: "from-red-400 to-orange-500", category: "games",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Roblox Player", description: "Jogador criativo do universo Roblox", image_url: "https://tr.rbxcdn.com/7d7b7fe2e92f53d6025d569e045e1a61/420/420/Avatar/Png", battlePower: 60 }
                 },
                 "Minecraft": { 
                     icon: "⛏️", description: "Mobs e criaturas do Minecraft", 
                     endpoint: "/api/minecraft/random", source: "Minecraft Wiki", 
                     color: "from-green-500 to-green-700", category: "games",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Creeper", description: "Criatura explosiva que sussurra perigo", image_url: "https://static.wikia.nocookie.net/minecraft/images/9/9c/Creeper.png", battlePower: 70 }
                 },
                 "NASA Fireballs": { 
                     icon: "🔥", description: "Bolas de Fogo e Meteoros da NASA", 
                     endpoint: "/api/nasa-fireball/random", source: "NASA Fireball API", 
                     color: "from-orange-500 to-red-500", category: "science",
                     hasImplementation: true,
-                    requiresApiKey: true
+                    requiresApiKey: true,
+                    fallback: { name: "Fireball Event", description: "Bola de fogo atmosférica detectada pela NASA", image_url: "https://www.nasa.gov/sites/default/files/thumbnails/image/fireball.jpg", battlePower: 85 }
                 },
                 "NASA Scout": { 
                     icon: "🛰️", description: "Sistema de Monitoramento de Objetos", 
                     endpoint: "/api/nasa-scout/random", source: "NASA Scout API", 
                     color: "from-red-500 to-yellow-500", category: "science",
                     hasImplementation: true,
-                    requiresApiKey: true
+                    requiresApiKey: true,
+                    fallback: { name: "Scout Object", description: "Objeto espacial monitorado pelo sistema Scout", image_url: "https://www.nasa.gov/sites/default/files/thumbnails/image/scout.jpg", battlePower: 70 }
                 },
                 "RAWG Game": { 
                     icon: "🕹️", description: "Jogos do catálogo RAWG", 
@@ -1228,52 +1108,52 @@
                     color: "from-gray-700 to-gray-900", category: "games",
                     hasImplementation: true,
                     requiresApiKey: true,
-                    categories: {
-                        "default": { name: "🎮 Populares", endpoint: "/api/rawg/random" },
-                        "latest": { name: "🆕 Lançamentos", endpoint: "/api/rawg/random?category=latest" },
-                        "top-rated": { name: "⭐ Melhores", endpoint: "/api/rawg/random?category=top-rated" },
-                        "retro": { name: "👾 Retro", endpoint: "/api/rawg/random?category=retro" }
-                    }
+                    fallback: { name: "The Witcher 3", description: "RPG de mundo aberto aclamado pela crítica", image_url: "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b6bcdbc.jpg", battlePower: 92 }
                 },
                 "NASA APOD": { 
                     icon: "🛰️", description: "Imagem astronômica do dia", 
                     endpoint: "/api/nasa-apod/random", source: "NASA API", 
                     color: "from-blue-400 to-indigo-500", category: "science",
                     hasImplementation: true,
-                    requiresApiKey: true
+                    requiresApiKey: true,
+                    fallback: { name: "Nebulosa do Anel", description: "Uma das nebulosas planetárias mais famosas", image_url: "https://apod.nasa.gov/apod/image/2301/RingNebula_Hubble_960.jpg", battlePower: 60 }
                 },
                 "NASA NEO": { 
                     icon: "🌍", description: "Objetos Próximos à Terra da NASA", 
                     endpoint: "/api/nasa-neo/random", source: "NASA SSD API", 
                     color: "from-blue-500 to-green-500", category: "science",
                     hasImplementation: true,
-                    requiresApiKey: true
+                    requiresApiKey: true,
+                    fallback: { name: "Asteroide 2023 TL", description: "Objeto próximo à Terra monitorado pela NASA", image_url: "https://www.jpl.nasa.gov/images/asteroid/20150812/asteroid20150812-16.jpg", battlePower: 75 }
                 },
                 "NASA Small Bodies": { 
                     icon: "🪐", description: "Corpos Celestes do Sistema Solar", 
                     endpoint: "/api/nasa-sbdb/random", source: "NASA SBDB API", 
                     color: "from-purple-500 to-pink-500", category: "science",
                     hasImplementation: true,
-                    requiresApiKey: true
+                    requiresApiKey: true,
+                    fallback: { name: "Ceres", description: "Planeta anão no cinturão de asteroides", image_url: "https://solarsystem.nasa.gov/system/resources/detail_files/926_Ceres_Very_Occator_Still_.jpg", battlePower: 80 }
                 },
                 "Harry Potter": { 
                     icon: "⚡", description: "Bruxos e bruxas de Hogwarts", 
                     endpoint: "/api/harrypotter/random", source: "Harry Potter API", 
                     color: "from-yellow-400 to-red-500", category: "movies",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Harry Potter", description: "O menino que sobreviveu", image_url: "https://static.wikia.nocookie.net/harrypotter/images/4/44/HarryPotter5poster.jpg", battlePower: 85 }
                 },
                 "The Lord of the Rings": { 
                     icon: "💍", description: "Personagens da Terra Média", 
                     endpoint: "/api/lotr/random", source: "The One API", 
                     color: "from-yellow-600 to-gray-800", category: "movies",
                     hasImplementation: true,
-                    requiresApiKey: false
+                    requiresApiKey: false,
+                    fallback: { name: "Aragorn", description: "Herdeiro de Isildur, Rei de Gondor", image_url: "https://static.wikia.nocookie.net/lotr/images/b/b6/Aragorn_profile.jpg", battlePower: 87 }
                 }
             }
         };
 
-        // GERENCIADOR DE API CORRIGIDO
+        // GERENCIADOR DE API
         class SmartAPIManager {
             constructor() {
                 this.stats = { requests: 0, success: 0, errors: 0, cacheHits: 0, fallbacks: 0 };
@@ -1281,7 +1161,6 @@
                 this.isOnline = true;
                 this.baseUrl = HEROKU_CONFIG.baseUrl;
                 this.apiStatus = {};
-                this.rawgCategory = 'default';
                 this.initializeAPIStatus();
                 this.updateServerStatus();
                 this.testAllAPIs();
@@ -1345,13 +1224,7 @@
                     const controller = new AbortController();
                     const timeoutId = setTimeout(() => controller.abort(), 5000);
 
-                    let endpoint = universeConfig.endpoint;
-                    // Para RAWG, adiciona parâmetro de categoria
-                    if (universe === "RAWG Game" && this.rawgCategory !== 'default') {
-                        endpoint = `${endpoint}?category=${this.rawgCategory}`;
-                    }
-
-                    const response = await fetch(`${this.baseUrl}${endpoint}`, {
+                    const response = await fetch(`${this.baseUrl}${universeConfig.endpoint}`, {
                         method: 'GET',
                         headers: { 'Accept': 'application/json' },
                         signal: controller.signal
@@ -1388,23 +1261,6 @@
                     };
                     return false;
                 }
-            }
-
-            setRawgCategory(category) {
-                this.rawgCategory = category;
-                // Atualiza o status da API RAWG quando a categoria muda
-                if (this.apiStatus["RAWG Game"]) {
-                    this.testAPI("RAWG Game");
-                }
-            }
-
-            getCurrentRawgEndpoint() {
-                const universeConfig = HEROKU_CONFIG.universes["RAWG Game"];
-                let endpoint = universeConfig.endpoint;
-                if (this.rawgCategory !== 'default') {
-                    endpoint = `${endpoint}?category=${this.rawgCategory}`;
-                }
-                return endpoint;
             }
 
             updateApiKeysWarning() {
@@ -1617,13 +1473,12 @@
             async fetchFromAPI(universe) {
                 const universeConfig = HEROKU_CONFIG.universes[universe];
                 
-                this.stats.requests++;
-                
-                // Para RAWG, usa a categoria atual na cache key
-                let cacheKey = `${universe}_${Date.now()}`;
-                if (universe === "RAWG Game") {
-                    cacheKey = `rawg_${this.rawgCategory}_${Date.now()}`;
+                if (!universeConfig.hasImplementation) {
+                    return this.getFallbackData(universe);
                 }
+
+                this.stats.requests++;
+                const cacheKey = `${universe}_${Date.now()}`;
                 
                 if (this.cache.has(cacheKey)) {
                     this.stats.cacheHits++;
@@ -1631,13 +1486,7 @@
                 }
 
                 try {
-                    let endpoint = universeConfig.endpoint;
-                    // Para RAWG, adiciona parâmetro de categoria
-                    if (universe === "RAWG Game" && this.rawgCategory !== 'default') {
-                        endpoint = `${endpoint}?category=${this.rawgCategory}`;
-                    }
-
-                    const response = await fetch(`${this.baseUrl}${endpoint}`, {
+                    const response = await fetch(`${this.baseUrl}${universeConfig.endpoint}`, {
                         method: 'GET',
                         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }
                     });
@@ -1662,109 +1511,11 @@
             getFallbackData(universe) {
                 this.stats.fallbacks++;
                 const universeConfig = HEROKU_CONFIG.universes[universe];
-                
-                // Fallbacks específicos para cada categoria do RAWG
-                if (universe === "RAWG Game") {
-                    const rawgFallbacks = {
-                        "default": { 
-                            name: "The Witcher 3: Wild Hunt", 
-                            description: "RPG de mundo aberto aclamado pela crítica onde você é Geralt de Rivia, um caçador de monstros", 
-                            image_url: "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b6bcdbc.jpg", 
-                            battlePower: 92,
-                            released: "2015-05-19",
-                            rating: 4.8,
-                            platforms: ["PC", "PlayStation 4", "Xbox One", "Nintendo Switch"],
-                            genres: ["RPG", "Action", "Adventure"]
-                        },
-                        "latest": { 
-                            name: "Cyberpunk 2077: Phantom Liberty", 
-                            description: "RPG futurista em mundo aberto com expansão de espionagem", 
-                            image_url: "https://media.rawg.io/media/games/26d/26d4437715bee60138dab4a7c8c59c92.jpg", 
-                            battlePower: 78,
-                            released: "2023-09-26",
-                            rating: 4.2,
-                            platforms: ["PC", "PlayStation 5", "Xbox Series X/S"],
-                            genres: ["RPG", "Action", "Sci-fi"]
-                        },
-                        "top-rated": { 
-                            name: "The Legend of Zelda: Breath of the Wild", 
-                            description: "Aventura épica da Nintendo que redefine jogos de mundo aberto", 
-                            image_url: "https://media.rawg.io/media/games/cc1/cc196a5ad763955d6532cdba236f730c.jpg", 
-                            battlePower: 97,
-                            released: "2017-03-03",
-                            rating: 4.9,
-                            platforms: ["Nintendo Switch", "Wii U"],
-                            genres: ["Action", "Adventure", "RPG"]
-                        },
-                        "retro": { 
-                            name: "Super Mario World", 
-                            description: "Clássico da era SNES que definiu jogos de plataforma", 
-                            image_url: "https://media.rawg.io/media/screenshots/02c/02c8dc6b3d8d34cb8151646d27cbf2f5.jpg", 
-                            battlePower: 85,
-                            released: "1990-11-21",
-                            rating: 4.7,
-                            platforms: ["SNES", "Game Boy Advance"],
-                            genres: ["Platformer", "Adventure"]
-                        }
-                    };
-                    
-                    const fallback = rawgFallbacks[this.rawgCategory] || rawgFallbacks["default"];
-                    return {
-                        ...fallback,
-                        universe: universe,
-                        isFallback: true,
-                        requiresApiKey: true,
-                        category: this.rawgCategory,
-                        timestamp: new Date().toISOString()
-                    };
-                }
-
-                // Fallbacks genéricos para outras APIs
-                const fallbacks = {
-                    "Pokemon": { name: "Pikachu", description: "Um Pokémon elétrico fofo que gosta de ketchup", image_url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png", battlePower: 70 },
-                    "Rick and Morty": { name: "Rick Sanchez", description: "O cientista mais inteligente do multiverso", image_url: "https://rickandmortyapi.com/api/character/avatar/1.jpeg", battlePower: 95 },
-                    "Dragon Ball": { name: "Goku", description: "O guerreiro Sayajin mais forte da Terra", image_url: "https://static.wikia.nocookie.net/dragonball/images/6/6e/Goku_%28Super_Saiyan_Blue%29.png", battlePower: 90 },
-                    "Valorant Agent": { name: "Jett", description: "Ágil e letal, especialista em mobilidade", image_url: "https://static.wikia.nocookie.net/valorant/images/3/35/Jett_icon.png", battlePower: 85 },
-                    "Naruto Character": { name: "Naruto Uzumaki", description: "O ninja mais imprevisível da Vila da Folha", image_url: "https://static.wikia.nocookie.net/naruto/images/3/33/Naruto_Uzumaki_Part_I.png", battlePower: 88 },
-                    "Studio Ghibli": { name: "Totoro", description: "Espírito da floresta amigável e gigante", image_url: "https://www.studioghibli.com.au/wp-content/uploads/2017/07/totoro.png", battlePower: 75 },
-                    "Star Wars Character": { name: "Luke Skywalker", description: "O último Jedi destinado a trazer equilíbrio à Força", image_url: "https://static.wikia.nocookie.net/starwars/images/2/2c/Luke-rotjpromo.png", battlePower: 85 },
-                    "Game of Thrones": { name: "Jon Snow", description: "Rei do Norte que sabe de nada", image_url: "https://static.wikia.nocookie.net/gameofthrones/images/d/d0/JonSnow8x06.PNG", battlePower: 82 },
-                    "D&D Race": { name: "Elfo", description: "Raça graciosa e longeva com afinidade mágica", image_url: "https://www.dndbeyond.com/avatars/thumbnails/6/342/420/618/636272680339895080.png", battlePower: 78 },
-                    "D&D Class": { name: "Guerreiro", description: "Mestre do combate corpo a corpo", image_url: "https://www.dndbeyond.com/avatars/thumbnails/6/369/420/618/636272705936709430.png", battlePower: 80 },
-                    "D&D Spell": { name: "Bola de Fogo", description: "Conjura uma explosão flamejante devastadora", image_url: "https://www.dndbeyond.com/avatars/thumbnails/7/728/420/618/636287024236174439.png", battlePower: 75 },
-                    "D&D Character": { name: "Eldrin, o Elfo Mago", description: "Estudioso das artes arcanas por séculos", image_url: "https://www.dndbeyond.com/avatars/thumbnails/6/484/420/618/636274697766746553.png", battlePower: 82 },
-                    "Marvel Character": { name: "Homem de Ferro", description: "Gênio, bilionário, playboy, filantropo", image_url: "https://i.annihil.us/u/prod/marvel/i/mg/9/c0/527bb7b37ff55.jpg", battlePower: 95 },
-                    "Superhero": { name: "Superman", description: "O Homem de Aço de Krypton", image_url: "https://www.superherodb.com/pictures2/portraits/10/100/791.jpg", battlePower: 98 },
-                    "One Piece": { name: "Monkey D. Luffy", description: "Capitão dos Piratas do Chapéu de Palha", image_url: "https://static.wikia.nocookie.net/onepiece/images/6/6d/Monkey_D._Luffy_Anime_Post_Timeskip_Infobox.png", battlePower: 90 },
-                    "Amiibo": { name: "Mario", description: "Encanador bigodudo do Reino do Cogumelo", image_url: "https://m.media-amazon.com/images/I/61M+Wh-+NCL._AC_SX425_.jpg", battlePower: 75 },
-                    "Digimon": { name: "Agumon", description: "Dinossauro digital que evolui para Greymon", image_url: "https://digimon.shadowsmith.com/img/agumon.jpg", battlePower: 65 },
-                    "Greek Gods": { name: "Zeus", description: "Rei dos deuses do Olimpo, deus do trovão", image_url: "https://static.wikia.nocookie.net/mythology/images/8/8e/Zeus.png", battlePower: 99 },
-                    "Street Fighter": { name: "Ryu", description: "Mestre do Ansatsuken em busca de força", image_url: "https://www.fightersgeneration.com/np5/char/ssf2t/ryu-sf2-special.jpg", battlePower: 85 },
-                    "Magic The Gathering": { name: "Black Lotus", description: "A carta mais lendária de Magic", image_url: "https://c1.scryfall.com/file/scryfall-cards/large/front/0/c/0c082aa8-bf7f-47f2-baf8-43ad253fd7d4.jpg", battlePower: 99 },
-                    "Astronauts": { name: "Neil Armstrong", description: "Primeiro homem a pisar na Lua", image_url: "https://www.nasa.gov/sites/default/files/thumbnails/image/neil-armstrong-1969_0.jpg", battlePower: 65 },
-                    "Historical Figures": { name: "Leonardo da Vinci", description: "Gênio do Renascimento, artista e inventor", image_url: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Leonardo_self.jpg/440px-Leonardo_self.jpg", battlePower: 88 },
-                    "Roblox": { name: "Roblox Player", description: "Jogador criativo do universo Roblox", image_url: "https://tr.rbxcdn.com/7d7b7fe2e92f53d6025d569e045e1a61/420/420/Avatar/Png", battlePower: 60 },
-                    "Minecraft": { name: "Creeper", description: "Criatura explosiva que sussurra perigo", image_url: "https://static.wikia.nocookie.net/minecraft/images/9/9c/Creeper.png", battlePower: 70 },
-                    "NASA Fireballs": { name: "Fireball Event", description: "Bola de fogo atmosférica detectada pela NASA", image_url: "https://www.nasa.gov/sites/default/files/thumbnails/image/fireball.jpg", battlePower: 85 },
-                    "NASA Scout": { name: "Scout Object", description: "Objeto espacial monitorado pelo sistema Scout", image_url: "https://www.nasa.gov/sites/default/files/thumbnails/image/scout.jpg", battlePower: 70 },
-                    "NASA APOD": { name: "Nebulosa do Anel", description: "Uma das nebulosas planetárias mais famosas", image_url: "https://apod.nasa.gov/apod/image/2301/RingNebula_Hubble_960.jpg", battlePower: 60 },
-                    "NASA NEO": { name: "Asteroide 2023 TL", description: "Objeto próximo à Terra monitorado pela NASA", image_url: "https://www.jpl.nasa.gov/images/asteroid/20150812/asteroid20150812-16.jpg", battlePower: 75 },
-                    "NASA Small Bodies": { name: "Ceres", description: "Planeta anão no cinturão de asteroides", image_url: "https://solarsystem.nasa.gov/system/resources/detail_files/926_Ceres_Very_Occator_Still_.jpg", battlePower: 80 },
-                    "Harry Potter": { name: "Harry Potter", description: "O menino que sobreviveu", image_url: "https://static.wikia.nocookie.net/harrypotter/images/4/44/HarryPotter5poster.jpg", battlePower: 85 },
-                    "The Lord of the Rings": { name: "Aragorn", description: "Herdeiro de Isildur, Rei de Gondor", image_url: "https://static.wikia.nocookie.net/lotr/images/b/b6/Aragorn_profile.jpg", battlePower: 87 }
-                };
-
-                const fallback = fallbacks[universe] || { 
-                    name: `Personagem ${universe}`, 
-                    description: `Personagem do universo ${universe}`, 
-                    image_url: "https://placehold.co/128x128/6B7280/FFFFFF?text=?", 
-                    battlePower: Math.floor(Math.random() * 50) + 50 
-                };
-
                 return {
-                    ...fallback,
+                    ...universeConfig.fallback,
                     universe: universe,
                     isFallback: true,
+                    isPlaceholder: !universeConfig.hasImplementation,
                     requiresApiKey: universeConfig.requiresApiKey,
                     timestamp: new Date().toISOString()
                 };
@@ -2391,503 +2142,31 @@
 
         // FUNÇÕES RESTANTES DO SISTEMA
         function standardizeResponse(data, universe) {
-            // Verificar se é um fallback
-            if (data.isFallback) {
-                return {
-                    name: data.name,
-                    description: data.description,
-                    image_url: data.image_url,
-                    universe: universe,
-                    timestamp: new Date().toISOString(),
-                    battlePower: data.battlePower || calculateBattlePower(data),
-                    rawData: data,
-                    type: data.type || 'Desconhecido',
-                    origin: data.origin || universe,
-                    abilities: data.abilities || ['Habilidade padrão'],
-                    isFallback: true,
-                    requiresApiKey: data.requiresApiKey,
-                    category: data.category || null,
-                    // Campos específicos para RAWG
-                    released: data.released,
-                    rating: data.rating,
-                    platforms: data.platforms,
-                    genres: data.genres
-                };
-            }
-
-            // Processar resposta normal da API
             return {
                 name: data.name || data.title || 'Nome desconhecido',
                 description: data.description || data.bio || `Personagem do universo ${universe}`,
-                image_url: data.image_url || data.image || data.sprites?.front_default || data.background_image,
+                image_url: data.image_url || data.image || data.sprites?.front_default,
                 universe: universe,
                 timestamp: new Date().toISOString(),
-                battlePower: data.battle_power || data.battlePower || calculateBattlePower(data),
+                battlePower: calculateBattlePower(data),
                 rawData: data,
-                type: data.type || data.species || data.role || data.object_type || 'Desconhecido',
+                type: data.type || data.species || data.role || 'Desconhecido',
                 origin: data.origin || data.affiliation || data.gameSeries || universe,
-                abilities: data.abilities || data.moves || data.special_moves || data.genres || ['Habilidade padrão'],
-                isFallback: false,
-                requiresApiKey: data.requiresApiKey,
-                category: data.category || null,
-                // Campos específicos para RAWG
-                released: data.released || data.release_date,
-                rating: data.rating || data.metacritic,
-                platforms: data.platforms || (data.parent_platforms ? data.parent_platforms.map(p => p.platform.name) : []),
-                genres: data.genres || (data.genres ? data.genres.map(g => g.name) : [])
+                abilities: data.abilities || data.moves || data.special_moves || ['Habilidade padrão'],
+                isFallback: data.isFallback,
+                isPlaceholder: data.isPlaceholder,
+                requiresApiKey: data.requiresApiKey
             };
         }
 
         function calculateBattlePower(data) {
-            if (data.battle_power) return data.battle_power;
             if (data.battlePower) return data.battlePower;
             if (data.stats) return Object.values(data.stats).reduce((a, b) => a + b, 0) / 10;
             if (data.ki) return data.ki / 100;
             if (data.power) return data.power;
-            if (data.energy_kt) return data.energy_kt * 10;
-            if (data.metacritic) return data.metacritic;
-            if (data.rating) return data.rating * 20;
             return Math.floor(Math.random() * 50) + 50;
         }
 
-        // FUNÇÕES DE UTILIDADE
-        function showToast(message, type = 'info') {
-            const toastContainer = document.getElementById('toastContainer');
-            const toast = document.createElement('div');
-            toast.className = `toast ${type}`;
-            toast.textContent = message;
-            
-            toastContainer.appendChild(toast);
-            
-            setTimeout(() => {
-                toast.classList.add('show');
-            }, 100);
-            
-            setTimeout(() => {
-                toast.classList.remove('show');
-                setTimeout(() => {
-                    toast.remove();
-                }, 300);
-            }, 4000);
-        }
-
-        function updateUniverseStatus(universe) {
-            // Implementação para atualizar o status visual de um universo
-            const status = apiManager.getApiStatus(universe);
-            const card = document.getElementById(`card-${universe}`);
-            if (card) {
-                const statusDot = card.querySelector('.api-status-dot');
-                if (statusDot) {
-                    statusDot.className = `api-status-dot api-status-${status.status}`;
-                }
-            }
-        }
-
-        function clearResults() {
-            window.explorationResults = [];
-            document.getElementById('resultsContainer').innerHTML = '';
-            document.getElementById('resultsSection').classList.add('hidden');
-            showToast('🗑️ Resultados limpos!', 'info');
-        }
-
-        function updateResultsCount() {
-            const count = window.explorationResults ? window.explorationResults.length : 0;
-            document.getElementById('resultsCount').textContent = `(${count})`;
-        }
-
-        function showExplorationResult(result) {
-            const container = document.getElementById('resultsContainer');
-            const formattedJson = JSON.stringify(result.rawData, null, 2);
-            
-            let borderClass = 'border-l-4 border-green-500';
-            if (result.requiresApiKey) {
-                borderClass = 'border-l-4 border-yellow-500';
-            }
-            if (result.isFallback) {
-                borderClass = 'border-l-4 border-purple-500';
-            }
-            
-            const card = document.createElement('div');
-            card.className = `glass-card p-6 rounded-xl ${borderClass}`;
-            card.innerHTML = `
-                <div class="flex justify-between items-start mb-4">
-                    <div>
-                        <h3 class="text-xl font-bold">${result.name}</h3>
-                        <div class="flex items-center gap-2 mt-1">
-                            <span class="text-sm text-gray-400">${result.universe}</span>
-                            ${result.isFallback ? '<span class="fallback-badge">Fallback</span>' : ''}
-                            ${result.requiresApiKey ? '<span class="external-badge">API Key</span>' : ''}
-                            <span class="battle-power">${result.battlePower} BP</span>
-                        </div>
-                    </div>
-                    <div class="flex gap-2">
-                        <button onclick="addToTeam1(this)" class="copy-btn action-btn" data-character='${JSON.stringify(result).replace(/'/g, "\\'")}'>
-                            <i class="fas fa-user-plus"></i> Time 1
-                        </button>
-                        <button onclick="addToTeam2(this)" class="copy-btn action-btn" data-character='${JSON.stringify(result).replace(/'/g, "\\'")}'>
-                            <i class="fas fa-user-plus"></i> Time 2
-                        </button>
-                    </div>
-                </div>
-                
-                <div class="image-container">
-                    ${result.image_url ? `
-                        <img src="${result.image_url}" alt="${result.name}" 
-                             onerror="this.src='https://placehold.co/128x128/6B7280/FFFFFF?text=?'">
-                    ` : `
-                        <div class="w-full h-full bg-gray-700 flex items-center justify-center rounded">
-                            <i class="fas fa-user text-gray-400 text-4xl"></i>
-                        </div>
-                    `}
-                </div>
-                
-                <p class="text-gray-300 mb-4">${result.description}</p>
-                
-                <div class="info-grid">
-                    <div class="info-item">
-                        <span class="info-label">Tipo</span>
-                        <span class="info-value">${result.type}</span>
-                    </div>
-                    <div class="info-item">
-                        <span class="info-label">Origem</span>
-                        <span class="info-value">${result.origin}</span>
-                    </div>
-                    <div class="info-item">
-                        <span class="info-label">Battle Power</span>
-                        <span class="info-value">${result.battlePower}</span>
-                    </div>
-                    <div class="info-item">
-                        <span class="info-label">Status</span>
-                        <span class="info-value">${result.isFallback ? 'Fallback' : 'API Real'}</span>
-                    </div>
-                </div>
-                
-                ${result.released ? `
-                <div class="info-grid">
-                    <div class="info-item">
-                        <span class="info-label">Lançamento</span>
-                        <span class="info-value">${formatDate(result.released)}</span>
-                    </div>
-                    <div class="info-item">
-                        <span class="info-label">Avaliação</span>
-                        <span class="info-value">${result.rating ? result.rating + '/5' : 'N/A'}</span>
-                    </div>
-                </div>
-                ` : ''}
-                
-                ${result.platforms && result.platforms.length > 0 ? `
-                <div class="mb-4">
-                    <span class="info-label">Plataformas</span>
-                    <div class="rawg-platforms">
-                        ${result.platforms.slice(0, 3).map(platform => `
-                            <span class="rawg-platform">${platform}</span>
-                        `).join('')}
-                        ${result.platforms.length > 3 ? `<span class="rawg-platform">+${result.platforms.length - 3}</span>` : ''}
-                    </div>
-                </div>
-                ` : ''}
-                
-                ${result.genres && result.genres.length > 0 ? `
-                <div class="mb-4">
-                    <span class="info-label">Gêneros</span>
-                    <div class="rawg-genres">
-                        ${result.genres.slice(0, 3).map(genre => `
-                            <span class="rawg-genre">${genre}</span>
-                        `).join('')}
-                        ${result.genres.length > 3 ? `<span class="rawg-genre">+${result.genres.length - 3}</span>` : ''}
-                    </div>
-                </div>
-                ` : ''}
-                
-                <div class="json-section">
-                    <div class="json-header">
-                        <span class="text-sm font-bold">Dados JSON</span>
-                        <button onclick="copyToClipboard(this)" class="copy-btn action-btn" data-json='${formattedJson.replace(/'/g, "\\'")}'>
-                            <i class="fas fa-copy"></i> Copiar
-                        </button>
-                    </div>
-                    <div class="json-viewer">${formattedJson}</div>
-                </div>
-            `;
-            
-            container.insertBefore(card, container.firstChild);
-            
-            // Limitar a 12 resultados
-            if (container.children.length > 12) {
-                container.removeChild(container.lastChild);
-            }
-        }
-
-        function formatDate(dateString) {
-            if (!dateString) return 'N/A';
-            try {
-                const date = new Date(dateString);
-                return date.toLocaleDateString('pt-BR');
-            } catch (e) {
-                return dateString;
-            }
-        }
-
-        function addToTeam1(button) {
-            const characterData = JSON.parse(button.getAttribute('data-character'));
-            const success = battleSystem.addCombatant(characterData, 1);
-            if (success) {
-                showToast(`✅ ${characterData.name} adicionado ao Time 1!`, 'success');
-                toggleBattleMode();
-            }
-        }
-
-        function addToTeam2(button) {
-            const characterData = JSON.parse(button.getAttribute('data-character'));
-            const success = battleSystem.addCombatant(characterData, 2);
-            if (success) {
-                showToast(`✅ ${characterData.name} adicionado ao Time 2!`, 'success');
-                toggleBattleMode();
-            }
-        }
-
-        function copyToClipboard(button) {
-            const json = button.getAttribute('data-json');
-            navigator.clipboard.writeText(json).then(() => {
-                showToast('✅ JSON copiado para a área de transferência!', 'success');
-            });
-        }
-
-        // FUNÇÕES ESPECÍFICAS DO RAWG
-        function selectRawgCategory(category) {
-            // Atualizar botões ativos
-            document.querySelectorAll('.category-btn').forEach(btn => {
-                btn.classList.remove('active');
-            });
-            document.querySelector(`[data-category="${category}"]`).classList.add('active');
-            
-            // Atualizar categoria no gerenciador de API
-            apiManager.setRawgCategory(category);
-            
-            // Atualizar texto da categoria atual
-            const categoryNames = {
-                'default': 'Jogos Populares',
-                'latest': 'Últimos Lançamentos',
-                'top-rated': 'Melhores Avaliados',
-                'retro': 'Jogos Retro'
-            };
-            document.getElementById('currentRawgCategory').textContent = categoryNames[category];
-            
-            showToast(`🎮 Categoria RAWG alterada para: ${categoryNames[category]}`, 'info');
-        }
-
-        async function exploreRawg() {
-            try {
-                showToast('🔍 Explorando jogos RAWG...', 'info');
-                
-                const result = await apiManager.fetchFromAPI("RAWG Game");
-                const standardized = standardizeResponse(result, "RAWG Game");
-                
-                // Mostrar resultados na seção RAWG
-                showRawgResult(standardized);
-                
-            } catch (error) {
-                showToast('❌ Erro ao buscar jogos RAWG', 'error');
-                // Usar fallback
-                const fallback = apiManager.getFallbackData("RAWG Game");
-                showRawgResult(fallback);
-            }
-        }
-
-        function showRawgResult(result) {
-            const container = document.getElementById('rawgResultsContainer');
-            const formattedJson = JSON.stringify(result.rawData, null, 2);
-            
-            const card = document.createElement('div');
-            card.className = 'rawg-game-card';
-            card.innerHTML = `
-                <div class="flex justify-between items-start mb-4">
-                    <div>
-                        <h3 class="text-xl font-bold">${result.name}</h3>
-                        <div class="flex items-center gap-2 mt-1">
-                            <span class="text-sm text-gray-400">RAWG Games</span>
-                            ${result.isFallback ? '<span class="fallback-badge">Fallback</span>' : ''}
-                            <span class="battle-power">${result.battlePower} BP</span>
-                        </div>
-                    </div>
-                    <div class="flex gap-2">
-                        <button onclick="addToTeam1(this)" class="copy-btn action-btn" data-character='${JSON.stringify(result).replace(/'/g, "\\'")}'>
-                            <i class="fas fa-user-plus"></i> Time 1
-                        </button>
-                        <button onclick="addToTeam2(this)" class="copy-btn action-btn" data-character='${JSON.stringify(result).replace(/'/g, "\\'")}'>
-                            <i class="fas fa-user-plus"></i> Time 2
-                        </button>
-                    </div>
-                </div>
-                
-                <div class="image-container">
-                    ${result.image_url ? `
-                        <img src="${result.image_url}" alt="${result.name}" 
-                             onerror="this.src='https://placehold.co/128x128/6B7280/FFFFFF?text=?'">
-                    ` : `
-                        <div class="w-full h-full bg-gray-700 flex items-center justify-center rounded">
-                            <i class="fas fa-gamepad text-gray-400 text-4xl"></i>
-                        </div>
-                    `}
-                </div>
-                
-                <p class="text-gray-300 mb-4">${result.description}</p>
-                
-                <div class="rawg-meta-info">
-                    ${result.released ? `
-                        <div class="rawg-date">
-                            <i class="fas fa-calendar-alt mr-1"></i>
-                            ${formatDate(result.released)}
-                        </div>
-                    ` : ''}
-                    
-                    ${result.rating ? `
-                        <div class="rawg-rating">
-                            <i class="fas fa-star mr-1"></i>
-                            ${result.rating}/5
-                        </div>
-                    ` : ''}
-                </div>
-                
-                ${result.platforms && result.platforms.length > 0 ? `
-                <div class="mb-4">
-                    <span class="info-label">Plataformas</span>
-                    <div class="rawg-platforms">
-                        ${result.platforms.slice(0, 5).map(platform => `
-                            <span class="rawg-platform">${platform}</span>
-                        `).join('')}
-                        ${result.platforms.length > 5 ? `<span class="rawg-platform">+${result.platforms.length - 5}</span>` : ''}
-                    </div>
-                </div>
-                ` : ''}
-                
-                ${result.genres && result.genres.length > 0 ? `
-                <div class="mb-4">
-                    <span class="info-label">Gêneros</span>
-                    <div class="rawg-genres">
-                        ${result.genres.slice(0, 5).map(genre => `
-                            <span class="rawg-genre">${genre}</span>
-                        `).join('')}
-                        ${result.genres.length > 5 ? `<span class="rawg-genre">+${result.genres.length - 5}</span>` : ''}
-                    </div>
-                </div>
-                ` : ''}
-                
-                <div class="json-section">
-                    <div class="json-header">
-                        <span class="text-sm font-bold">Dados JSON</span>
-                        <button onclick="copyToClipboard(this)" class="copy-btn action-btn" data-json='${formattedJson.replace(/'/g, "\\'")}'>
-                            <i class="fas fa-copy"></i> Copiar
-                        </button>
-                    </div>
-                    <div class="json-viewer">${formattedJson}</div>
-                </div>
-            `;
-            
-            container.insertBefore(card, container.firstChild);
-            
-            // Limitar a 6 resultados
-            if (container.children.length > 6) {
-                container.removeChild(container.lastChild);
-            }
-            
-            // Mostrar seção de resultados
-            document.getElementById('rawgResults').classList.remove('hidden');
-        }
-
-        // INICIALIZAÇÃO
-        document.addEventListener('DOMContentLoaded', function() {
-            // Configurar botões
-            document.getElementById('refreshAPIsBtn').addEventListener('click', () => {
-                apiManager.testAllAPIs();
-            });
-            
-            document.getElementById('clearAllBtn').addEventListener('click', () => {
-                clearResults();
-                battleSystem.clearBattle();
-                showToast('🧹 Todos os dados foram limpos!', 'info');
-            });
-            
-            document.getElementById('battleMode').addEventListener('click', toggleBattleMode);
-            document.getElementById('exploreRawg').addEventListener('click', exploreRawg);
-            
-            // Inicializar interface
-            renderUniverseCards();
-            renderCategoryFilters();
-        });
-
-        function renderUniverseCards() {
-            const grid = document.getElementById('universesGrid');
-            grid.innerHTML = '';
-            
-            Object.entries(HEROKU_CONFIG.universes).forEach(([universe, config]) => {
-                const status = apiManager.getApiStatus(universe);
-                const statusClass = `api-status-${status.status}`;
-                
-                const card = document.createElement('div');
-                card.id = `card-${universe}`;
-                card.className = 'glass-card p-6 rounded-xl text-center cursor-pointer transform transition-all duration-300 hover:scale-105';
-                card.onclick = () => exploreUniverse(universe);
-                
-                card.innerHTML = `
-                    <div class="relative">
-                        <div class="api-status-dot ${statusClass}"></div>
-                        <div class="universe-icon bg-gradient-to-r ${config.color}">
-                            ${config.icon}
-                        </div>
-                    </div>
-                    <h3 class="font-bold text-lg mb-2">${universe}</h3>
-                    <p class="text-gray-400 text-sm mb-4">${config.description}</p>
-                    <div class="flex justify-center items-center gap-2">
-                        <span class="text-xs text-gray-500">${config.source}</span>
-                        ${config.requiresApiKey ? '<span class="external-badge">API Key</span>' : ''}
-                    </div>
-                    <div id="loader-${universe}" class="loader hidden mt-4 mx-auto ease-linear rounded-full border-4 border-t-4 border-gray-200 h-8 w-8"></div>
-                `;
-                
-                grid.appendChild(card);
-            });
-        }
-
-        function renderCategoryFilters() {
-            const filtersContainer = document.getElementById('categoryFilters');
-            const categories = [...new Set(Object.values(HEROKU_CONFIG.universes).map(u => u.category))];
-            
-            categories.forEach(category => {
-                const button = document.createElement('button');
-                button.className = 'category-filter px-4 py-2 rounded-full text-sm';
-                button.textContent = getCategoryName(category);
-                button.onclick = () => filterByCategory(category, button);
-                filtersContainer.appendChild(button);
-            });
-        }
-
-        function getCategoryName(category) {
-            const names = {
-                'games': '🎮 Jogos',
-                'anime': '📺 Anime',
-                'movies': '🎬 Filmes',
-                'tv': '📺 TV',
-                'comics': '📚 Quadrinhos',
-                'mythology': '⚡ Mitologia',
-                'science': '🔬 Ciência',
-                'history': '📜 História'
-            };
-            return names[category] || category;
-        }
-
-        function filterByCategory(category, button) {
-            // Implementação básica de filtro
-            document.querySelectorAll('.category-filter').forEach(btn => {
-                btn.classList.remove('active');
-            });
-            button.classList.add('active');
-            
-            // Aqui você implementaria a lógica de filtro
-            showToast(`Filtrando por: ${getCategoryName(category)}`, 'info');
-        }
-
-        // Função para explorar universo
         async function exploreUniverse(universe) {
             const card = document.getElementById(`card-${universe}`);
             const loader = document.getElementById(`loader-${universe}`);
@@ -2936,6 +2215,357 @@
             document.getElementById('resultsSection').classList.remove('hidden');
             updateResultsCount();
         }
+
+        function showExplorationResult(result) {
+            const container = document.getElementById('resultsContainer');
+            const formattedJson = JSON.stringify(result.rawData, null, 2);
+            
+            const card = document.createElement('div');
+            
+            let borderClass = 'border-l-4 border-green-500';
+            if (result.requiresApiKey) {
+                borderClass = 'border-l-4 border-yellow-500';
+            } else if (result.isFallback) {
+                borderClass = 'border-l-4 border-purple-500';
+            }
+            
+            card.className = `glass-card p-6 rounded-xl ${borderClass}`;
+            
+            card.innerHTML = `
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <h3 class="text-xl font-bold">${result.name}</h3>
+                        <p class="text-sm text-gray-400">${result.universe}</p>
+                    </div>
+                    <div class="flex flex-col items-end">
+                        <span class="battle-power">${result.battlePower} BP</span>
+                        ${result.requiresApiKey ? 
+                            '<span class="external-badge text-yellow-400 text-xs mt-1">Chave API</span>' :
+                            result.isFallback ? 
+                                result.isPlaceholder ?
+                                '<span class="placeholder-badge text-purple-400 text-xs mt-1">Placeholder</span>' :
+                                '<span class="fallback-badge text-yellow-400 text-xs mt-1">Fallback</span>' : 
+                                '<span class="text-green-400 text-xs mt-1">✓ API</span>'
+                        }
+                    </div>
+                </div>
+                
+                <div class="image-container">
+                    ${result.image_url ? `
+                        <img src="${result.image_url}" alt="${result.name}" 
+                             onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=\\'w-full h-full flex items-center justify-center text-gray-500\\'>Imagem não disponível</div>'">
+                    ` : `
+                        <div class="w-full h-full flex items-center justify-center text-gray-500">
+                            Sem imagem
+                        </div>
+                    `}
+                </div>
+                
+                <p class="text-gray-300 text-sm mb-4">${result.description}</p>
+                
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">Tipo</span>
+                        <span class="info-value">${result.type}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Origem</span>
+                        <span class="info-value">${result.origin}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Habilidades</span>
+                        <span class="info-value">${Array.isArray(result.abilities) ? result.abilities.slice(0, 2).join(', ') : result.abilities}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Fonte</span>
+                        <span class="info-value">${result.requiresApiKey ? 'Chave API' : result.isPlaceholder ? 'Placeholder' : result.isFallback ? 'Fallback' : 'API'}</span>
+                    </div>
+                </div>
+                
+                <div class="json-section">
+                    <div class="json-header">
+                        <span class="text-sm font-medium text-gray-400">JSON Completo:</span>
+                    </div>
+                    <div class="json-viewer">${formattedJson}</div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="action-btn copy-btn" onclick="copyToClipboard(this.closest('.glass-card').querySelector('.json-viewer').textContent)">
+                        <i class="fas fa-copy"></i>
+                        Copiar JSON
+                    </button>
+                    <button class="action-btn clear-btn" onclick="this.closest('.glass-card').remove(); updateResultsCount();">
+                        <i class="fas fa-times"></i>
+                        Remover
+                    </button>
+                </div>
+                
+                <div class="flex justify-between items-center mt-3">
+                    <span class="text-xs text-gray-500">${new Date(result.timestamp).toLocaleTimeString()}</span>
+                    <div class="flex gap-2">
+                        <button onclick="addToBattleTeam(this.closest('.glass-card'), 1)" class="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white text-xs px-3 py-2 rounded transition-all">
+                            ⚔️ Time 1
+                        </button>
+                        <button onclick="addToBattleTeam(this.closest('.glass-card'), 2)" class="bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white text-xs px-3 py-2 rounded transition-all">
+                            ⚔️ Time 2
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            container.insertBefore(card, container.firstChild);
+        }
+
+        function addToBattleTeam(cardElement, team) {
+            const name = cardElement.querySelector('h3').textContent;
+            const universe = cardElement.querySelector('.text-sm.text-gray-400').textContent;
+            const battlePower = parseInt(cardElement.querySelector('.battle-power').textContent);
+            const imageElement = cardElement.querySelector('.image-container img');
+            const imageUrl = imageElement ? imageElement.src : null;
+            
+            const character = {
+                name,
+                universe,
+                battlePower,
+                image_url: imageUrl
+            };
+            
+            const success = battleSystem.addCombatant(character, team);
+            if (success) {
+                showToast(`✅ ${name} adicionado ao Time ${team}`, 'success');
+            }
+        }
+
+        function copyToClipboard(jsonText) {
+            if (typeof jsonText === 'string') {
+                navigator.clipboard.writeText(jsonText).then(() => {
+                    showToast('✅ JSON copiado!', 'success');
+                }).catch(err => {
+                    const textArea = document.createElement('textarea');
+                    textArea.value = jsonText;
+                    document.body.appendChild(textArea);
+                    textArea.select();
+                    try {
+                        document.execCommand('copy');
+                        showToast('✅ JSON copiado!', 'success');
+                    } catch (fallbackErr) {
+                        showToast('❌ Erro ao copiar JSON', 'error');
+                    }
+                    document.body.removeChild(textArea);
+                });
+            }
+        }
+
+        function updateResultsCount() {
+            const container = document.getElementById('resultsContainer');
+            const count = container.children.length;
+            document.getElementById('resultsCount').textContent = `(${count})`;
+            if (count === 0) document.getElementById('resultsSection').classList.add('hidden');
+        }
+
+        function clearResults() {
+            if (window.explorationResults && window.explorationResults.length > 0 && confirm('Limpar todos os resultados?')) {
+                window.explorationResults = [];
+                document.getElementById('resultsContainer').innerHTML = '';
+                document.getElementById('resultsSection').classList.add('hidden');
+                showToast('🗑️ Resultados limpos', 'info');
+            }
+        }
+
+        function renderUniversesGrid() {
+            const grid = document.getElementById('universesGrid');
+            grid.innerHTML = '';
+            
+            Object.entries(HEROKU_CONFIG.universes).forEach(([universe, data]) => {
+                const card = document.createElement('div');
+                card.id = `card-${universe}`;
+                card.className = `glass-card p-6 rounded-xl flex flex-col items-center text-center transition-all duration-300 cursor-pointer relative`;
+                card.onclick = () => exploreUniverse(universe);
+                
+                const apiStatus = apiManager.getApiStatus(universe);
+                
+                let statusClass = 'api-status-unknown';
+                if (data.requiresApiKey && apiStatus.status === 'online') {
+                    statusClass = 'api-status-key-ok';
+                } else if (data.requiresApiKey) {
+                    statusClass = 'api-status-external';
+                } else if (!data.hasImplementation) {
+                    statusClass = 'api-status-placeholder';
+                } else {
+                    statusClass = `api-status-${apiStatus.status}`;
+                }
+                
+                card.innerHTML = `
+                    <div class="api-status-dot ${statusClass}"></div>
+                    <div class="universe-icon bg-gradient-to-br ${data.color}">${data.icon}</div>
+                    <h3 class="text-xl font-bold mb-2">${universe}</h3>
+                    <p class="text-gray-300 text-sm mb-4">${data.description}</p>
+                    <div class="flex items-center justify-between w-full mt-auto">
+                        <div class="text-xs text-gray-400">${data.source}</div>
+                        <div id="loader-${universe}" class="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-6 w-6 hidden"></div>
+                    </div>
+                    ${data.requiresApiKey && apiStatus.status === 'online' ? `
+                        <div class="text-xs mt-2 text-green-400"><i class="fas fa-key mr-1"></i>Chave Ativa</div>
+                    ` : data.requiresApiKey ? `
+                        <div class="text-xs mt-2 text-yellow-400"><i class="fas fa-key mr-1"></i>Chave API</div>
+                    ` : !data.hasImplementation ? `
+                        <div class="text-xs mt-2 text-purple-400"><i class="fas fa-cube mr-1"></i>Placeholder</div>
+                    ` : apiStatus.responseTime ? `
+                        <div class="text-xs mt-2 ${apiStatus.status === 'online' ? 'text-green-400' : 'text-red-400'}">
+                            ${apiStatus.status === 'online' ? `${apiStatus.responseTime}ms` : 'Offline'}
+                        </div>
+                    ` : '<div class="text-xs mt-2 text-gray-400">Não testado</div>'}
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function renderCategoryFilters() {
+            const categories = [...new Set(Object.values(HEROKU_CONFIG.universes).map(u => u.category))];
+            const container = document.getElementById('categoryFilters');
+            
+            container.innerHTML = `
+                <button class="category-filter active px-4 py-2 rounded-full text-sm transition-all" data-category="all">
+                    🌌 Todos (${Object.keys(HEROKU_CONFIG.universes).length})
+                </button>
+                ${categories.map(category => {
+                    const count = Object.values(HEROKU_CONFIG.universes).filter(u => u.category === category).length;
+                    const icon = getCategoryIcon(category);
+                    return `<button class="category-filter px-4 py-2 rounded-full text-sm transition-all" data-category="${category}">${icon} ${category.charAt(0).toUpperCase() + category.slice(1)} (${count})</button>`;
+                }).join('')}
+            `;
+            
+            container.querySelectorAll('.category-filter').forEach(button => {
+                button.addEventListener('click', function() {
+                    const category = this.getAttribute('data-category');
+                    container.querySelectorAll('.category-filter').forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    filterUniversesByCategory(category);
+                });
+            });
+        }
+
+        function getCategoryIcon(category) {
+            const icons = {
+                'games': '🎮', 'anime': '🎎', 'movies': '🎬', 'tv': '📺',
+                'science': '🔬', 'comics': '🦸', 'mythology': '⚡', 'history': '📜'
+            };
+            return icons[category] || '🌐';
+        }
+
+        function filterUniversesByCategory(category) {
+            const cards = document.querySelectorAll('#universesGrid > div');
+            cards.forEach(card => {
+                const universeName = card.querySelector('h3').textContent;
+                const universeData = HEROKU_CONFIG.universes[universeName];
+                card.style.display = (category === 'all' || universeData.category === category) ? 'block' : 'none';
+            });
+        }
+
+        function setupSearch() {
+            document.getElementById('searchInput').addEventListener('input', function(e) {
+                const searchTerm = e.target.value.toLowerCase();
+                const cards = document.querySelectorAll('#universesGrid > div');
+                cards.forEach(card => {
+                    const universeName = card.querySelector('h3').textContent.toLowerCase();
+                    card.style.display = universeName.includes(searchTerm) ? 'block' : 'none';
+                });
+            });
+        }
+
+        async function smartExplore() {
+            const onlineUniverses = Object.keys(HEROKU_CONFIG.universes).filter(universe => {
+                const status = apiManager.getApiStatus(universe);
+                return status.status === 'online';
+            });
+            
+            if (onlineUniverses.length === 0) {
+                const allUniverses = Object.keys(HEROKU_CONFIG.universes);
+                const randomUniverse = allUniverses[Math.floor(Math.random() * allUniverses.length)];
+                await exploreUniverse(randomUniverse);
+                return;
+            }
+            
+            const randomUniverse = onlineUniverses[Math.floor(Math.random() * onlineUniverses.length)];
+            await exploreUniverse(randomUniverse);
+        }
+
+        async function bulkExplore() {
+            const onlineUniverses = Object.keys(HEROKU_CONFIG.universes).filter(universe => {
+                const status = apiManager.getApiStatus(universe);
+                return status.status === 'online';
+            });
+            
+            let selected = [];
+            if (onlineUniverses.length >= 3) {
+                while (selected.length < 3) {
+                    const randomUniverse = onlineUniverses[Math.floor(Math.random() * onlineUniverses.length)];
+                    if (!selected.includes(randomUniverse)) selected.push(randomUniverse);
+                }
+            } else {
+                selected = onlineUniverses;
+                const allUniverses = Object.keys(HEROKU_CONFIG.universes);
+                while (selected.length < 3 && selected.length < allUniverses.length) {
+                    const randomUniverse = allUniverses[Math.floor(Math.random() * allUniverses.length)];
+                    if (!selected.includes(randomUniverse)) selected.push(randomUniverse);
+                }
+            }
+            
+            showToast(`🚀 Explorando ${selected.length} universos...`, 'info');
+            for (const universe of selected) {
+                await exploreUniverse(universe);
+                await new Promise(resolve => setTimeout(resolve, 800));
+            }
+        }
+
+        function updateUniverseStatus(universe) {
+            const card = document.getElementById(`card-${universe}`);
+            if (!card) return;
+            const statusDot = card.querySelector('.api-status-dot');
+            const statusText = card.querySelector('.text-xs.mt-2');
+            const apiStatus = apiManager.getApiStatus(universe);
+            const universeConfig = HEROKU_CONFIG.universes[universe];
+            
+            if (universeConfig.requiresApiKey || !universeConfig.hasImplementation) return;
+            
+            statusDot.className = `api-status-dot api-status-${apiStatus.status}`;
+            if (statusText) {
+                if (apiStatus.status === 'online') {
+                    statusText.className = 'text-xs mt-2 text-green-400';
+                    statusText.textContent = `${apiStatus.responseTime}ms`;
+                } else if (apiStatus.status === 'offline') {
+                    statusText.className = 'text-xs mt-2 text-red-400';
+                    statusText.textContent = 'Offline';
+                }
+            }
+        }
+
+        function showToast(message, type = 'info', duration = 4000) {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            document.getElementById('toastContainer').appendChild(toast);
+            setTimeout(() => toast.classList.add('show'), 100);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, duration);
+        }
+
+        // INICIALIZAÇÃO
+        document.addEventListener('DOMContentLoaded', function() {
+            renderUniversesGrid();
+            renderCategoryFilters();
+            setupSearch();
+            
+            document.getElementById('clearAllBtn').addEventListener('click', clearResults);
+            document.getElementById('refreshAPIsBtn').addEventListener('click', () => apiManager.testAllAPIs());
+            document.getElementById('smartExplore').addEventListener('click', smartExplore);
+            document.getElementById('bulkExplore').addEventListener('click', bulkExplore);
+            document.getElementById('battleMode').addEventListener('click', toggleBattleMode);
+            
+            setTimeout(() => showToast('🎮 Nexus Battle Arena - Sistema de Batalha Carregado!', 'success'), 1000);
+        });
     </script>
 </body>
 </html>
