@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
@@ -10,6 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        /* Todos os estilos CSS anteriores permanecem os mesmos */
         body {
             font-family: 'Inter', sans-serif;
             background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
@@ -888,6 +889,15 @@
     <div id="toastContainer"></div>
 
     <script>
+        // CONFIGURAÇÃO DAS CHAVES DE API
+        const API_KEYS = {
+            MARVEL_PUBLIC_KEY: '73390bd0204e5f709a3289c32d30ae4c',
+            MARVEL_PRIVATE_KEY: 'e29d71a63095ce3fabd6426832b07eb023159b0c',
+            NASA_API_KEY: 'KNNbJzHPkGUP28Q1E9jpc8PwgDnxe1fqCRSlMKVJ',
+            RAWG_API_KEY: 'db2bf6dabce445a6b7e5a800290a1aa4',
+            SUPERHERO_API_KEY: 'c15f97a653fff46a7cab3c0c02731a5c'
+        };
+
         // CONFIGURAÇÃO COMPLETA DAS APIS - TODAS AS 32 IMPLEMENTADAS
         const HEROKU_CONFIG = {
             baseUrl: 'https://meu-servidor-de-apis-561966030574.herokuapp.com',
@@ -1153,7 +1163,7 @@
             }
         };
 
-        // GERENCIADOR DE API
+        // GERENCIADOR DE API - COM SUPORTE PARA CHAVES REAIS
         class SmartAPIManager {
             constructor() {
                 this.stats = { requests: 0, success: 0, errors: 0, cacheHits: 0, fallbacks: 0 };
@@ -1169,14 +1179,39 @@
             initializeAPIStatus() {
                 Object.keys(HEROKU_CONFIG.universes).forEach(universe => {
                     const universeConfig = HEROKU_CONFIG.universes[universe];
+                    const hasValidKey = this.checkAPIKey(universe);
+                    
                     this.apiStatus[universe] = { 
                         status: 'unknown', 
                         tested: false,
                         implementation: universeConfig.hasImplementation,
                         requiresApiKey: universeConfig.requiresApiKey,
-                        apiKeyStatus: universeConfig.requiresApiKey ? 'missing' : 'not_required'
+                        apiKeyStatus: universeConfig.requiresApiKey ? 
+                            (hasValidKey ? 'ok' : 'missing') : 'not_required'
                     };
                 });
+            }
+
+            checkAPIKey(universe) {
+                const universeConfig = HEROKU_CONFIG.universes[universe];
+                if (!universeConfig.requiresApiKey) return true;
+
+                switch(universe) {
+                    case 'Marvel Character':
+                        return API_KEYS.MARVEL_PUBLIC_KEY && API_KEYS.MARVEL_PRIVATE_KEY;
+                    case 'Superhero':
+                        return API_KEYS.SUPERHERO_API_KEY;
+                    case 'NASA APOD':
+                    case 'NASA NEO':
+                    case 'NASA Small Bodies':
+                    case 'NASA Fireballs':
+                    case 'NASA Scout':
+                        return API_KEYS.NASA_API_KEY;
+                    case 'RAWG Game':
+                        return API_KEYS.RAWG_API_KEY;
+                    default:
+                        return false;
+                }
             }
 
             async testAllAPIs() {
@@ -1235,6 +1270,10 @@
                     
                     if (response.ok) {
                         const data = await response.json();
+                        // Verificar se a resposta contém um erro
+                        if (data && data.error) {
+                            throw new Error(`API retornou erro: ${data.error}`);
+                        }
                         if (data && Object.keys(data).length > 0) {
                             this.apiStatus[universe] = { 
                                 status: 'online', 
@@ -1242,7 +1281,8 @@
                                 tested: true,
                                 implementation: true,
                                 requiresApiKey: universeConfig.requiresApiKey,
-                                apiKeyStatus: universeConfig.requiresApiKey ? 'ok' : 'not_required',
+                                apiKeyStatus: universeConfig.requiresApiKey ? 
+                                    (this.checkAPIKey(universe) ? 'ok' : 'missing') : 'not_required',
                                 lastTest: new Date().toISOString()
                             };
                             return true;
@@ -1256,7 +1296,8 @@
                         tested: true,
                         implementation: true,
                         requiresApiKey: universeConfig.requiresApiKey,
-                        apiKeyStatus: universeConfig.requiresApiKey ? 'missing' : 'not_required',
+                        apiKeyStatus: universeConfig.requiresApiKey ? 
+                            (this.checkAPIKey(universe) ? 'ok' : 'missing') : 'not_required',
                         lastTest: new Date().toISOString()
                     };
                     return false;
@@ -1494,6 +1535,12 @@
                     if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
                     const data = await response.json();
+                    
+                    // Verificar se a resposta contém um erro
+                    if (data && data.error) {
+                        throw new Error(`API retornou erro: ${data.error}`);
+                    }
+                    
                     if (!data || Object.keys(data).length === 0) throw new Error('Dados vazios');
 
                     this.stats.success++;
@@ -1504,6 +1551,10 @@
 
                 } catch (error) {
                     this.stats.errors++;
+                    // Se a API retornou erro, usar fallback
+                    if (error.message.includes('API retornou erro')) {
+                        return this.getFallbackData(universe);
+                    }
                     throw error;
                 }
             }
@@ -1555,7 +1606,7 @@
             }
         }
 
-        // SISTEMA DE BATALHA
+        // SISTEMA DE BATALHA (mantido igual)
         class BattleSystem {
             constructor() {
                 this.battleMode = '1v1';
